@@ -152,7 +152,7 @@ function VariantB({ onTrackCta }: Pick<LpPageProps, 'onTrackCta'>) {
         bookText="Pick a time"
         href="#book"
         anchorSelector=".lp-b-hero"
-        stopSelectors={['.lp-b-booking', '.lp-footer']}
+        stopSelectors={['.lp-footer']}
         onClick={() => onTrackCta('sticky_mobile', 'Pick a time')}
       />
     </div>
@@ -227,7 +227,7 @@ function VariantC({ onStart }: Pick<LpPageProps, 'onStart'>) {
         label={bookLabel}
         href={pathWithAdsParams(intakePath, search)}
         anchorSelector=".lp-c-hero .lp-c-actions"
-        stopSelectors={['.lp-c-closing', '.lp-footer']}
+        stopSelectors={['.lp-c-closing .lp-c-actions', '.lp-footer']}
         onClick={(event) => {
           if (!isPlainClick(event)) return
           event.preventDefault()
