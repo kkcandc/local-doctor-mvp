@@ -188,8 +188,8 @@ for (const route of trackedRoutes) {
     } else {
       const landing = page.locator(`.landing-page[data-landing="${route}"]`)
       await expect(landing).toBeVisible()
-      await expect(landing.locator('.landing-reassurance')).toHaveText('Board-certified neurologist. Insurance accepted. No referral needed.')
-      await expect(landing.locator('.landing-reassurance')).toContainText('No referral needed')
+      await expect(landing.locator('.landing-reassurance')).toHaveText('Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.')
+      await expect(landing).toContainText(/no referral needed/i)
 
       const hero = landing.locator('[data-cta-location="hero"]')
       const targetPath = '/get-started'

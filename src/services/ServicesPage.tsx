@@ -2,13 +2,12 @@ import { useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { ArrowRight, Search, X } from 'lucide-react'
 import { pathWithAdsParams } from '../analytics/googleAdsConfig'
-import { publicPhone } from '../compliancePages'
+import { useClinicPhone } from '../useClinicPhone'
 import { useLocationSearch } from '../hydration'
 import { intakePath } from '../landing/destinations'
 import { countByType, filterServices, serviceTypePlurals, serviceTypes, type Service, type ServiceType } from './servicesData'
 import './services.css'
 
-const phoneHref = `tel:+1${publicPhone.replace(/\D/g, '')}`
 
 // How many cards load their photo right away. The rest wait until they scroll near the screen.
 const eagerCards = 3
@@ -36,6 +35,7 @@ export function ServicesPage({ onStart, onOpenPath }: ServicesPageProps) {
   const [type, setType] = useState<ServiceType | null>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const search = useLocationSearch()
+  const phone = useClinicPhone()
 
   const results = filterServices(query, type)
   const filtered = type !== null || query.trim() !== ''
@@ -157,7 +157,7 @@ export function ServicesPage({ onStart, onOpenPath }: ServicesPageProps) {
         <p>A short eligibility check points you to the right visit, test, or treatment. We verify your insurance in parallel, so there are no surprises.</p>
         <div className="services-actions">
           <a className="primary" {...startLink('services_closing', 'Book now')}>Book now <ArrowRight size={20} aria-hidden="true" /></a>
-          <a className="secondary" href={phoneHref}>Call {publicPhone}</a>
+          <a className="secondary" href={phone.href}>Call {phone.display}</a>
         </div>
       </section>
     </>

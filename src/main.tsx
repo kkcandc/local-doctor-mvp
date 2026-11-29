@@ -12,13 +12,24 @@ import { syncChatbot } from './chatbot'
 import { stopEarlyClicks } from './earlyClicks'
 import { lazyPageFor, preloadAllPages } from './routePages'
 import { initialLocation } from './routes'
+import { servedLpVariant } from './lp/lpVariants'
+import { afterFirstInteraction } from './afterInteraction'
 
 // Ads first. If the built HTML has no gtag snippet, Ads creates it and configs AW-…
 // and GA4 then adds its config. Reversing that would leave Ads unconfigured.
 installGoogleAds()
 installGoogleAnalytics()
 installTracking()
-afterLoad(installPostHog)
+
+// Paid landing pages (the ad intent pages and the /lp test pages, including a test page served at
+// an Evaluation URL) wait for the visitor's first tap, scroll, or key before loading PostHog (and
+// with it the session recorder and surveys) and the other route chunks. The Google tag and the
+// conversion listeners above load right away, so no ad click or conversion is missed.
+const initialRoute = initialLocation(window.location.pathname.replace(/^\/+|\/+$/g, '')).route
+const paidLanding = initialRoute === 'landing' || initialRoute === 'lp' || servedLpVariant() !== null
+const later = paidLanding ? (task: () => void) => afterFirstInteraction(() => afterLoad(task)) : afterLoad
+
+later(installPostHog)
 syncChatbot(window.location.pathname)
 
 const root = document.getElementById('root')!
@@ -40,7 +51,7 @@ function afterLoad(task: () => void) {
 }
 
 function preloadOtherPages() {
-  afterLoad(() => void preloadAllPages())
+  later(() => void preloadAllPages())
 }
 
 // Public routes are prerendered at build time (scripts/prerender.mjs), so root already holds the

@@ -2283,3 +2283,30 @@ a.blog-card {
     height: clamp(520px, 80svh, 720px);
   }
 }
+
+/* Ads landing pages: no site menu. Logo, phone, and the page's button only. */
+.site-header-minimal .header-inner {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+@media (max-width: 1040px) {
+  .site-header-minimal .header-actions {
+    display: flex;
+  }
+}
+
+@media (max-width: 767px) {
+  .site-header-minimal .header-actions {
+    display: none;
+  }
+
+  .site-header-minimal .header-phone-mobile {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .site-header-minimal .header-phone-mobile {
+    font-size: 0.9375rem;
+  }
+}

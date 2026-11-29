@@ -16,7 +16,7 @@ import {
   Video,
 } from 'lucide-react'
 import { pathWithAdsParams } from '../analytics/googleAdsConfig'
-import { publicPhone } from '../compliancePages'
+import { useClinicPhone } from '../useClinicPhone'
 import { useLocationSearch } from '../hydration'
 import { intakePath } from '../landing/destinations'
 import { StickyCta } from '../StickyCta'
@@ -33,8 +33,6 @@ import './servicePage.css'
   logs cta_click with its own location: service_hero, service_band, service_help,
   service_more_care, and sticky_mobile for the phone bar.
 */
-
-const phoneHref = `tel:+1${publicPhone.replace(/\D/g, '')}`
 
 type Tone = 'ivory' | 'sunken' | 'deep'
 
@@ -83,6 +81,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
   const service = serviceBySlug(slug)
   const search = useLocationSearch()
   const [openFaq, setOpenFaq] = useState(0)
+  const phone = useClinicPhone()
 
   // Every booking button goes straight to a section of /get-started (the calendar).
   const bookingHref = `${pathWithAdsParams(intakePath, search)}${bookingHash ? `#${bookingHash}` : ''}`
@@ -356,8 +355,8 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
             <a className="primary" {...startLink('service_help', 'Get started')}>
               Get started <ArrowRight size={20} aria-hidden="true" />
             </a>
-            <a className="secondary" href={phoneHref}>
-              Call {publicPhone}
+            <a className="secondary" href={phone.href}>
+              Call {phone.display}
             </a>
           </div>
         </div>

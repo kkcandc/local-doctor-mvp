@@ -20,37 +20,37 @@ function clinicPhoneForSlug(slug: LandingSlug) {
   }
   return { tel: MARYLAND_TEL, display: MARYLAND_PHONE, telephone: '+1-240-376-5730' }
 }
-const HERO_REASSURANCE = 'Board-certified neurologist. Insurance accepted. No referral needed.'
+const HERO_REASSURANCE = 'Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.'
 const TRUST_FACTS_BY_SLUG: Partial<Record<LandingSlug, string[]>> = {
   'alzheimers-doctor-maryland': [
     'Maryland video visits',
     'Board-certified neurologist',
-    'Insurance accepted',
+    'Medicare accepted',
     'No referral needed',
   ],
   'memory-specialist-maryland': [
     'Maryland video visits',
     'Board-certified neurologist',
-    'Insurance accepted',
+    'Medicare accepted',
     'No referral needed',
   ],
   'alzheimers-doctor-virginia': [
     'Virginia video visits',
     'Board-certified neurologist',
-    'Insurance accepted',
+    'Medicare accepted',
     'No referral needed',
   ],
   'memory-specialist-virginia': [
     'Virginia video visits',
     'Board-certified neurologist',
-    'Insurance accepted',
+    'Medicare accepted',
     'No referral needed',
   ],
 }
 const SHARED_TRUST_FACTS = [
   'MD & VA video visits',
   'Board-certified neurologist',
-  'Insurance accepted',
+  'Medicare accepted',
   'No referral needed',
 ]
 const DASHES = /[\u2013\u2014]/
@@ -212,7 +212,7 @@ test('alzheimers doctor and second opinion hero copy', () => {
   expect(landingPages['memory-specialist-virginia'].h1).toBe('Talk to a memory specialist in Virginia')
   expect(landingPages['alzheimers-second-opinion'].h1).toBe('Get a clear second look')
   expect(landingPages['alzheimers-second-opinion'].heroNote).toBe(
-    'Bring prior notes and results. A neurology specialist reviews them by video.',
+    'Bring past notes and test results to the visit.',
   )
 })
 
@@ -223,7 +223,7 @@ test('dementia evaluation hero uses the approved outcome copy', () => {
     "A board-certified neurologist reviews your loved one's symptoms and history by video and tells you, in plain language, what comes next.",
   )
   expect(page.lede).toBe(
-    "If it's memory loss, you'll know. If it's something treatable, you'll know that too. Either way you leave with a plan: what testing to do, what treatment options exist, and how to move forward. Insurance accepted, no referral needed.",
+    "If it's memory loss, you'll know. If it's something treatable, you'll know that too. Either way you leave with a plan: what testing to do, what treatment options exist, and how to move forward. Medicare accepted, no referral needed.",
   )
 })
 
@@ -440,7 +440,8 @@ for (const viewport of viewports) {
         hrefs.forEach((href) => internal.add(href.split('#')[0]))
       }
       internal.delete('/')
-      expect(internal.size).toBeGreaterThan(landingSlugs.length)
+      // Ads landing pages drop the site menu and the related pages block, so only page CTAs remain.
+      expect(internal.size).toBeGreaterThan(0)
       for (const href of internal) {
         await page.goto(href)
         await expect(page.locator('h1').first(), href).toBeVisible()
@@ -471,14 +472,16 @@ for (const viewport of viewports) {
       }
     })
 
-    test('related links move between landing pages and update the metadata', async ({ page }) => {
+    test('ads landing pages hide the site menu and related pages but keep phone, FAQ, and legal links', async ({ page }) => {
       await page.goto('/dementia-evaluation')
-      await page.locator('.landing-related').getByRole('link', { name: /Alzheimer's evaluation/ }).click()
-      await expect(page).toHaveURL(/\/alzheimers-evaluation$/)
-      await expect(page).toHaveTitle(landingMeta['alzheimers-evaluation'].title)
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', landingCanonical('alzheimers-evaluation'))
-      await page.goBack()
-      await expect(page).toHaveTitle(landingMeta['dementia-evaluation'].title)
+      await expect(page.locator('.landing-related')).toHaveCount(0)
+      await expect(page.locator('.site-header .desktop-nav')).toHaveCount(0)
+      await expect(page.locator('.site-header .menu-button')).toHaveCount(0)
+      await expect(page.locator('.site-header a[href^="tel:"]').first()).toBeAttached()
+      await expect(page.locator('.landing-faq')).toBeVisible()
+      await expect(page.locator('footer a[href="/privacy"]').first()).toBeAttached()
+      await page.goto('/')
+      await expect(page.locator('.site-header .menu-button, .site-header .desktop-nav').first()).toBeAttached()
     })
   })
 }
@@ -574,4 +577,26 @@ test.describe('screenshots', () => {
       }
     })
   }
+})
+
+test.describe('ad-matched headlines (?h=)', () => {
+  for (const [path, expected] of [
+    ['/dementia-evaluation?h=tested', 'Getting tested for dementia in Maryland'],
+    ['/dementia-evaluation?h=tested&utm_campaign=24533466183', 'Getting tested for dementia in Virginia'],
+    ['/alzheimers-doctor-virginia?h=tested', "Getting tested for Alzheimer's in Virginia"],
+    ['/memory-specialist-maryland?h=specialist', 'See a memory specialist in Maryland, by video'],
+    ['/dementia-evaluation?h=unknown', landingPages['dementia-evaluation'].h1],
+    ['/dementia-evaluation', landingPages['dementia-evaluation'].h1],
+  ] as const) {
+    test(`${path} shows "${expected}"`, async ({ page }) => {
+      await page.goto(path)
+      await expect(page.locator('h1')).toHaveText(expected)
+    })
+  }
+
+  test('the dementia FAQ answers how testing works without an online test claim', () => {
+    const faq = landingPages['dementia-evaluation'].faqs.find(([question]) => question === 'How do I get tested for dementia?')
+    expect(faq?.[1]).toContain("Testing starts with a neurologist's evaluation.")
+    expect(faq?.[1]).toContain('Quest or LabCorp near you')
+  })
 })

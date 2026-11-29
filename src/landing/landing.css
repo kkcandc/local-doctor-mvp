@@ -486,3 +486,20 @@
     gap: var(--space-12);
   }
 }
+
+/* Paid pages are read by older visitors on phones: body text at least 18px, buttons at least 56px. */
+.landing-page p:not([class]),
+.landing-page li:not([class]),
+.landing-reassurance,
+.landing-note,
+.landing-safety,
+.landing-hero-note {
+  font-size: 1.125rem;
+}
+
+@media (max-width: 767px) {
+  .landing-page .primary,
+  .landing-page .secondary {
+    min-height: 56px;
+  }
+}

@@ -3,13 +3,11 @@ import type { MouseEvent } from 'react'
 import { Widget } from '@typeform/embed-react'
 import '@typeform/embed/build/css/widget.css'
 import { ArrowRight, Phone } from 'lucide-react'
-import { publicPhone } from './compliancePages'
+import { useClinicPhone } from './useClinicPhone'
 import { EVALUATION_FORM_ID } from './evaluationForm'
 import { pathWithAdsParams, typeformHiddenFields } from './analytics/googleAdsConfig'
 import { trackEvaluationStarted, trackEvaluationSubmitted } from './analytics/tracking'
 import { useHydrated, useLocationSearch } from './hydration'
-
-const phoneHref = `tel:+1${publicPhone.replace(/\D/g, '')}`
 
 /*
   /evaluation embeds the evaluation Typeform so its start and submit can be measured.
@@ -49,6 +47,7 @@ export function EvaluationPage({ onBookVisit }: { onBookVisit: () => void }) {
   const hidden = useMemo(() => typeformHiddenFields(search), [search])
   const bookingHref = pathWithAdsParams('/get-started', search)
   const [submitted, setSubmitted] = useState(false)
+  const phone = useClinicPhone()
 
   function onSubmit() {
     trackEvaluationSubmitted()
@@ -89,8 +88,8 @@ export function EvaluationPage({ onBookVisit }: { onBookVisit: () => void }) {
               See open visit times <ArrowRight size={20} aria-hidden="true" />
             </a>
             <p>
-              <a className="evaluation-phone" href={phoneHref}>
-                <Phone size={16} aria-hidden="true" /> Call or text {publicPhone}, weekdays
+              <a className="evaluation-phone" href={phone.href}>
+                <Phone size={16} aria-hidden="true" /> Call or text {phone.display}, weekdays
               </a>
             </p>
             <p className="evaluation-safety">The evaluation form is not a diagnosis. If this is a medical emergency, call 911.</p>
@@ -121,8 +120,8 @@ export function EvaluationPage({ onBookVisit }: { onBookVisit: () => void }) {
                 </a>
               </p>
               <p>
-                <a className="evaluation-phone" href={phoneHref}>
-                  <Phone size={16} aria-hidden="true" /> Call or text {publicPhone}
+                <a className="evaluation-phone" href={phone.href}>
+                  <Phone size={16} aria-hidden="true" /> Call or text {phone.display}
                 </a>
               </p>
               <p className="evaluation-safety">The evaluation form is not a diagnosis. If this is a medical emergency, call 911.</p>
