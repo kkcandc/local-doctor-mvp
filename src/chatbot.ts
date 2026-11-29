@@ -1,3 +1,4 @@
+import { afterFirstInteraction } from './afterInteraction'
 import { servedLpVariant } from './lp/lpVariants'
 
 /*
@@ -52,7 +53,9 @@ function scheduleLoad() {
   }
 
   if (!window.matchMedia(CHATBOT_MOBILE_QUERY).matches) {
-    whenPageIsLoaded(finish)
+    // Desktop: after load and the first mouse move, key, or scroll (or a fallback delay), so the
+    // widget never competes with the first paint.
+    whenPageIsLoaded(() => afterFirstInteraction(finish))
     return
   }
 

@@ -71,3 +71,36 @@ test('/lp/b puts the Calendly scheduler right under the headline', async ({ page
   const widgetBox = await widget.boundingBox()
   expect(widgetBox!.y - (h1Box!.y + h1Box!.height)).toBeLessThan(250)
 })
+
+test.describe('test variants on phones', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  for (const [variant, query, tel] of [
+    ['a', '', 'tel:+12403765730'],
+    ['b', '', 'tel:+12403765730'],
+    ['c', '', 'tel:+12403765730'],
+    ['b', '?utm_campaign=24533466183', 'tel:+15716095338'],
+    ['c', '?utm_campaign=24533466183', 'tel:+15716095338'],
+  ] as const) {
+    test(`/lp/${variant}${query} shows the sticky Call + Book bar with ${tel}, and Call fires phone_tap`, async ({ page }) => {
+      await page.goto(`/lp/${variant}${query}`)
+      await page.waitForFunction(() => typeof (window as { gtag?: unknown }).gtag === 'function')
+      const call = page.locator('[data-sticky-cta] [data-sticky-call]')
+      await expect(page.locator('h1')).toBeVisible()
+      // Each variant has other CTAs that hide the bar; these offsets sit between them.
+      await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), variant === 'a' ? 1100 : 800)
+      await expect(call).toBeVisible()
+      await expect(call).toHaveAttribute('href', tel)
+      await expect(page.locator('[data-sticky-cta] [data-sticky-book]')).toBeVisible()
+      for (const href of await page.locator('a[href^="tel:"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')))) {
+        expect(href).toBe(tel)
+      }
+      await call.evaluate((link) => {
+        link.addEventListener('click', (event) => event.preventDefault())
+        ;(link as HTMLAnchorElement).click()
+      })
+      const taps = await gaEvents(page, 'phone_tap')
+      expect(taps.some((params) => params.lp_variant === variant)).toBe(true)
+    })
+  }
+})

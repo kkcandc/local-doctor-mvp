@@ -3,18 +3,21 @@ import type { MouseEvent, ReactNode } from 'react'
 import { CalendarDays, CheckCircle2, Phone } from 'lucide-react'
 import { pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { CalendlyEmbed } from '../CalendlyEmbed'
-import { clinicPhoneForLanding } from '../clinicPhones'
+import { StickyCta } from '../StickyCta'
+import { useClinicPhone } from '../useClinicPhone'
 import { useLocationSearch } from '../hydration'
 import { LandingPage, type CtaTarget } from '../landing/LandingPage'
 import { rememberLpVariant, type LpVariant } from './lpVariants'
 import { variantAContent } from './variantAContent'
+import { acceptedPlans } from '../landing/landingContent'
+import { useAdHeadline } from '../landing/useAdHeadline'
 import './lp.css'
 
 /*
   Landing page test variants (see lpVariants.ts). They share a minimal header and footer with no
   site navigation, so each page has one job. The Evaluation campaigns run in Maryland and
-  Virginia on the same URLs, so the copy names both states and uses the shared site phone, like
-  the live pages. Copy rules: no speed claims,
+  Virginia on the same URLs, so the copy names both states. The phone follows the ad's state
+  (useClinicPhone reads utm_campaign), so Virginia ads show the Virginia line. Copy rules: no speed claims,
   no prices or "free", no online diagnosis, no drug names, no provider photos or new provider facts.
 */
 
@@ -25,9 +28,8 @@ type LpPageProps = {
   onOpenPath: (path: string) => void
 }
 
-const phone = clinicPhoneForLanding()
 const intakePath = '/get-started'
-const insurancePlans = ['Medicare', 'Medicaid', 'Aetna', 'CareFirst', 'Cigna', 'Kaiser', 'United']
+const insurancePlans: readonly string[] = acceptedPlans
 const credential = 'Board-certified neurologist, licensed in Maryland and Virginia'
 const sharedH1 = 'A memory evaluation with a neurologist, by video'
 
@@ -36,6 +38,7 @@ function isPlainClick(event: MouseEvent) {
 }
 
 function LpHeader() {
+  const phone = useClinicPhone()
   return (
     <header className="lp-header">
       <img className="lp-logo" src="/assets/brand/local-doctor-logo.svg" alt="Local Doctor" width={1337} height={270} />
@@ -47,6 +50,7 @@ function LpHeader() {
 }
 
 function LpFooter() {
+  const phone = useClinicPhone()
   return (
     <footer className="lp-footer">
       <p>Local Doctor is a virtual practice. Video visits are for patients located in Maryland or Virginia during the visit.</p>
@@ -105,12 +109,14 @@ function CheckList({ items, className }: { items: string[]; className?: string }
 }
 
 // B: calendar first (Isaac Health style).
-function VariantB() {
+function VariantB({ onTrackCta }: Pick<LpPageProps, 'onTrackCta'>) {
+  const phone = useClinicPhone()
+  const h1 = useAdHeadline(sharedH1)
   return (
     <div className="lp-b" data-lp-variant="b">
       <section className="lp-b-hero">
         <p className="lp-eyebrow">Maryland and Virginia video visits</p>
-        <h1>{sharedH1}</h1>
+        <h1>{h1}</h1>
         <p className="lp-b-credential">
           {credential}. Insurance accepted. No referral needed.
         </p>
@@ -138,12 +144,26 @@ function VariantB() {
           ]}
         />
       </section>
+
+      <StickyCta
+        phone={phone}
+        chatbotGutter={false}
+        label="Pick a time"
+        bookText="Pick a time"
+        href="#book"
+        anchorSelector=".lp-b-hero"
+        stopSelectors={['.lp-footer']}
+        onClick={() => onTrackCta('sticky_mobile', 'Pick a time')}
+      />
     </div>
   )
 }
 
 // C: simple, large text, call first (Sunday Health style).
 function VariantC({ onStart }: Pick<LpPageProps, 'onStart'>) {
+  const phone = useClinicPhone()
+  const h1 = useAdHeadline(sharedH1)
+  const search = useLocationSearch()
   const bookLabel = 'Book a video visit'
   const actions = (location: string) => (
     <div className="lp-c-actions">
@@ -159,7 +179,7 @@ function VariantC({ onStart }: Pick<LpPageProps, 'onStart'>) {
   return (
     <div className="lp-c" data-lp-variant="c">
       <section className="lp-c-hero">
-        <h1>{sharedH1}</h1>
+        <h1>{h1}</h1>
         <p className="lp-c-lead">Talk with our team first. We explain how the visit works and check your insurance.</p>
         {actions('hero')}
         <p className="lp-c-credential">
@@ -200,6 +220,20 @@ function VariantC({ onStart }: Pick<LpPageProps, 'onStart'>) {
         <p>Call us with your questions, or book a video visit.</p>
         {actions('closing')}
       </section>
+
+      <StickyCta
+        phone={phone}
+        chatbotGutter={false}
+        label={bookLabel}
+        href={pathWithAdsParams(intakePath, search)}
+        anchorSelector=".lp-c-hero .lp-c-actions"
+        stopSelectors={['.lp-c-closing .lp-c-actions', '.lp-footer']}
+        onClick={(event) => {
+          if (!isPlainClick(event)) return
+          event.preventDefault()
+          onStart('start', 'sticky_mobile', bookLabel)
+        }}
+      />
     </div>
   )
 }
@@ -217,12 +251,13 @@ export function LpPage({ variant, onStart, onTrackCta, onOpenPath }: LpPageProps
           slug="dementia-evaluation"
           content={variantAContent}
           showRelated={false}
+          chatbotGutter={false}
           onStart={onStart}
           onTrackCta={onTrackCta}
           onOpenPath={onOpenPath}
         />
       )}
-      {variant === 'b' && <VariantB />}
+      {variant === 'b' && <VariantB onTrackCta={onTrackCta} />}
       {variant === 'c' && <VariantC onStart={onStart} />}
       <LpFooter />
     </div>

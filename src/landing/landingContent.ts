@@ -64,28 +64,31 @@ export const relatedLabels: Record<LandingSlug, { title: string; copy: string }>
 }
 
 // No visit-speed claim.
+// Plans: the same list the /lp/b and /lp/c test pages show. No new plan claims.
+export const acceptedPlans = ['Medicare', 'Medicaid', 'Aetna', 'CareFirst', 'Cigna', 'Kaiser', 'United'] as const
+
 const heroReassurance =
-  'Board-certified neurologist. Insurance accepted. No referral needed.'
+  'Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.'
 
 // Trust points on every intent hero. No visit-speed claim.
 const trustFacts = [
   'MD & VA video visits',
   'Board-certified neurologist',
-  'Insurance accepted',
+  'Medicare accepted',
   'No referral needed',
 ]
 
 const mdTrustFacts = [
   'Maryland video visits',
   'Board-certified neurologist',
-  'Insurance accepted',
+  'Medicare accepted',
   'No referral needed',
 ]
 
 const vaTrustFacts = [
   'Virginia video visits',
   'Board-certified neurologist',
-  'Insurance accepted',
+  'Medicare accepted',
   'No referral needed',
 ]
 
@@ -112,7 +115,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     eyebrow: 'Dementia evaluation',
     h1: 'Stop wondering. Talk to a dementia specialist.',
     subhead: "A board-certified neurologist reviews your loved one's symptoms and history by video and tells you, in plain language, what comes next.",
-    lede: "If it's memory loss, you'll know. If it's something treatable, you'll know that too. Either way you leave with a plan: what testing to do, what treatment options exist, and how to move forward. Insurance accepted, no referral needed.",
+    lede: "If it's memory loss, you'll know. If it's something treatable, you'll know that too. Either way you leave with a plan: what testing to do, what treatment options exist, and how to move forward. Medicare accepted, no referral needed.",
     heroSecondary: { label: 'How the evaluation works', href: '#how-it-works' },
     facts: {
       title: 'How this evaluation works',
@@ -158,11 +161,11 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         items: prepareChecklist,
         note: 'Missing something? That is fine. Start the request and the team will follow up on anything else the specialist needs.',
       },
-      { kind: 'midCta', title: 'Request a dementia evaluation.', copy: 'Nothing is booked until you have talked with our team and confirmed the visit.' },
+      { kind: 'midCta', title: 'Request a dementia evaluation.', copy: 'Pick a time that works for you. Our team will call to confirm the details before the visit.' },
     ],
     faqTitle: 'Dementia evaluation questions.',
     faqs: [
-      ['Is this a dementia test?', 'No. A test or screening is one tool. An evaluation is a clinician reviewing your symptoms, history, medications, and any prior results, then recommending what to do next. The evaluation form is not a diagnosis, and it does not replace a visit with a neurologist.'],
+      ['How do I get tested for dementia?', "Testing starts with a neurologist's evaluation. The neurologist reviews your symptoms, history, medications, and any past results, then decides which memory tests, labs, or imaging make sense. Any labs happen at a Quest or LabCorp near you. This website does not test or diagnose."],
       ['Which states do you serve?', 'You need to be located in Maryland or Virginia during the visit, because the clinician must be licensed in the state where the patient is. Virtual visits are not available in other states at this time.'],
       ['Is there an office I go to?', 'No. Local Doctor is a virtual practice and visits happen by video. If labs or imaging are ordered, those are done in person at a local lab or imaging center.'],
       ['Do I need a referral from my doctor?', 'No referral is needed. Pick an open visit time or call our team, and we review eligibility and insurance with you before the visit.'],
@@ -181,7 +184,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     eyebrow: "Alzheimer's evaluation",
     h1: "Stop guessing. Start an Alzheimer's evaluation.",
     subhead: 'A board-certified neurologist reviews the symptoms and history by video and explains, in plain language, what may be going on and what comes next.',
-    lede: 'You leave with a plan: which tests may help, what treatment options may exist, and how to move forward. Insurance accepted, no referral needed.',
+    lede: 'You leave with a plan: which tests may help, what treatment options may exist, and how to move forward. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'How the evaluation works', href: '#how-it-works' },
     facts: {
       title: 'What to expect',
@@ -232,14 +235,14 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         ],
         note: 'You do not need all of these to start. Bring what you have to the eligibility call.',
       },
-      { kind: 'midCta', title: "Start an Alzheimer's evaluation request.", copy: 'A team member will call to review eligibility and insurance before scheduling.' },
+      { kind: 'midCta', title: "Start an Alzheimer's evaluation request.", copy: 'Pick a time that works for you. A team member will call to review eligibility and insurance before the visit.' },
     ],
     faqTitle: "Alzheimer's evaluation questions.",
     faqs: [
       ["Can a video visit tell me whether I have Alzheimer's?", 'The video visit is where the evaluation starts. A diagnosis often depends on testing ordered afterward and reviewed with you at a follow-up visit. Nothing on this website or in the evaluation form makes a diagnosis.'],
       ["What if I already have a diagnosis of mild cognitive impairment or Alzheimer's?", 'Tell us during the eligibility call. Prior diagnoses and records help the specialist focus the visit. If you mainly want a fresh look at an existing diagnosis, our second opinion page explains that path.'],
       ["Does Local Doctor treat Alzheimer's?", 'Local Doctor focuses on evaluation, diagnosis, and treatment eligibility. If a treatment is appropriate and you choose to proceed, the team coordinates it with a local site. If other care fits better, the team helps with referrals.'],
-      ['How much will this cost?', 'Coverage depends on your plan. The team reviews your insurance during the eligibility call, before anything is booked. Costs for labs and imaging depend on the sites you use and your coverage.'],
+      ['How much will this cost?', 'Coverage depends on your plan. The team reviews your insurance during the eligibility call, before the visit. Costs for labs and imaging depend on the sites you use and your coverage.'],
       ['Can a family member join?', 'Yes. We prefer that a loved one joins the first visit with the patient when possible.'],
     ],
     closing: { title: "Questions about Alzheimer's? Start with a specialist.", copy: 'Request a virtual evaluation, or call our team to talk it through first.' },
@@ -254,7 +257,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     eyebrow: 'Memory evaluation',
     h1: 'Memory changes? Get a memory evaluation',
     subhead: 'A board-certified neurologist meets you or your loved one by video, reviews what has changed, and explains in plain language what comes next.',
-    lede: 'You leave with a plan: what testing may help, what else can affect memory, and how to move forward. Insurance accepted, no referral needed.',
+    lede: 'You leave with a plan: what testing may help, what else can affect memory, and how to move forward. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'How the evaluation works', href: '#how-it-works' },
     facts: {
       title: 'Built for families',
@@ -351,7 +354,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     eyebrow: 'Serving Maryland by video',
     h1: "Talk to an Alzheimer's doctor in Maryland",
     subhead: 'A board-certified neurologist meets you by video from home, reviews what you are seeing, and explains in plain language what comes next.',
-    lede: 'You leave with a plan: what testing may help, what treatment options may exist, and how to move forward. Insurance accepted, no referral needed.',
+    lede: 'You leave with a plan: what testing may help, what treatment options may exist, and how to move forward. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'How virtual visits work', href: '#how-virtual-visits-work' },
     facts: {
       title: 'Serving Maryland, virtually',
@@ -417,7 +420,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
       ['Is Local Doctor a clinic I can visit in person?', 'No. Local Doctor is a virtual practice. Visits are by video. Only labs, imaging, and any treatment that is appropriate happen in person, at local sites.'],
       ['Which parts of Maryland do you serve?', 'Virtual visits are available when the patient is located in Maryland at the time of the visit. Lab and imaging appointments, if needed, are scheduled at sites near you.'],
       ['When are visits offered?', 'The scheduling calendar shows the open visit times. Pick one that works for you, and our team calls to review your history and insurance before the visit.'],
-      ['Do you take my insurance?', 'The team verifies your insurance during the eligibility call and walks through your coverage before you commit to anything.'],
+      ['Do you take my insurance?', 'The team verifies your insurance during the eligibility call and walks through your coverage before the visit.'],
       ['Will this replace my neurologist or primary care doctor?', 'No. Think of our team as an extension of your current doctors. Your existing provider relationships stay in place.'],
     ],
     closing: { title: 'Talk with a specialist serving Maryland.', copy: 'Pick an open visit time or call our team. We confirm eligibility and insurance with you before the visit.' },
@@ -432,7 +435,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     eyebrow: 'For families in Maryland',
     h1: 'Talk to a memory specialist in Maryland',
     subhead: 'A board-certified neurologist meets you by video from home, reviews memory changes, and explains in plain language what comes next.',
-    lede: 'You leave with a plan: what testing to do near you, what options may fit, and how to move forward. Insurance accepted, no referral needed.',
+    lede: 'You leave with a plan: what testing to do near you, what options may fit, and how to move forward. Medicare accepted, no referral needed.',
     facts: {
       title: 'Near you, honestly',
       items: [...mdTrustFacts],
@@ -511,7 +514,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     eyebrow: 'Serving Virginia by video',
     h1: "Talk to an Alzheimer's doctor in Virginia",
     subhead: 'A board-certified neurologist meets you by video from home, reviews what you are seeing, and explains in plain language what comes next.',
-    lede: 'You leave with a plan: what testing may help, what treatment options may exist, and how to move forward. Insurance accepted, no referral needed.',
+    lede: 'You leave with a plan: what testing may help, what treatment options may exist, and how to move forward. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'How virtual visits work', href: '#how-virtual-visits-work' },
     facts: {
       title: 'Serving Virginia, virtually',
@@ -577,7 +580,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
       ['Is Local Doctor a clinic I can visit in person?', 'No. Local Doctor is a virtual practice. Visits are by video. Only labs, imaging, and any treatment that is appropriate happen in person, at local sites.'],
       ['Which parts of Virginia do you serve?', 'Virtual visits are available when the patient is located in Virginia at the time of the visit. Lab and imaging appointments, if needed, are scheduled at sites near you.'],
       ['When are visits offered?', 'The scheduling calendar shows the open visit times. Pick one that works for you, and our team calls to review your history and insurance before the visit.'],
-      ['Do you take my insurance?', 'The team verifies your insurance during the eligibility call and walks through your coverage before you commit to anything.'],
+      ['Do you take my insurance?', 'The team verifies your insurance during the eligibility call and walks through your coverage before the visit.'],
       ['Will this replace my neurologist or primary care doctor?', 'No. Think of our team as an extension of your current doctors. Your existing provider relationships stay in place.'],
     ],
     closing: { title: 'Talk with a specialist serving Virginia.', copy: 'Pick an open visit time or call our team. We confirm eligibility and insurance with you before the visit.' },
@@ -592,7 +595,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     eyebrow: 'For families in Virginia',
     h1: 'Talk to a memory specialist in Virginia',
     subhead: 'A board-certified neurologist meets you by video from home, reviews memory changes, and explains in plain language what comes next.',
-    lede: 'You leave with a plan: what testing to do near you, what options may fit, and how to move forward. Insurance accepted, no referral needed.',
+    lede: 'You leave with a plan: what testing to do near you, what options may fit, and how to move forward. Medicare accepted, no referral needed.',
     facts: {
       title: 'Near you, honestly',
       items: [...vaTrustFacts],
@@ -670,9 +673,9 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     reassurance: heroReassurance,
     eyebrow: "Alzheimer's second opinion",
     h1: 'Get a clear second look',
-    subhead: "An Alzheimer's second opinion, by video: a board-certified neurologist reviews the diagnosis and the plan and explains, in plain language, what comes next.",
-    lede: 'You leave with a plan: what the current diagnosis may mean, what testing may still help, and how to move forward. A second look does not promise a different diagnosis. Insurance accepted, no referral needed.',
-    heroNote: 'Bring prior notes and results. A neurology specialist reviews them by video.',
+    subhead: "An Alzheimer's second opinion by video. A board-certified neurologist reviews the diagnosis and plan, then explains what comes next.",
+    lede: 'You leave with a plan: what the diagnosis may mean, what tests may still help, and next steps. A second look may not change the diagnosis. Medicare accepted, no referral needed.',
+    heroNote: 'Bring past notes and test results to the visit.',
     heroSecondary: { label: 'See the records checklist', href: '#records' },
     facts: {
       title: 'A focused review',
@@ -746,7 +749,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     eyebrow: 'Not an online quiz',
     h1: 'Skip the online dementia test',
     subhead: 'This is a video visit with a board-certified neurologist, not a quiz. They review symptoms and history and explain, in plain language, what comes next.',
-    lede: 'You leave with a plan: what testing may help, what else could explain the changes, and how to move forward. No quiz, no score, and no diagnosis on this page. Insurance accepted, no referral needed.',
+    lede: 'You leave with a plan: what testing may help, what else could explain the changes, and how to move forward. No quiz, no score, and no diagnosis on this page. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'Screening vs. evaluation vs. diagnosis', href: '#three-steps' },
     facts: {
       title: 'There is no quiz on this page',
@@ -835,7 +838,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     eyebrow: 'Memory doctor near you',
     h1: 'See a memory doctor from home',
     subhead: 'Need a memory doctor near me in Maryland or Virginia? The visit comes to you by video. A board-certified neurologist reviews symptoms and history and explains what comes next.',
-    lede: 'You leave with a plan: what testing to do at sites near you, what options may fit, and how to move forward. Insurance accepted, no referral needed.',
+    lede: 'You leave with a plan: what testing to do at sites near you, what options may fit, and how to move forward. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'What near you means here', href: '#what-near-you-means' },
     facts: {
       title: 'Near you, from home',

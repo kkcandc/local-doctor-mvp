@@ -21,13 +21,12 @@ import {
   medicalDisclaimer,
   type BlogBlock,
 } from './blogPosts'
-import { clinicPhoneForLanding } from './clinicPhones'
+import { useClinicPhone } from './useClinicPhone'
 import {
   ContactPage,
   ConsentPage,
   LegalIdentity,
   ProviderRoster,
-  publicPhone,
   publicEmail,
 } from './compliancePages'
 import { noteSpaNavigation } from './analytics/googleAds'
@@ -496,7 +495,7 @@ function Header({
   onNavigate: Navigate
 }) {
   const landingPage = route === 'landing' && isLandingSlug(routeSlug) ? landingPages[routeSlug] : null
-  const phone = clinicPhoneForLanding(route === 'landing' ? routeSlug : undefined)
+  const phone = useClinicPhone(route === 'landing' ? routeSlug : undefined)
   // The header button follows the page's funnel destination (src/landing/destinations.ts).
   const headerTarget = landingPage && resolveDestination(landingDestinations[landingPage.funnel]).kind === 'evaluation'
     ? ('evaluation' as const)
@@ -515,12 +514,15 @@ function Header({
     ['faq', 'FAQs'],
   ])
   const aboutActive = route === 'about' || route === 'blog' || route === 'blogPost' || route === 'faq'
+  // Ads landing pages keep the header to the logo, the phone, and the page's own button, so the
+  // page has one job. Google counts the links on a landing page; the footer still links out.
+  const minimal = route === 'landing'
 
   return (
-    <header className="site-header">
+    <header className={minimal ? 'site-header site-header-minimal' : 'site-header'}>
       <div className="header-inner">
         <BrandLink onNavigate={onNavigate} />
-        <nav className="desktop-nav" aria-label="Main navigation">
+        {!minimal && <nav className="desktop-nav" aria-label="Main navigation">
           {navItems.map(([itemRoute, label]) => (
             <button className={route === itemRoute || (route === 'service' && itemRoute === 'services') ? 'active' : ''} key={itemRoute} type="button" onClick={() => onNavigate(itemRoute)}>
               {label}
@@ -538,7 +540,7 @@ function Header({
               </div>
             </div>
           )}
-        </nav>
+        </nav>}
         <div className="header-actions">
           <a className="header-phone" href={phone.href}>{phone.display}</a>
           <button className="header-cta" type="button" onClick={() => onNavigate(headerCta.target, '', 'header', headerCta.label)}>
@@ -546,7 +548,7 @@ function Header({
           </button>
         </div>
         <a className="header-phone-mobile" href={phone.href}>{phone.display}</a>
-        <button
+        {!minimal && <button
           className="menu-button"
           type="button"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -554,9 +556,9 @@ function Header({
           onClick={onToggleMenu}
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        </button>}
       </div>
-      {menuOpen && (
+      {menuOpen && !minimal && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
           {navItems.map(([itemRoute, label]) => (
             <button key={itemRoute} type="button" onClick={() => onNavigate(itemRoute)}>
@@ -824,6 +826,7 @@ function StartPage() {
   // The prerendered HTML cannot know the viewport (compact is null), so it carries both photos
   // and CSS at the same breakpoint hides the one that does not apply until the app takes over.
   const compact = useMediaQuery(COMPACT_QUERY)
+  const phone = useClinicPhone()
 
   return (
     <div className="start-page">
@@ -831,8 +834,8 @@ function StartPage() {
         eyebrow="Get started"
         title="Book a video visit with a board-certified neurologist to find out if treatment is right for you"
         copy="Everyone's situation is unique. Our neurology specialists listen to deeply understand yours and let you know if you're eligible for disease-modifying treatment."
-        primaryLabel={`Call or text ${publicPhone}`}
-        href={`tel:+1${publicPhone.replace(/\D/g, '')}`}
+        primaryLabel={`Call or text ${phone.display}`}
+        href={phone.href}
         secondary={{
           label: 'Book now',
           href: '#book',
@@ -1179,6 +1182,7 @@ function usePageMeta(route: Route, slug: string) {
 }
 
 function BookingSection() {
+  const phone = useClinicPhone()
   return (
     <section className="section white expect-section start-booking-section" id="book">
       <h2 className="expect-heading">Book a consultation</h2>
@@ -1210,7 +1214,7 @@ function BookingSection() {
           <div>
             <h3>Prefer to speak with someone now?</h3>
             <p>
-              Call or text <a href={`tel:+1${publicPhone.replace(/\D/g, '')}`}>{publicPhone}</a> to speak with a member of our team
+              Call or text <a href={phone.href}>{phone.display}</a> to speak with a member of our team
             </p>
           </div>
         </aside>
@@ -1509,7 +1513,7 @@ function Footer({
   routeSlug: string
   onNavigate: Navigate
 }) {
-  const phone = clinicPhoneForLanding(route === 'landing' ? routeSlug : undefined)
+  const phone = useClinicPhone(route === 'landing' ? routeSlug : undefined)
 
   const exploreLinks = enabledLinks<[Route, string]>([
     ['home', 'Home'],

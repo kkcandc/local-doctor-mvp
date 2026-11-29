@@ -15,7 +15,10 @@ const NEXT_DAY = /next[\s-]?day|tomorrow|same[\s-]?day/i
 // The chatbot launcher sits in the bottom right corner; the bar keeps this much room for it.
 const CHATBOT_GUTTER = 64
 
-type StickyCase = { path: string; label: string; href: string; stops: string[] }
+type StickyCase = { path: string; label: string; href: string; stops: string[]; tel?: string }
+
+const VIRGINIA_TEL = 'tel:+15716095338'
+const MARYLAND_TEL = 'tel:+12403765730'
 
 // Follows the funnel destination. Every funnel, evaluationForm included, now opens the scheduler.
 function landingHref(slug: LandingSlug) {
@@ -29,6 +32,7 @@ const stickyCases: StickyCase[] = [
     path: `/${slug}`,
     label: landingPages[slug].ctaLabel,
     href: landingHref(slug),
+    tel: slug.endsWith('-virginia') ? VIRGINIA_TEL : MARYLAND_TEL,
     stops: ['.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.landing-closing', '.footer'],
   })),
 ]
@@ -62,7 +66,8 @@ test.describe('mobile sticky Get Started', () => {
     test(`${item.path} shows the sticky CTA, with the page label and destination, only away from other CTAs and the form`, async ({ page }) => {
       await page.goto(`${item.path}${clickQuery}`)
       await expect(page.locator('h1')).toBeVisible()
-      const sticky = page.locator('[data-sticky-cta] a')
+      const sticky = page.locator('[data-sticky-cta] [data-sticky-book]')
+      const call = page.locator('[data-sticky-cta] [data-sticky-call]')
       await expect(sticky).toHaveCount(0)
 
       const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight)
@@ -73,14 +78,26 @@ test.describe('mobile sticky Get Started', () => {
         const visible = (await sticky.count()) > 0
         if (!visible) continue
         seen += 1
-        await expect(sticky).toHaveText(item.label)
+        await expect(sticky).toHaveAttribute('data-cta-label', item.label)
         await expect(sticky).toHaveAttribute('href', item.href)
+        if (item.tel) {
+          // Paid landing pages: Call (the primary action) beside a short Book link.
+          await expect(call).toHaveAttribute('href', item.tel)
+          await expect(call).toHaveClass(/primary/)
+          await expect(sticky).toHaveText('Book')
+          const callBox = await call.boundingBox()
+          expect(callBox!.height).toBeGreaterThanOrEqual(56)
+        } else {
+          await expect(call).toHaveCount(0)
+          await expect(sticky).toHaveText(item.label)
+        }
         expect(await stopsInViewport(page, item.stops), `sticky overlaps a CTA, the form, or the footer at y=${y}`).toBe(false)
-        const box = await sticky.boundingBox()
-        expect(box).not.toBeNull()
-        expect(box!.x + box!.width).toBeLessThanOrEqual(390 - CHATBOT_GUTTER)
-        expect(box!.y + box!.height).toBeLessThanOrEqual(844)
-        expect(box!.height).toBeGreaterThanOrEqual(44)
+        for (const box of [await sticky.boundingBox(), ...(item.tel ? [await call.boundingBox()] : [])]) {
+          expect(box).not.toBeNull()
+          expect(box!.x + box!.width).toBeLessThanOrEqual(390 - CHATBOT_GUTTER + 1)
+          expect(box!.y + box!.height).toBeLessThanOrEqual(844)
+          expect(box!.height).toBeGreaterThanOrEqual(44)
+        }
       }
       expect(seen, 'sticky CTA never appeared').toBeGreaterThan(0)
 
@@ -95,7 +112,7 @@ test.describe('mobile sticky Get Started', () => {
   test('homepage sticky goes to /get-started with gclid and sends one GA4 cta_click and one Ads conversion', async ({ page }) => {
     await page.goto(`/${clickQuery}`)
     await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }))
-    const sticky = page.locator('[data-sticky-cta] a')
+    const sticky = page.locator('[data-sticky-cta] [data-sticky-book]')
     await expect(sticky).toBeVisible()
     const before = (await ctaEvents(page)).length
     await sticky.click()
@@ -111,7 +128,7 @@ test.describe('mobile sticky Get Started', () => {
     test(`/${slug} sticky click dispatches exactly one GA4 cta_click and one Ads conversion`, async ({ page }) => {
       await page.goto(`/${slug}${clickQuery}`)
       await page.evaluate(() => window.scrollTo({ top: 1100, behavior: 'instant' }))
-      const sticky = page.locator('[data-sticky-cta] a')
+      const sticky = page.locator('[data-sticky-cta] [data-sticky-book]')
       await expect(sticky).toBeVisible()
       const before = (await ctaEvents(page)).length
       await sticky.click()
@@ -128,6 +145,37 @@ test.describe('mobile sticky Get Started', () => {
       })
       expect(Object.keys(clicks[0].params).sort()).toEqual(['cta_destination', 'cta_label', 'cta_location', 'page_path', 'send_to'])
       expect(events.filter((event) => event.name === 'conversion').map((event) => event.params.send_to)).toEqual([CTA_CLICK_SEND_TO])
+    })
+  }
+
+  const PHONE_SEND_TO = `${DEFAULT_GOOGLE_ADS_ID}/gJr-CJnG9LAdEOuoosxE`
+  for (const [path, tel, display] of [
+    ['/dementia-evaluation', MARYLAND_TEL, '(240) 376-5730'],
+    ['/dementia-evaluation?utm_campaign=24533466183', VIRGINIA_TEL, '(571) 609-5338'],
+    ['/memory-specialist-virginia', VIRGINIA_TEL, '(571) 609-5338'],
+    ['/alzheimers-doctor-maryland?utm_campaign=24533466183', MARYLAND_TEL, '(240) 376-5730'],
+  ] as const) {
+    test(`${path} sticky Call uses ${display} and fires the phone conversion`, async ({ page }) => {
+      await page.addInitScript(() => {
+        window.dataLayer = window.dataLayer || []
+        window.gtag = function gtag(...args: unknown[]) {
+          window.dataLayer?.push(args)
+        }
+      })
+      await page.goto(path)
+      await page.evaluate(() => window.scrollTo({ top: 1100, behavior: 'instant' }))
+      const call = page.locator('[data-sticky-cta] [data-sticky-call]')
+      await expect(call).toBeVisible()
+      await expect(call).toHaveAttribute('href', tel)
+      await expect(call).toContainText(display)
+      await expect(page.locator('.site-header a[href^="tel:"]').first()).toHaveAttribute('href', tel)
+      await page.evaluate(() => document.addEventListener('click', (event) => event.preventDefault(), true))
+      const before = (await ctaEvents(page)).length
+      await call.click()
+      await page.waitForTimeout(200)
+      const events = (await ctaEvents(page)).slice(before)
+      expect(events.some((event) => event.name === 'phone_tap')).toBe(true)
+      expect(events.filter((event) => event.name === 'conversion').map((event) => event.params.send_to)).toEqual([PHONE_SEND_TO])
     })
   }
 

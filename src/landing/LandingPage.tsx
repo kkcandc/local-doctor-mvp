@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import { ArrowRight, CheckCircle2, ChevronDown, Info, Phone, ShieldAlert } from 'lucide-react'
-import { clinicPhoneForLanding } from '../clinicPhones'
+import { useClinicPhone } from '../useClinicPhone'
 import { isPageEnabled } from '../featureFlags'
 import { hrefWithAdsParams, pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { useLocationSearch } from '../hydration'
 import { StickyCta } from '../StickyCta'
+import { useAdHeadline } from './useAdHeadline'
 import { evaluationPath, intakePath, landingDestinations, resolveDestination, type CtaDestination } from './destinations'
 import {
   landingPages,
@@ -42,8 +43,11 @@ type LandingPageProps = {
   onOpenPath: (path: string) => void
   // Optional copy that replaces landingPages[slug], used by the /lp/a test variant.
   content?: LandingPageContent
-  // The related-pages block links away from the page. Test variants leave it out.
+  // The related-pages block links away from the page. Ads landing pages leave it out so each
+  // page has one job (Google counts the links on a landing page); the footer still links out.
   showRelated?: boolean
+  // False inside the /lp test frame, which has no chatbot launcher to keep clear of.
+  chatbotGutter?: boolean
 }
 
 function isPlainClick(event: MouseEvent) {
@@ -117,7 +121,7 @@ function InternalLink({
 }
 
 function PhoneLink({ slug }: { slug: LandingSlug }) {
-  const phone = clinicPhoneForLanding(slug)
+  const phone = useClinicPhone(slug)
   return (
     <a className="secondary landing-phone" href={phone.href}>
       <Phone size={18} aria-hidden="true" /> Call {phone.display}
@@ -150,8 +154,10 @@ function sectionTones(sections: LandingSection[]): { tones: Tone[]; next: Tone }
   return { tones, next: current }
 }
 
-export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, showRelated = true }: LandingPageProps) {
+export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, showRelated = false, chatbotGutter = true }: LandingPageProps) {
   const page = content ?? landingPages[slug]
+  const phone = useClinicPhone(slug)
+  const h1 = useAdHeadline(page.h1, slug)
   const search = useLocationSearch()
   const destination = resolveDestination(landingDestinations[page.funnel])
   const { tones, next: faqTone } = sectionTones(page.sections)
@@ -279,7 +285,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
         <section className="landing-hero">
           <div>
             <p className="eyebrow">{page.eyebrow}</p>
-            <h1>{page.h1}</h1>
+            <h1>{h1}</h1>
             <p className="landing-subhead">{page.subhead}</p>
             <p className="landing-lede">{page.lede}</p>
             {page.heroNote && <p className="landing-hero-note">{page.heroNote}</p>}
@@ -354,6 +360,8 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
       </section>}
 
       <StickyCta
+        phone={phone}
+        chatbotGutter={chatbotGutter}
         label={page.ctaLabel}
         href={destinationHref(destination, search)}
         describedBy={`${slug}-reassurance`}

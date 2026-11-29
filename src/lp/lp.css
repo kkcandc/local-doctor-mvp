@@ -130,7 +130,7 @@
 .lp-b-call {
   margin: 12px 0 0;
   text-align: center;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   line-height: 1.5;
 }
 
@@ -372,3 +372,4 @@
     border-right: 0;
   }
 }
+
