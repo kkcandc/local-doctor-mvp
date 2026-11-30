@@ -6,7 +6,9 @@ import { isPageEnabled } from '../featureFlags'
 import { hrefWithAdsParams, pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { useLocationSearch } from '../hydration'
 import { StickyCta } from '../StickyCta'
-import { useAdHeadline } from './useAdHeadline'
+import { useAdCopy } from './useAdHeadline'
+import { stateFromSlug } from '../clinicPhones'
+import { PracticeFacts } from './PracticeFacts'
 import { evaluationPath, intakePath, landingDestinations, resolveDestination, type CtaDestination } from './destinations'
 import {
   landingPages,
@@ -48,6 +50,11 @@ type LandingPageProps = {
   showRelated?: boolean
   // False inside the /lp test frame, which has no chatbot launcher to keep clear of.
   chatbotGutter?: boolean
+  // The ?h= ad copy also replaces the subhead. The /lp/a test control keeps its subhead so the three
+  // test versions differ only in their own design (only the H1 follows ?h= on /lp/b and /lp/c).
+  adSubhead?: boolean
+  // The "Who you will see" practice facts block. Off on /lp/a so the test control stays as it was.
+  showPracticeFacts?: boolean
 }
 
 function isPlainClick(event: MouseEvent) {
@@ -154,10 +161,13 @@ function sectionTones(sections: LandingSection[]): { tones: Tone[]; next: Tone }
   return { tones, next: current }
 }
 
-export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, showRelated = false, chatbotGutter = true }: LandingPageProps) {
+export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, showRelated = false, chatbotGutter = true, adSubhead = true, showPracticeFacts = true }: LandingPageProps) {
   const page = content ?? landingPages[slug]
   const phone = useClinicPhone(slug)
-  const h1 = useAdHeadline(page.h1, slug)
+  const adCopy = useAdCopy({ h1: page.h1, subhead: page.subhead }, slug)
+  const h1 = adCopy.h1
+  const subhead = adSubhead ? adCopy.subhead : page.subhead
+  const pageState = stateFromSlug(slug) ?? undefined
   const search = useLocationSearch()
   const destination = resolveDestination(landingDestinations[page.funnel])
   const { tones, next: faqTone } = sectionTones(page.sections)
@@ -285,8 +295,8 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
         <section className="landing-hero">
           <div>
             <p className="eyebrow">{page.eyebrow}</p>
-            <h1>{h1}</h1>
-            <p className="landing-subhead">{page.subhead}</p>
+            <h1 data-ad-h1="" data-ad-state={pageState}>{h1}</h1>
+            <p className="landing-subhead" {...(adSubhead ? { 'data-ad-subhead': '' } : {})}>{subhead}</p>
             <p className="landing-lede">{page.lede}</p>
             {page.heroNote && <p className="landing-hero-note">{page.heroNote}</p>}
             <div className="landing-hero-actions">
@@ -323,7 +333,9 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
 
       {page.sections.map(renderSection)}
 
-      <LandingFaqSection title={page.faqTitle} faqs={page.faqs} tone={faqTone} />
+      {showPracticeFacts && <PracticeFacts slug={slug} tone={faqTone} onOpenPath={onOpenPath} />}
+
+      <LandingFaqSection title={page.faqTitle} faqs={page.faqs} tone={showPracticeFacts ? (faqTone === 'white' ? 'ivory' : 'white') : faqTone} />
 
       <section className="conversion-panel landing-closing">
         <div>

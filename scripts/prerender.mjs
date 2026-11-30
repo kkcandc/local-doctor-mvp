@@ -16,7 +16,7 @@ const dist = path.join(root, 'dist')
 const serverEntry = path.join(root, 'dist-server', 'entry-server.js')
 const manifestPath = path.join(dist, '.vite', 'manifest.json')
 
-const { earlyClickScript, prerenderAll, staticPageHtml } = await import(pathToFileURL(serverEntry).href)
+const { adCopyScript, earlyClickScript, prerenderAll, staticPageHtml } = await import(pathToFileURL(serverEntry).href)
 const shell = await readFile(path.join(dist, 'index.html'), 'utf8')
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
 
@@ -92,13 +92,15 @@ const beasties = new Beasties({
   logLevel: 'warn',
 })
 
+const adScript = adCopyScript()
 const pages = await prerenderAll()
 for (const page of pages) {
   const { hoisted, body } = splitHoisted(page.html)
   const extraHead = hoisted + (page.lazySource ? chunkTags(page.lazySource) : '')
   const html = staticPageHtml(shell, page.head, extraHead).replace(
     '<div id="root"></div>',
-    () => `<div id="root">${body}</div>\n    <script>${earlyClickScript()}</script>`,
+    // adCopyScript puts the ?h= ad headline in place before the first paint (src/landing/adHeadlines.ts).
+    () => `<div id="root">${body}</div>\n    <script>${adScript}</script>\n    <script>${earlyClickScript()}</script>`,
   )
   const file = page.path === '/' ? path.join(dist, 'index.html') : path.join(dist, page.path.slice(1), 'index.html')
   await mkdir(path.dirname(file), { recursive: true })

@@ -35,4 +35,5 @@ export async function prerenderAll(): Promise<PrerenderedPage[]> {
 }
 
 export { earlyClickScript } from './earlyClicks'
+export { adCopyScript } from './landing/adHeadlines'
 export { staticPageHtml } from './landing/landingHtml'

@@ -1,49 +1,262 @@
-import type { ClinicState } from '../clinicPhones'
+import {
+  CLINIC_STATE_STORAGE_KEY,
+  MARYLAND_CAMPAIGN_IDS,
+  VIRGINIA_CAMPAIGN_IDS,
+  stateFromSlug,
+  type ClinicState,
+} from '../clinicPhones'
 
 /*
-  Ad-matched headlines. An ad group can add ?h=<key> to its final URL so the H1 echoes the search,
-  for example ?h=tested on testing keywords shows "Getting tested for dementia in Maryland".
-  Without the parameter, or with an unknown key, the page keeps its own headline. The prerendered
-  HTML always has the page's own headline; the ad headline applies after hydration.
-  Copy rules: no speed claims, no online test or diagnosis claims, no drug names.
+  Ad-matched headlines. An ad group adds ?h=<key> to its final URL (through the ad group final URL
+  suffix, after utm_campaign={campaignid}) so the H1 and the subhead echo the search, with the
+  visitor's state filled in. For example ?h=tested on testing keywords shows "Getting tested for
+  dementia in Maryland". Without the parameter, or with an unknown key, the page keeps its own
+  headline and subhead.
+
+  The topic (dementia, Alzheimer's, memory) comes from the key when the key names one
+  (h=alzheimers), otherwise from the page path: a path with "alzheimers" is Alzheimer's, a path with
+  "memory" is memory, anything else is dementia.
+
+  The state follows the same order as the phone number (clinicPhones.ts): the page's own state,
+  then the ad's campaign id in utm_campaign, then the state remembered for the visit, then Maryland.
+
+  No layout shift: the prerendered HTML has the page's own headline. An inline script that runs
+  right after the page markup (adCopyScript, added by scripts/prerender.mjs) puts the ad headline
+  in place before the first paint, and the app's first render computes the same text from the
+  same URL, so hydration matches and nothing moves. resolveAdCopy and inlineClinicState are
+  serialized into that script with Function.prototype.toString, so they must stay self-contained:
+  no imports, no helpers from outside their own bodies, only their arguments.
+
+  Copy rules: no speed claims, no online test or diagnosis claims, no drug names, no new facts.
+  Every claim below is already on the site (board-certified neurologist, video visits from home,
+  Medicare accepted, no referral needed, a family member can join, labs or imaging at local sites
+  only if ordered).
 */
 
 export const HEADLINE_PARAM = 'h'
 
-export const headlineKeys = ['tested', 'specialist'] as const
+export const headlineKeys = [
+  'tested',
+  'evaluation',
+  'specialist',
+  'doctor',
+  'near-me',
+  'neurologist',
+  'diagnosis',
+  'know',
+  'second-opinion',
+  'dementia',
+  'alzheimers',
+  'memory',
+] as const
 export type HeadlineKey = (typeof headlineKeys)[number]
 
-type Topic = { tested: string; specialist: string }
+export type AdCopy = { h1: string; subhead: string }
 
-const topics: Record<'dementia' | 'alzheimers' | 'memory', Topic> = {
-  dementia: { tested: 'dementia', specialist: 'a dementia specialist' },
-  alzheimers: { tested: "Alzheimer's", specialist: "an Alzheimer's specialist" },
-  memory: { tested: 'memory problems', specialist: 'a memory specialist' },
+type TopicName = 'dementia' | 'alzheimers' | 'memory'
+
+type TopicWords = {
+  // "Getting tested for ___"
+  tested: string
+  // "___ evaluation"
+  Title: string
+  specialist: string
+  doctor: string
+  Doctor: string
+  neurologist: string
+  diagnosed: string
+  worried: string
+  diagnosis: string
 }
 
-const stateNames: Record<ClinicState, string> = { MD: 'Maryland', VA: 'Virginia' }
+export type AdCopyConfig = {
+  param: string
+  aliases: Record<string, string>
+  topicKeys: Record<string, TopicName>
+  topics: Record<TopicName, TopicWords>
+  states: Record<ClinicState, string>
+  copy: Record<string, AdCopy>
+}
 
-function topicForPath(pathname: string): Topic {
-  const path = pathname.toLowerCase()
-  if (path.includes('alzheimers')) return topics.alzheimers
-  if (path.includes('memory')) return topics.memory
-  return topics.dementia
+const subheads = {
+  evaluation:
+    'A board-certified neurologist reviews symptoms, history, and past results with you by video, then explains which tests, if any, make sense next.',
+  tested:
+    'Testing starts with a visit. A board-certified neurologist reviews symptoms and history by video, then orders labs or imaging at local sites only if they make sense.',
+  specialist: 'Video visits from home with a board-certified neurologist. Medicare accepted. No referral needed.',
+  doctor: 'Video visits from home with a board-certified neurologist. A family member is welcome to join. Medicare accepted.',
+  nearMe:
+    'No drive to an office for the visit. You meet a board-certified neurologist by video from home, and any labs or imaging that are ordered happen at sites near you.',
+  neurologist:
+    'A board-certified neurologist reviews symptoms, history, and past results with you and your family by video, and explains what comes next.',
+  diagnosis:
+    'There is no single online test. A board-certified neurologist reviews symptoms and history by video, orders labs or imaging at local sites only if needed, and goes over the results with you.',
+  know: 'An online quiz cannot tell you. A board-certified neurologist reviews what you or your family have noticed, by video, and explains which tests, if any, make sense next.',
+  secondOpinion:
+    'A board-certified neurologist reviews your records, past tests, and history by video, and explains what they show and what could come next.',
+}
+
+export const adCopyConfig: AdCopyConfig = {
+  param: HEADLINE_PARAM,
+  // Spellings an ad group might use for the same key.
+  aliases: {
+    test: 'tested',
+    testing: 'tested',
+    'get-tested': 'tested',
+    eval: 'evaluation',
+    evaluations: 'evaluation',
+    assessment: 'evaluation',
+    specialists: 'specialist',
+    doctors: 'doctor',
+    near: 'near-me',
+    nearme: 'near-me',
+    near_me: 'near-me',
+    neurology: 'neurologist',
+    neurologists: 'neurologist',
+    diagnosed: 'diagnosis',
+    diagnose: 'diagnosis',
+    questions: 'know',
+    'know-if': 'know',
+    second: 'second-opinion',
+    secondopinion: 'second-opinion',
+    second_opinion: 'second-opinion',
+    alzheimer: 'alzheimers',
+    "alzheimer's": 'alzheimers',
+    alz: 'alzheimers',
+  },
+  topicKeys: { dementia: 'dementia', alzheimers: 'alzheimers', memory: 'memory' },
+  topics: {
+    dementia: {
+      tested: 'dementia',
+      Title: 'Dementia',
+      specialist: 'a dementia specialist',
+      doctor: 'a dementia doctor',
+      Doctor: 'A dementia doctor',
+      neurologist: 'a dementia neurologist',
+      diagnosed: 'How is dementia diagnosed?',
+      worried: 'Worried it might be dementia?',
+      diagnosis: 'a dementia diagnosis',
+    },
+    alzheimers: {
+      tested: "Alzheimer's",
+      Title: "Alzheimer's",
+      specialist: "an Alzheimer's specialist",
+      doctor: "an Alzheimer's doctor",
+      Doctor: "An Alzheimer's doctor",
+      neurologist: "an Alzheimer's neurologist",
+      diagnosed: "How is Alzheimer's diagnosed?",
+      worried: "Worried it might be Alzheimer's?",
+      diagnosis: "an Alzheimer's diagnosis",
+    },
+    memory: {
+      tested: 'memory problems',
+      Title: 'Memory',
+      specialist: 'a memory specialist',
+      doctor: 'a memory doctor',
+      Doctor: 'A memory doctor',
+      neurologist: 'a neurologist for memory loss',
+      diagnosed: 'What is causing the memory changes?',
+      worried: 'Worried about memory changes?',
+      diagnosis: 'a memory loss diagnosis',
+    },
+  },
+  states: { MD: 'Maryland', VA: 'Virginia' },
+  // {state} is the state name. Other {words} come from the topic.
+  copy: {
+    tested: { h1: 'Getting tested for {tested} in {state}', subhead: subheads.tested },
+    evaluation: { h1: '{Title} evaluation in {state}, by video', subhead: subheads.evaluation },
+    dementia: { h1: '{Title} evaluation in {state}, by video', subhead: subheads.evaluation },
+    alzheimers: { h1: '{Title} evaluation in {state}, by video', subhead: subheads.evaluation },
+    memory: { h1: '{Title} evaluation in {state}, by video', subhead: subheads.evaluation },
+    specialist: { h1: 'See {specialist} in {state}, by video', subhead: subheads.specialist },
+    doctor: { h1: 'See {doctor} in {state}, by video', subhead: subheads.doctor },
+    'near-me': { h1: '{Doctor} near you in {state}, by video from home', subhead: subheads.nearMe },
+    neurologist: { h1: 'See {neurologist} in {state}, by video', subhead: subheads.neurologist },
+    diagnosis: { h1: '{diagnosed} Start with a neurologist in {state}', subhead: subheads.diagnosis },
+    know: { h1: '{worried} Talk with a neurologist in {state}', subhead: subheads.know },
+    'second-opinion': { h1: 'A second opinion on {diagnosis} in {state}', subhead: subheads.secondOpinion },
+  },
+}
+
+// Self-contained (serialized into the inline script). Returns null for a missing or unknown key.
+export function resolveAdCopy(config: AdCopyConfig, search: string, state: string, pathname: string): AdCopy | null {
+  let raw = ''
+  try {
+    raw = (new URLSearchParams(search).get(config.param) || '').trim().toLowerCase()
+  } catch {
+    return null
+  }
+  const key = config.aliases[raw] || raw
+  if (!Object.prototype.hasOwnProperty.call(config.copy, key)) return null
+  const path = String(pathname || '').toLowerCase()
+  const fromPath = path.indexOf('alzheimer') !== -1 ? 'alzheimers' : path.indexOf('memory') !== -1 ? 'memory' : 'dementia'
+  const topicName = Object.prototype.hasOwnProperty.call(config.topicKeys, key) ? config.topicKeys[key] : fromPath
+  const topic = config.topics[topicName as TopicName] as unknown as Record<string, string>
+  const stateName = (config.states as Record<string, string>)[state] || config.states.MD
+  const fill = (template: string) =>
+    template.replace(/\{(\w+)\}/g, (match: string, word: string) =>
+      word === 'state' ? stateName : Object.prototype.hasOwnProperty.call(topic, word) ? topic[word] : match,
+    )
+  const entry = config.copy[key]
+  return { h1: fill(entry.h1), subhead: fill(entry.subhead) }
+}
+
+export type InlineStateConfig = { va: readonly string[]; md: readonly string[]; storageKey: string }
+
+export const inlineStateConfig: InlineStateConfig = {
+  va: VIRGINIA_CAMPAIGN_IDS,
+  md: MARYLAND_CAMPAIGN_IDS,
+  storageKey: CLINIC_STATE_STORAGE_KEY,
+}
+
+/*
+  Self-contained copy of resolveClinicState (clinicPhones.ts) for the inline script: the page's own
+  state, then utm_campaign, then the remembered state, then Maryland. tests/ad-headlines.spec.ts
+  checks that both give the same answer.
+*/
+export function inlineClinicState(config: InlineStateConfig, pageState: string | null, search: string, stored: string | null): ClinicState {
+  if (pageState === 'MD' || pageState === 'VA') return pageState
+  let campaign = ''
+  try {
+    campaign = new URLSearchParams(search).get('utm_campaign') || ''
+  } catch {
+    campaign = ''
+  }
+  const ids = campaign.match(/\d+/g) || []
+  for (let i = 0; i < ids.length; i += 1) if (config.va.indexOf(ids[i]) !== -1) return 'VA'
+  for (let i = 0; i < ids.length; i += 1) if (config.md.indexOf(ids[i]) !== -1) return 'MD'
+  return stored === 'MD' || stored === 'VA' ? stored : 'MD'
+}
+
+function readStoredState(): string | null {
+  try {
+    return window.sessionStorage.getItem(CLINIC_STATE_STORAGE_KEY)
+  } catch {
+    return null
+  }
 }
 
 export function isHeadlineKey(value: string): value is HeadlineKey {
   return (headlineKeys as readonly string[]).includes(value)
 }
 
+// The ad copy for this visit in the browser, or null on the server and when no key applies.
+export function clientAdCopy(slug?: string): AdCopy | null {
+  if (typeof window === 'undefined') return null
+  const state = inlineClinicState(inlineStateConfig, stateFromSlug(slug), window.location.search, readStoredState())
+  return resolveAdCopy(adCopyConfig, window.location.search, state, window.location.pathname)
+}
+
+// Kept for callers and tests that pass the state themselves.
 export function adHeadline(search: string, state: ClinicState, pathname: string): string | null {
-  let key: string
-  try {
-    key = (new URLSearchParams(search).get(HEADLINE_PARAM) ?? '').trim().toLowerCase()
-  } catch {
-    return null
-  }
-  if (!isHeadlineKey(key)) return null
-  const topic = topicForPath(pathname)
-  const state_ = stateNames[state]
-  if (key === 'tested') return `Getting tested for ${topic.tested} in ${state_}`
-  return `See ${topic.specialist} in ${state_}, by video`
+  return resolveAdCopy(adCopyConfig, search, state, pathname)?.h1 ?? null
+}
+
+/*
+  Inline script for prerendered pages, placed right after the page markup. Elements marked
+  data-ad-h1 and data-ad-subhead get the ad copy; data-ad-state on the H1 is the page's own state,
+  if it has one. It changes text only, before the first paint, and only when ?h= names a known key.
+*/
+export function adCopyScript(): string {
+  return `(function(){try{var h=document.querySelector('[data-ad-h1]');if(!h||location.search.indexOf('${HEADLINE_PARAM}=')===-1)return;var resolve=${resolveAdCopy.toString()};var stateFor=${inlineClinicState.toString()};var stored=null;try{stored=sessionStorage.getItem(${JSON.stringify(CLINIC_STATE_STORAGE_KEY)})}catch(e){}var state=stateFor(${JSON.stringify(inlineStateConfig)},h.getAttribute('data-ad-state'),location.search,stored);var copy=resolve(${JSON.stringify(adCopyConfig)},location.search,state,location.pathname);if(!copy)return;h.textContent=copy.h1;var s=document.querySelector('[data-ad-subhead]');if(s)s.textContent=copy.subhead}catch(e){}})()`
 }

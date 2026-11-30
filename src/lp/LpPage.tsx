@@ -116,7 +116,7 @@ function VariantB({ onTrackCta }: Pick<LpPageProps, 'onTrackCta'>) {
     <div className="lp-b" data-lp-variant="b">
       <section className="lp-b-hero">
         <p className="lp-eyebrow">Maryland and Virginia video visits</p>
-        <h1>{h1}</h1>
+        <h1 data-ad-h1="">{h1}</h1>
         <p className="lp-b-credential">
           {credential}. Insurance accepted. No referral needed.
         </p>
@@ -179,7 +179,7 @@ function VariantC({ onStart }: Pick<LpPageProps, 'onStart'>) {
   return (
     <div className="lp-c" data-lp-variant="c">
       <section className="lp-c-hero">
-        <h1>{h1}</h1>
+        <h1 data-ad-h1="">{h1}</h1>
         <p className="lp-c-lead">Talk with our team first. We explain how the visit works and check your insurance.</p>
         {actions('hero')}
         <p className="lp-c-credential">
@@ -252,6 +252,8 @@ export function LpPage({ variant, onStart, onTrackCta, onOpenPath }: LpPageProps
           content={variantAContent}
           showRelated={false}
           chatbotGutter={false}
+          adSubhead={false}
+          showPracticeFacts={false}
           onStart={onStart}
           onTrackCta={onTrackCta}
           onOpenPath={onOpenPath}
