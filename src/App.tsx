@@ -15,12 +15,6 @@ import {
   UsersRound,
   X,
 } from 'lucide-react'
-import {
-  blogPosts,
-  getBlogPost,
-  medicalDisclaimer,
-  type BlogBlock,
-} from './blogPosts'
 import { useClinicPhone } from './useClinicPhone'
 import {
   ContactPage,
@@ -36,7 +30,7 @@ import { trackCtaClick as sendCtaClick } from './analytics/tracking'
 import { syncChatbot } from './chatbot'
 import { useLocationSearch, useMediaQuery } from './hydration'
 import { defaultMeta } from './pageMeta'
-import { pageHead } from './pageHead'
+import { basicPageHead, type PageHead } from './pageHeadBasic'
 import { noteEligibilityStarted } from './analytics/posthog'
 import { CalendlyEmbed } from './CalendlyEmbed'
 import { LandingPage, type CtaTarget } from './landing/LandingPage'
@@ -45,11 +39,9 @@ import { isLandingSlug } from './landing/landingMeta'
 import { landingDestinations, resolveDestination } from './landing/destinations'
 import { LpPage } from './lp/LpPage'
 import { isLpVariant, servedLpVariant } from './lp/lpVariants'
-import { EvaluationPage, PatientRightsPage, PrivacyPage, TermsPage } from './routePages'
+import { BlogList, BlogPostPage, EvaluationPage, PatientRightsPage, PrivacyPage, ServicePage, ServicesPage, TermsPage } from './routePages'
 import { initialLocation, pathFor, readLocation, routeEnabled, routePaths, type Route, type RouteLocation } from './routes'
-import { ServicePage } from './services/ServicePage'
-import { isServicePageSlug } from './services/servicePages'
-import { ServicesPage } from './services/ServicesPage'
+import { isServicePageSlug } from './services/serviceSlugs'
 import { StickyCta } from './StickyCta'
 import './App.css'
 
@@ -982,122 +974,9 @@ function BlogPage({ onNavigate }: { onNavigate: Navigate }) {
         onPrimary={() => onNavigate('start', '', 'hero', 'Get Started')}
         primaryLabel="Get Started"
       />
-      <section className="section white">
-        <div className="blog-grid">
-          {blogPosts.map((post) => (
-            <a
-              className="blog-card"
-              href={`/blog/${post.slug}`}
-              key={post.slug}
-              onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
-                event.preventDefault()
-                onNavigate('blogPost', post.slug)
-              }}
-            >
-              <span>{post.label}</span>
-              <h2>{post.title}</h2>
-              <p>{post.excerpt}</p>
-            </a>
-          ))}
-        </div>
-      </section>
+      <BlogList onNavigate={onNavigate} />
     </>
   )
-}
-
-function BlogPostPage({ slug, onNavigate }: { slug: string; onNavigate: Navigate }) {
-  const post = getBlogPost(slug)
-
-  if (!post) {
-    return (
-      <section className="section white blog-article-section">
-        <div className="blog-article">
-          <p className="eyebrow">Blog</p>
-          <h1>This article is not on Local Doctor</h1>
-          <p>The address does not match one of the republished Local Infusion articles.</p>
-          <button className="primary" type="button" onClick={() => onNavigate('blog')}>Back to the blog</button>
-        </div>
-      </section>
-    )
-  }
-
-  const related = blogPosts.filter((item) => item.slug !== post.slug).slice(0, 3)
-
-  return (
-    <section className="section white blog-article-section">
-      <article className="blog-article">
-        <button className="text-link blog-back" type="button" onClick={() => onNavigate('blog')}>
-          All articles
-        </button>
-        <p className="eyebrow">{post.label}</p>
-        <h1>{post.title}</h1>
-        <div className="article-body">
-          {post.blocks.map((block, index) => (
-            <BlogBlockView block={block} key={`${block.type}-${index}`} />
-          ))}
-        </div>
-        <aside className="republication-credit">
-          <p>
-            Originally published by <a href="https://mylocalinfusion.com/">Local Infusion</a>. Written by {post.author}.
-          </p>
-          <p>
-            Original article:{' '}
-            <a href={post.originalUrl} rel="noopener noreferrer">{post.originalUrl}</a>
-          </p>
-          <p>This is a republication for Local Doctor readers, not an original Local Doctor article.</p>
-        </aside>
-        <p className="medical-disclaimer">{medicalDisclaimer}</p>
-        <aside className="article-cta">
-          <h2>Want a treatment-readiness review?</h2>
-          <p>
-            Local Doctor is a virtual front door for specialist evaluation. It does not operate infusion centers, set drug prices, or replace the clinician who would prescribe treatment.
-          </p>
-          <button className="primary" type="button" onClick={() => onNavigate('start', '', 'article', 'Get Started')}>
-            Get Started <ArrowRight size={20} />
-          </button>
-        </aside>
-        <div className="related-posts">
-          <h2>More republished articles</h2>
-          <div>
-            {related.map((item) => (
-              <a
-                href={`/blog/${item.slug}`}
-                key={item.slug}
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
-                  event.preventDefault()
-                  onNavigate('blogPost', item.slug)
-                }}
-              >
-                {item.title}
-              </a>
-            ))}
-          </div>
-        </div>
-      </article>
-    </section>
-  )
-}
-
-function BlogBlockView({ block }: { block: BlogBlock }) {
-  if (block.type === 'h2') return <h2>{block.text}</h2>
-  if (block.type === 'h3') return <h3>{block.text}</h3>
-  if (block.type === 'ul') {
-    return (
-      <ul>
-        {block.items.map((item) => <li key={item}>{item}</li>)}
-      </ul>
-    )
-  }
-  if (block.type === 'ol') {
-    return (
-      <ol>
-        {block.items.map((item) => <li key={item}>{item}</li>)}
-      </ol>
-    )
-  }
-  return <p>{block.text}</p>
 }
 
 // Landing pages ship a static shell with page-specific Open Graph tags (vite.config.ts),
@@ -1149,29 +1028,41 @@ function setJsonLd(data?: Record<string, unknown>) {
 
 function usePageMeta(route: Route, slug: string) {
   useEffect(() => {
-    const head = pageHead({ route, slug })
+    let active = true
     const description = document.querySelector('meta[name="description"]')
-
-    // /evaluation stays out of search results. The prerendered HTML already carries this tag on a direct load.
-    const robots = document.querySelector('meta[name="robots"]')
-    if (head.noindex) {
-      if (!robots) {
-        const tag = document.createElement('meta')
-        tag.setAttribute('name', 'robots')
-        tag.setAttribute('content', 'noindex, follow')
-        document.head.appendChild(tag)
-      }
+    // Blog articles and service pages keep their titles with their content, which loads in its own
+    // chunk. Their prerendered HTML already has the right head on a direct load.
+    if (route === 'blogPost' || route === 'service') {
+      void import('./pageHead').then(({ pageHead }) => {
+        if (active) applyHead(pageHead({ route, slug }))
+      })
     } else {
-      robots?.remove()
+      applyHead(basicPageHead({ route, slug }))
     }
 
-    document.title = head.title
-    description?.setAttribute('content', head.description)
-    setCanonical(head.canonical)
-    setJsonLd(head.jsonLd)
-    if (route === 'landing') setOpenGraph({ title: head.title, description: head.description, url: head.ogUrl })
+    function applyHead(head: PageHead) {
+      // /evaluation stays out of search results. The prerendered HTML already carries this tag on a direct load.
+      const robots = document.querySelector('meta[name="robots"]')
+      if (head.noindex) {
+        if (!robots) {
+          const tag = document.createElement('meta')
+          tag.setAttribute('name', 'robots')
+          tag.setAttribute('content', 'noindex, follow')
+          document.head.appendChild(tag)
+        }
+      } else {
+        robots?.remove()
+      }
+
+      document.title = head.title
+      description?.setAttribute('content', head.description)
+      setCanonical(head.canonical)
+      setJsonLd(head.jsonLd)
+      if (route === 'landing') setOpenGraph({ title: head.title, description: head.description, url: head.ogUrl })
+    }
 
     return () => {
+      active = false
       setCanonical()
       setJsonLd()
       setOpenGraph({ title: defaultMeta.ogTitle, description: defaultMeta.description })

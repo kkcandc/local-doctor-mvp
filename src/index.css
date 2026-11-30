@@ -30,6 +30,46 @@
   src: url('/fonts/public-sans-600.woff2') format('woff2');
 }
 
+/*
+  Metric-matched fallbacks. The first paint no longer waits for the web fonts, so text can show in a
+  system font for a moment before Lora and Public Sans arrive. These faces scale the closest system
+  font (Times New Roman or Arial, and their Linux metric twins) to the web font's width and line
+  height, so the swap does not move the layout. Values come from the woff2 files in public/fonts
+  (average lowercase width and the ascent and descent the browser uses).
+*/
+@font-face {
+  font-family: 'Lora Fallback';
+  font-style: normal;
+  font-weight: 600;
+  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Liberation Serif Bold'), local('LiberationSerif-Bold');
+  size-adjust: 111.76%;
+  ascent-override: 90.01%;
+  descent-override: 24.52%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Public Sans Fallback';
+  font-style: normal;
+  font-weight: 400;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  size-adjust: 105.6%;
+  ascent-override: 89.96%;
+  descent-override: 21.31%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Public Sans Fallback';
+  font-style: normal;
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  size-adjust: 98.74%;
+  ascent-override: 96.21%;
+  descent-override: 22.79%;
+  line-gap-override: 0%;
+}
+
 :root {
   font-family: var(--font-body);
   color: var(--text-primary);

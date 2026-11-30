@@ -12,27 +12,9 @@
   README, Prototype Boundaries). No dashes (en or em) anywhere in this copy.
 */
 
-// In the order of the cards on /services.
-export const servicePageSlugs = [
-  'memory-evaluation',
-  'leqembi',
-  'alzheimers-blood-test',
-  'concentration-difficulty',
-  'dementia-evaluation',
-  'neurologist-visit',
-  'brain-fog-evaluation',
-  'alzheimers-genetic-testing',
-  'cognitive-evaluation',
-  'kisunla',
-  'alzheimers-evaluation',
-  'brain-mri',
-] as const
+import { type ServicePageSlug } from './serviceSlugs'
 
-export type ServicePageSlug = (typeof servicePageSlugs)[number]
-
-export function isServicePageSlug(value: string): value is ServicePageSlug {
-  return (servicePageSlugs as readonly string[]).includes(value)
-}
+export { isServicePageSlug, servicePageSlugs, type ServicePageSlug } from './serviceSlugs'
 
 // Text with an optional link to another service page inside it.
 export type RichText = Array<string | { slug: ServicePageSlug; text: string }>

@@ -35,7 +35,8 @@ function chunkTags(source) {
     // The entry chunk and its CSS are already in index.html.
     if (seen.has(key) || chunk.isEntry) return
     seen.add(key)
-    js.push(chunk.file)
+    // Shared chunks the entry already preloads from index.html are not listed twice.
+    if (!shell.includes(`/${chunk.file}"`)) js.push(chunk.file)
     for (const file of chunk.css ?? []) css.push(file)
     for (const imported of chunk.imports ?? []) visit(imported)
   }
