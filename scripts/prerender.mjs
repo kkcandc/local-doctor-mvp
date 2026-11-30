@@ -9,6 +9,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import Beasties from 'beasties'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
@@ -69,6 +70,28 @@ function splitHoisted(html) {
 
 await writeFile(path.join(dist, 'app-shell.html'), shell)
 
+/*
+  Critical CSS. Each prerendered page gets the rules its own markup uses inlined in <head>, and the
+  full stylesheet loads without blocking the first paint (media="print" swapped to "all" on load,
+  with a <noscript> fallback). Every rule that matches an element in the page HTML is inlined, not
+  only the ones above the fold, so nothing moves when the full file arrives. @font-face rules for
+  the fonts the page uses are inlined too, so the fonts preloaded in index.html apply at once.
+  The SPA shell (app-shell.html) keeps the normal blocking stylesheet.
+*/
+const beasties = new Beasties({
+  path: dist,
+  publicPath: '/',
+  preload: 'media',
+  noscriptFallback: true,
+  inlineFonts: true,
+  preloadFonts: false,
+  pruneSource: false,
+  mergeStylesheets: true,
+  compress: true,
+  reduceInlineStyles: false,
+  logLevel: 'warn',
+})
+
 const pages = await prerenderAll()
 for (const page of pages) {
   const { hoisted, body } = splitHoisted(page.html)
@@ -79,7 +102,7 @@ for (const page of pages) {
   )
   const file = page.path === '/' ? path.join(dist, 'index.html') : path.join(dist, page.path.slice(1), 'index.html')
   await mkdir(path.dirname(file), { recursive: true })
-  await writeFile(file, html)
+  await writeFile(file, await beasties.process(html))
 }
 
 await rm(path.join(dist, '.vite'), { recursive: true, force: true })

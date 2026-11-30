@@ -1,5 +1,6 @@
 import {
   adsPageLocation,
+  GTAG_SCRIPT_SELECTOR,
   spaPageViewCall,
   type GtagArgs,
 } from './googleAdsConfig'
@@ -44,7 +45,7 @@ export function installGoogleAnalytics() {
   const id = measurementId()
   if (!id) return
 
-  const existing = document.querySelector('script[src*="googletagmanager.com/gtag/js"]')
+  const existing = document.querySelector(GTAG_SCRIPT_SELECTOR)
   if (existing instanceof HTMLScriptElement && existing.dataset.gaMeasurementId) return
 
   if (existing instanceof HTMLScriptElement) {

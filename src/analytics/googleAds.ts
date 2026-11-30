@@ -1,4 +1,4 @@
-import { adsPageLocation, resolveGoogleAdsId, spaPageViewCall, type GtagArgs } from './googleAdsConfig'
+import { adsPageLocation, GTAG_SCRIPT_SELECTOR, resolveGoogleAdsId, spaPageViewCall, type GtagArgs } from './googleAdsConfig'
 
 let lastSpaPath: string | null = null
 
@@ -23,7 +23,7 @@ function push(calls: GtagArgs[]) {
 export function installGoogleAds() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return
   const id = adsId()
-  if (!id || document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) return
+  if (!id || document.querySelector(GTAG_SCRIPT_SELECTOR)) return
 
   window.dataLayer = window.dataLayer || []
   window.gtag = function gtag() {

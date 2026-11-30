@@ -180,8 +180,28 @@ export function spaPageViewCall(
   }
 }
 
-// One gtag.js load. Pass a GA4 id to add its config next to Ads, using the same
-// sanitized pageLocation. Ads-only output stays the original snippet.
+// The built HTML's gtag snippet (data-gtag-loader) or a gtag.js script tag. Either one means the
+// Google tag is already set up, so nothing else adds a second copy.
+export const GTAG_SCRIPT_SELECTOR = 'script[src*="googletagmanager.com/gtag/js"], script[data-gtag-loader]'
+
+// Events that load gtag.js early: the visitor's first tap, key, or scroll.
+export const GTAG_EARLY_EVENTS = ['pointerdown', 'keydown', 'touchstart', 'scroll'] as const
+// Latest point gtag.js loads if the page has not finished loading and nobody has interacted.
+export const GTAG_FALLBACK_MS = 3000
+
+/*
+  One gtag.js load. Pass a GA4 id to add its config next to Ads, using the same sanitized
+  pageLocation. Ads-only output keeps the same calls.
+
+  gtag.js (about 200 KB) used to load from a script tag in <head>, so on a phone it downloaded at
+  the same time as the page's own CSS, fonts, and app script and pushed back the first paint. The
+  snippet now queues the js and config calls in dataLayer right away, as before, and adds the
+  library once the page has loaded, on the visitor's first tap, key, or scroll, or after
+  GTAG_FALLBACK_MS, whichever comes first. gtag.js reads the whole dataLayer queue when it starts,
+  so the page view and any conversion or event pushed before then is still sent, in order.
+  The script tag carries data-gtag-loader so googleAds.ts and googleAnalytics.ts do not add a
+  second copy.
+*/
 export function googleTagHtml(adsId: string | null, gaMeasurementId?: string | null): string | null {
   const gaId = gaMeasurementId || null
   if (!adsId && !gaId) return null
@@ -193,13 +213,10 @@ export function googleTagHtml(adsId: string | null, gaMeasurementId?: string | n
     gaId ? `        gtag('config', '${gaId}', { page_location: pageLocation });` : '',
   ].filter((line) => line.length > 0)
   const src = `https://www.googletagmanager.com/gtag/js?id=${loaderId}`
-  const script = gaId
-    ? `    <script async src="${src}" data-ga-measurement-id="${gaId}"></script>`
-    : `    <script async src="${src}"></script>`
+  const attrs = gaId ? ` data-gtag-loader data-ga-measurement-id="${gaId}"` : ' data-gtag-loader'
   return [
-    '    <!-- Google tag (gtag.js) -->',
-    script,
-    '    <script>',
+    '    <!-- Google tag (gtag.js), loaded after first paint. See googleTagHtml in src/analytics/googleAdsConfig.ts. -->',
+    `    <script${attrs}>`,
     '      window.dataLayer = window.dataLayer || [];',
     '      function gtag(){dataLayer.push(arguments);}',
     '      gtag(\'js\', new Date());',
@@ -216,6 +233,23 @@ export function googleTagHtml(adsId: string | null, gaMeasurementId?: string | n
     '          pageLocation = url.origin + path + (kept.toString() ? \'?\' + kept.toString() : \'\');',
     '        } catch (e) {}',
     ...configLines,
+    '      })();',
+    '      (function () {',
+    '        var loaded = false;',
+    `        var events = ${JSON.stringify(GTAG_EARLY_EVENTS).replace(/"/g, "'")};`,
+    '        function load() {',
+    '          if (loaded) return;',
+    '          loaded = true;',
+    '          for (var i = 0; i < events.length; i++) removeEventListener(events[i], load, true);',
+    '          var tag = document.createElement(\'script\');',
+    '          tag.async = true;',
+    `          tag.src = '${src}';`,
+    '          document.head.appendChild(tag);',
+    '        }',
+    '        for (var i = 0; i < events.length; i++) addEventListener(events[i], load, { capture: true, passive: true });',
+    '        if (document.readyState === \'complete\') setTimeout(load, 0);',
+    '        else addEventListener(\'load\', function () { setTimeout(load, 0); });',
+    `        setTimeout(load, ${GTAG_FALLBACK_MS});`,
     '      })();',
     '    </script>',
   ].join('\n')
