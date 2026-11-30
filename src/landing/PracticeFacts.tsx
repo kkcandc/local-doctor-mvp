@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { clinicalPractice, physicalAddress, providerName, publicEmail } from '../compliancePages'
+import { providerName, publicEmail } from '../compliancePages'
 import { isPageEnabled } from '../featureFlags'
 import { useClinicPhone } from '../useClinicPhone'
 import { acceptedPlans } from './landingContent'
@@ -11,7 +11,9 @@ import type { LandingSlug } from './landingMeta'
   careful visitor (and Google's landing page review) asks of a virtual practice before booking.
 
   Facts only from the site's compliance pages (src/compliancePages.tsx) and existing landing copy.
-  No new credentials, prices, or speed claims.
+  No new credentials, prices, or speed claims. The professional corporation's name and the
+  business address stay on the Contact page, as on every landing page since PR 37; this block
+  links there.
 
   The named neurologist line shows for Maryland visits only. Her license on file is Maryland; who
   sees Virginia patients is still to be confirmed with the practice, so a Virginia visit points to
@@ -66,14 +68,14 @@ export function PracticeFacts({
     },
     {
       title: 'Who provides the care',
-      copy: `Clinical care is provided by ${clinicalPractice}. Local Doctor is the name of the service, operated by Local Infusion Inc.`,
+      copy: <>Local Doctor is a virtual practice. The company name, address, and licensed clinicians are on our {contactLink('Contact page')}.</>,
     },
     {
       title: 'Where the visit happens',
       copy: 'By live video from home. You need to be located in Maryland or Virginia during the visit. If labs are ordered, you go to a local Quest or LabCorp. Imaging, if ordered, is at a local imaging center.',
     },
     {
-      title: 'Cost and insurance',
+      title: 'Insurance',
       copy: `We take ${planList}, and check your coverage with you before the visit. No referral needed.`,
     },
     {
@@ -89,12 +91,14 @@ export function PracticeFacts({
       title: 'How to reach us',
       copy: (
         <>
-          Call or text <a href={phone.href}>{phone.display}</a>. Email <a href={`mailto:${publicEmail}`}>{publicEmail}</a>.
-          Business address: {physicalAddress} (no patient visits at this address).
+          Call or text <a href={phone.href}>{phone.display}</a>. Email <a href={`mailto:${publicEmail}`}>{publicEmail}</a>. If this is a
+          medical emergency, call 911.
         </>
       ),
     },
   ]
+  // The blood test page makes no coverage claims (tests/landing-pages.spec.ts), so it leaves out the insurance card.
+  const shown = slug === 'alzheimers-blood-test' ? items.filter((item) => item.title !== 'Insurance') : items
   return (
     <section className={`section ${tone} compact-section landing-section landing-practice`} aria-labelledby={`${slug}-practice`}>
       <div className="section-intro">
@@ -102,7 +106,7 @@ export function PracticeFacts({
         <h2 id={`${slug}-practice`}>Who you will see, and who we are.</h2>
       </div>
       <div className="landing-cards cols-3">
-        {items.map((item) => (
+        {shown.map((item) => (
           <article key={item.title}>
             <h3>{item.title}</h3>
             <p>{item.copy}</p>

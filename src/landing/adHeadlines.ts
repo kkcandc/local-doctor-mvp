@@ -90,7 +90,7 @@ const subheads = {
   neurologist:
     'A board-certified neurologist reviews symptoms, history, and past results with you and your family by video, and explains what comes next.',
   diagnosis:
-    'There is no single online test. A board-certified neurologist reviews symptoms and history by video, orders labs or imaging at local sites only if needed, and goes over the results with you.',
+    'There is no single test. A board-certified neurologist reviews symptoms and history by video, orders labs or imaging at local sites only if needed, and goes over the results with you.',
   know: 'An online quiz cannot tell you. A board-certified neurologist reviews what you or your family have noticed, by video, and explains which tests, if any, make sense next.',
   secondOpinion:
     'A board-certified neurologist reviews your records, past tests, and history by video, and explains what they show and what could come next.',

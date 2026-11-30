@@ -67,6 +67,9 @@ const heroCtaLabels: Record<LandingSlug, string> = {
   'dementia-test-online': 'See open visit times',
   'memory-doctor-near-me': 'See open visit times',
   'alzheimers-blood-test': 'Request the blood test',
+  'dementia-second-opinion': 'See open visit times',
+  'how-is-dementia-diagnosed': 'See open visit times',
+  'dementia-neurologist': 'See open visit times',
 }
 const evaluationSlugs: LandingSlug[] = ['dementia-evaluation', 'alzheimers-evaluation', 'memory-evaluation']
 
