@@ -46,10 +46,16 @@ test('topic comes from the key, then the path', () => {
   expect(resolveAdCopy(adCopyConfig, '?h=doctor', 'VA', '/memory-doctor-near-me')?.h1).toBe('See a memory doctor in Virginia, by video')
   expect(resolveAdCopy(adCopyConfig, '?h=second-opinion', 'MD', '/dementia-second-opinion')?.h1).toBe('A second opinion on a dementia diagnosis in Maryland')
   expect(resolveAdCopy(adCopyConfig, '?h=Test', 'MD', '/dementia-evaluation')?.h1).toBe('Getting tested for dementia in Maryland')
+  expect(resolveAdCopy(adCopyConfig, '?h=diagnosis-alzheimers', 'VA', '/how-is-dementia-diagnosed')?.h1).toBe("How is Alzheimer's diagnosed? Start with a neurologist in Virginia")
+  expect(resolveAdCopy(adCopyConfig, '?h=know-alzheimers', 'MD', '/how-is-dementia-diagnosed')?.h1).toBe("Worried it might be Alzheimer's? Talk with a neurologist in Maryland")
+  expect(resolveAdCopy(adCopyConfig, '?h=second-opinion-alzheimers', 'MD', '/dementia-second-opinion')?.h1).toBe("A second opinion on an Alzheimer's diagnosis in Maryland")
+  expect(resolveAdCopy(adCopyConfig, '?h=neurologist-alzheimers', 'MD', '/dementia-neurologist')?.h1).toBe("See an Alzheimer's neurologist in Maryland, by video")
+  expect(resolveAdCopy(adCopyConfig, '?h=near-me', 'MD', '/memory-doctor-near-me')?.h1).toBe('A memory doctor near you in Maryland, by video from home')
+  expect(resolveAdCopy(adCopyConfig, '?h=bogus-alzheimers', 'MD', '/dementia-evaluation')).toBeNull()
 })
 
 test('an unknown or empty key keeps the page copy', () => {
-  for (const search of ['', '?h=', '?h=unknown', '?h=__proto__', '?h=constructor', '?gclid=abc']) {
+  for (const search of ['', '?h=', '?h=unknown', '?h=__proto__', '?h=constructor', '?h=toString', '?h=-alzheimers', '?gclid=abc']) {
     expect(resolveAdCopy(adCopyConfig, search, 'MD', '/dementia-evaluation')).toBeNull()
   }
 })

@@ -14,7 +14,7 @@ import {
   headline and subhead.
 
   The topic (dementia, Alzheimer's, memory) comes from the key when the key names one
-  (h=alzheimers), otherwise from the page path: a path with "alzheimers" is Alzheimer's, a path with
+  (h=alzheimers, or a topic after a dash such as h=diagnosis-alzheimers), otherwise from the page path: a path with "alzheimers" is Alzheimer's, a path with
   "memory" is memory, anything else is dementia.
 
   The state follows the same order as the phone number (clinicPhones.ts): the page's own state,
@@ -186,17 +186,27 @@ export function resolveAdCopy(config: AdCopyConfig, search: string, state: strin
   } catch {
     return null
   }
-  const key = config.aliases[raw] || raw
-  if (!Object.prototype.hasOwnProperty.call(config.copy, key)) return null
+  const has = (object: object, name: string) => Object.prototype.hasOwnProperty.call(object, name)
+  // A key can name its topic after a dash, for example h=diagnosis-alzheimers on a dementia page.
+  let suffixTopic = ''
+  const dash = raw.lastIndexOf('-')
+  if (dash > 0 && has(config.topicKeys, raw.slice(dash + 1))) {
+    const base = raw.slice(0, dash)
+    const baseKey = has(config.aliases, base) ? config.aliases[base] : base
+    if (has(config.copy, baseKey)) {
+      suffixTopic = raw.slice(dash + 1)
+      raw = base
+    }
+  }
+  const key = has(config.aliases, raw) ? config.aliases[raw] : raw
+  if (!has(config.copy, key)) return null
   const path = String(pathname || '').toLowerCase()
   const fromPath = path.indexOf('alzheimer') !== -1 ? 'alzheimers' : path.indexOf('memory') !== -1 ? 'memory' : 'dementia'
-  const topicName = Object.prototype.hasOwnProperty.call(config.topicKeys, key) ? config.topicKeys[key] : fromPath
+  const topicName = suffixTopic ? config.topicKeys[suffixTopic] : has(config.topicKeys, key) ? config.topicKeys[key] : fromPath
   const topic = config.topics[topicName as TopicName] as unknown as Record<string, string>
   const stateName = (config.states as Record<string, string>)[state] || config.states.MD
   const fill = (template: string) =>
-    template.replace(/\{(\w+)\}/g, (match: string, word: string) =>
-      word === 'state' ? stateName : Object.prototype.hasOwnProperty.call(topic, word) ? topic[word] : match,
-    )
+    template.replace(/\{(\w+)\}/g, (match: string, word: string) => (word === 'state' ? stateName : has(topic, word) ? topic[word] : match))
   const entry = config.copy[key]
   return { h1: fill(entry.h1), subhead: fill(entry.subhead) }
 }
