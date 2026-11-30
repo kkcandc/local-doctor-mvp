@@ -180,7 +180,7 @@ export const adCopyConfig: AdCopyConfig = {
 
 // Self-contained (serialized into the inline script). Returns null for a missing or unknown key.
 export function resolveAdCopy(config: AdCopyConfig, search: string, state: string, pathname: string): AdCopy | null {
-  let raw = ''
+  let raw: string
   try {
     raw = (new URLSearchParams(search).get(config.param) || '').trim().toLowerCase()
   } catch {
@@ -216,7 +216,7 @@ export const inlineStateConfig: InlineStateConfig = {
 */
 export function inlineClinicState(config: InlineStateConfig, pageState: string | null, search: string, stored: string | null): ClinicState {
   if (pageState === 'MD' || pageState === 'VA') return pageState
-  let campaign = ''
+  let campaign: string
   try {
     campaign = new URLSearchParams(search).get('utm_campaign') || ''
   } catch {
