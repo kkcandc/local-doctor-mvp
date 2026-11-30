@@ -295,7 +295,7 @@ test.describe('FAQ page', () => {
     const cases: Array<[string, string]> = [
       [
         'Who is eligible for services?',
-        "Adults experiencing cognitive symptoms or with dementia or Alzheimer's disease residing in Maryland or Virginia are commonly strong candidates for our program. We will confirm via a quick phone call after you schedule your visit, before your appointment.",
+        "Adults experiencing cognitive symptoms or with dementia or Alzheimer's disease residing in Maryland or Virginia are commonly strong candidates for our program. We will confirm via a short phone call after you schedule your visit, before your appointment.",
       ],
       [
         'How does the eligibility check work?',
@@ -360,7 +360,7 @@ test.describe('FAQ page', () => {
     await page.goto('/faq')
     const answer = await answerFor(page, 'Do I need a referral from my current doctor?')
     await expect(answer).toHaveText(
-      'No referral is needed. Book your virtual visit here, and we will call you within a day or so to confirm your eligibility and insurance prior to the appointment.',
+      'No referral is needed. Book your virtual visit here, and we will call you to confirm your eligibility and insurance prior to the appointment.',
     )
     await answer.getByRole('link', { name: 'Book your virtual visit here' }).click()
     await expect(page).toHaveURL(/\/get-started#book$/)

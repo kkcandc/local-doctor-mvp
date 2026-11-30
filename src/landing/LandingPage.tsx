@@ -6,7 +6,10 @@ import { isPageEnabled } from '../featureFlags'
 import { hrefWithAdsParams, pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { useLocationSearch } from '../hydration'
 import { StickyCta } from '../StickyCta'
-import { useAdHeadline } from './useAdHeadline'
+import { useAdCopy, useStateWords } from './useAdHeadline'
+import { StateWords } from './StateWords'
+import { stateFromSlug } from '../clinicPhones'
+import { PracticeFacts } from './PracticeFacts'
 import { evaluationPath, intakePath, landingDestinations, resolveDestination, type CtaDestination } from './destinations'
 import {
   landingPages,
@@ -48,6 +51,11 @@ type LandingPageProps = {
   showRelated?: boolean
   // False inside the /lp test frame, which has no chatbot launcher to keep clear of.
   chatbotGutter?: boolean
+  // The ?h= ad copy also replaces the subhead. The /lp/a test control keeps its subhead so the three
+  // test versions differ only in their own design (only the H1 follows ?h= on /lp/b and /lp/c).
+  adSubhead?: boolean
+  // The "Who you will see" practice facts block. Off on /lp/a so the test control stays as it was.
+  showPracticeFacts?: boolean
 }
 
 function isPlainClick(event: MouseEvent) {
@@ -129,13 +137,13 @@ function PhoneLink({ slug }: { slug: LandingSlug }) {
   )
 }
 
-function CheckItems({ items, className }: { items: string[]; className?: string }) {
+function CheckItems({ items, className, slug, stateWords = false }: { items: string[]; className?: string; slug?: string; stateWords?: boolean }) {
   return (
     <ul className={className}>
       {items.map((item) => (
         <li key={item}>
           <CheckCircle2 size={20} aria-hidden="true" />
-          <span>{item}</span>
+          {stateWords ? <StateWords text={item} slug={slug} /> : <span>{item}</span>}
         </li>
       ))}
     </ul>
@@ -154,10 +162,14 @@ function sectionTones(sections: LandingSection[]): { tones: Tone[]; next: Tone }
   return { tones, next: current }
 }
 
-export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, showRelated = false, chatbotGutter = true }: LandingPageProps) {
+export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, showRelated = false, chatbotGutter = true, adSubhead = true, showPracticeFacts = true }: LandingPageProps) {
   const page = content ?? landingPages[slug]
   const phone = useClinicPhone(slug)
-  const h1 = useAdHeadline(page.h1, slug)
+  const adCopy = useAdCopy({ h1: page.h1, subhead: page.subhead }, slug)
+  const h1 = adCopy.h1
+  const plainSubhead = useStateWords(page.subhead, slug)
+  const subhead = adSubhead ? adCopy.subhead : plainSubhead
+  const pageState = stateFromSlug(slug) ?? undefined
   const search = useLocationSearch()
   const destination = resolveDestination(landingDestinations[page.funnel])
   const { tones, next: faqTone } = sectionTones(page.sections)
@@ -284,9 +296,9 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
       <div className="page-hero-band">
         <section className="landing-hero">
           <div>
-            <p className="eyebrow">{page.eyebrow}</p>
-            <h1>{h1}</h1>
-            <p className="landing-subhead">{page.subhead}</p>
+            <StateWords as="p" className="eyebrow" text={page.eyebrow} slug={slug} />
+            <h1 data-ad-h1="" data-ad-state={pageState}>{h1}</h1>
+            <p className="landing-subhead" {...(adSubhead ? { 'data-ad-subhead': '' } : { 'data-ad-words': '' })}>{subhead}</p>
             <p className="landing-lede">{page.lede}</p>
             {page.heroNote && <p className="landing-hero-note">{page.heroNote}</p>}
             <div className="landing-hero-actions">
@@ -294,9 +306,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
                 {cta('hero', undefined, `${slug}-reassurance`)}
                 <PhoneLink slug={slug} />
               </div>
-              <p className="landing-reassurance" id={`${slug}-reassurance`}>
-                {page.reassurance}
-              </p>
+              <StateWords as="p" className="landing-reassurance" id={`${slug}-reassurance`} text={page.reassurance} slug={slug} />
               {page.secondaryLink && (
                 <GetStartedLink
                   destination={{ kind: 'intake' }}
@@ -310,20 +320,22 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
             </div>
             {page.heroSecondary && (
               <a className="text-link landing-jump" href={page.heroSecondary.href}>
-                {page.heroSecondary.label} <ArrowRight size={16} aria-hidden="true" />
+                <StateWords text={page.heroSecondary.label} slug={slug} /> <ArrowRight size={16} aria-hidden="true" />
               </a>
             )}
           </div>
-          <aside className="landing-facts" aria-label={page.facts.title}>
-            <strong>{page.facts.title}</strong>
-            <CheckItems items={page.facts.items} />
+          <aside className="landing-facts" aria-labelledby={`${slug}-facts-title`}>
+            <StateWords as="strong" id={`${slug}-facts-title`} text={page.facts.title} slug={slug} />
+            <CheckItems items={page.facts.items} slug={slug} stateWords />
           </aside>
         </section>
       </div>
 
       {page.sections.map(renderSection)}
 
-      <LandingFaqSection title={page.faqTitle} faqs={page.faqs} tone={faqTone} />
+      {showPracticeFacts && <PracticeFacts slug={slug} tone={faqTone} onOpenPath={onOpenPath} />}
+
+      <LandingFaqSection title={page.faqTitle} faqs={page.faqs} tone={showPracticeFacts ? (faqTone === 'white' ? 'ivory' : 'white') : faqTone} />
 
       <section className="conversion-panel landing-closing">
         <div>

@@ -73,8 +73,8 @@
   --disabled-border: var(--ink-500);
 
   /* Typefaces */
-  --font-display: Lora, Georgia, serif;
-  --font-body: 'Public Sans', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  --font-display: Lora, 'Lora Fallback', Georgia, serif;
+  --font-body: 'Public Sans', 'Public Sans Fallback', system-ui, -apple-system, Helvetica, Arial, sans-serif;
   --weight-regular: 400;
   --weight-semibold: 600;
 

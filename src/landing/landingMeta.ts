@@ -20,6 +20,10 @@ export const landingSlugs = [
   'dementia-test-online',
   'memory-doctor-near-me',
   'alzheimers-blood-test',
+  // Paid-search pages for second opinion, diagnosis-question, and neurologist searches (Nov 30).
+  'dementia-second-opinion',
+  'how-is-dementia-diagnosed',
+  'dementia-neurologist',
 ] as const
 
 export type LandingSlug = (typeof landingSlugs)[number]
@@ -81,6 +85,21 @@ export const landingMeta: Record<LandingSlug, LandingMeta> = {
     title: "Alzheimer's Blood Test (pTau217) | Local Doctor",
     description:
       "The pTau217 blood test measures a protein linked to Alzheimer's changes in the brain. Request it before a visit. Results are reviewed with a neurologist.",
+  },
+  'dementia-second-opinion': {
+    title: "Dementia or Alzheimer's Second Opinion by Video | Local Doctor",
+    description:
+      "Want a second opinion on a dementia or Alzheimer's diagnosis? A clinician licensed in your state reviews your records and history by video, in Maryland or Virginia.",
+  },
+  'how-is-dementia-diagnosed': {
+    title: "How Is Dementia or Alzheimer's Diagnosed? | Local Doctor",
+    description:
+      "How doctors diagnose dementia and Alzheimer's, which tests may be used, and how to start with a neurologist by video in Maryland or Virginia. No online quiz.",
+  },
+  'dementia-neurologist': {
+    title: "Dementia and Alzheimer's Neurologist by Video | Local Doctor",
+    description:
+      "See a board-certified neurologist for dementia, Alzheimer's, or memory loss by video from home in Maryland or Virginia. Medicare accepted. No referral needed.",
   },
 }
 

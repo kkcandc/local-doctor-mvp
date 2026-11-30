@@ -3,7 +3,8 @@ import { prerender } from 'react-dom/static'
 import App from './App'
 import { pageHead } from './pageHead'
 import { lazyPageFor, preloadAllPages } from './routePages'
-import { pathFor, prerenderLocations } from './routes'
+import { prerenderLocations } from './prerenderRoutes'
+import { pathFor } from './routes'
 
 /*
   Build-time only. scripts/prerender.mjs loads the SSR build of this file and writes one HTML
@@ -35,4 +36,5 @@ export async function prerenderAll(): Promise<PrerenderedPage[]> {
 }
 
 export { earlyClickScript } from './earlyClicks'
+export { adCopyScript } from './landing/adHeadlines'
 export { staticPageHtml } from './landing/landingHtml'

@@ -8,6 +8,7 @@ import { EVALUATION_FORM_ID } from './evaluationForm'
 import { pathWithAdsParams, typeformHiddenFields } from './analytics/googleAdsConfig'
 import { trackEvaluationStarted, trackEvaluationSubmitted } from './analytics/tracking'
 import { useHydrated, useLocationSearch } from './hydration'
+import { StateWords } from './landing/StateWords'
 
 /*
   /evaluation embeds the evaluation Typeform so its start and submit can be measured.
@@ -75,7 +76,7 @@ export function EvaluationPage({ onBookVisit }: { onBookVisit: () => void }) {
           ) : (
             <>
               <h1>Start your evaluation</h1>
-              <p className="evaluation-trust">Board-certified neurologist. Insurance accepted. No referral needed.</p>
+              <StateWords as="p" className="evaluation-trust" text="Board-certified neurologist. Insurance accepted. No referral needed." />
             </>
           )}
         </section>

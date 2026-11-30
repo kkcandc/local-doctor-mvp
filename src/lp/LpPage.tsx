@@ -10,7 +10,7 @@ import { LandingPage, type CtaTarget } from '../landing/LandingPage'
 import { rememberLpVariant, type LpVariant } from './lpVariants'
 import { variantAContent } from './variantAContent'
 import { acceptedPlans } from '../landing/landingContent'
-import { useAdHeadline } from '../landing/useAdHeadline'
+import { useAdHeadline, useVaText } from '../landing/useAdHeadline'
 import './lp.css'
 
 /*
@@ -30,8 +30,17 @@ type LpPageProps = {
 
 const intakePath = '/get-started'
 const insurancePlans: readonly string[] = acceptedPlans
-const credential = 'Board-certified neurologist, licensed in Maryland and Virginia'
+const credentials = {
+  MD: 'Board-certified neurologist, licensed in Maryland',
+  VA: 'Care from a clinician licensed in Virginia',
+} as const
 const sharedH1 = 'A memory evaluation with a neurologist, by video'
+
+// Set before paint for Virginia visitors by the inline ad copy script (data-ad-va).
+function Credential({ suffix = '' }: { suffix?: string }) {
+  const text = useVaText(credentials.MD, credentials.VA)
+  return <span data-ad-va={credentials.VA + suffix}>{text + suffix}</span>
+}
 
 function isPlainClick(event: MouseEvent) {
   return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
@@ -95,11 +104,11 @@ function BookLink({
   )
 }
 
-function CheckList({ items, className }: { items: string[]; className?: string }) {
+function CheckList({ items, className }: { items: ReactNode[]; className?: string }) {
   return (
     <ul className={className}>
-      {items.map((item) => (
-        <li key={item}>
+      {items.map((item, index) => (
+        <li key={index}>
           <CheckCircle2 size={22} aria-hidden="true" />
           <span>{item}</span>
         </li>
@@ -116,9 +125,9 @@ function VariantB({ onTrackCta }: Pick<LpPageProps, 'onTrackCta'>) {
     <div className="lp-b" data-lp-variant="b">
       <section className="lp-b-hero">
         <p className="lp-eyebrow">Maryland and Virginia video visits</p>
-        <h1>{h1}</h1>
+        <h1 data-ad-h1="">{h1}</h1>
         <p className="lp-b-credential">
-          {credential}. Insurance accepted. No referral needed.
+          <Credential suffix=". Insurance accepted. No referral needed." />
         </p>
       </section>
 
@@ -136,7 +145,7 @@ function VariantB({ onTrackCta }: Pick<LpPageProps, 'onTrackCta'>) {
         <CheckList
           className="lp-b-points"
           items={[
-            `${credential}.`,
+            <Credential suffix="." />,
             `Insurance accepted, including ${insurancePlans.join(', ')}. We confirm your coverage before the visit.`,
             'No referral needed. Visits happen by video from home, and a loved one is welcome to join.',
             'If labs are ordered, you go to a local Quest or LabCorp, and a follow-up visit goes over results.',
@@ -179,11 +188,11 @@ function VariantC({ onStart }: Pick<LpPageProps, 'onStart'>) {
   return (
     <div className="lp-c" data-lp-variant="c">
       <section className="lp-c-hero">
-        <h1>{h1}</h1>
+        <h1 data-ad-h1="">{h1}</h1>
         <p className="lp-c-lead">Talk with our team first. We explain how the visit works and check your insurance.</p>
         {actions('hero')}
         <p className="lp-c-credential">
-          <CheckCircle2 size={26} aria-hidden="true" /> {credential}
+          <CheckCircle2 size={26} aria-hidden="true" /> <Credential />
         </p>
       </section>
 
@@ -252,6 +261,8 @@ export function LpPage({ variant, onStart, onTrackCta, onOpenPath }: LpPageProps
           content={variantAContent}
           showRelated={false}
           chatbotGutter={false}
+          adSubhead={false}
+          showPracticeFacts={false}
           onStart={onStart}
           onTrackCta={onTrackCta}
           onOpenPath={onOpenPath}
