@@ -89,7 +89,7 @@ export const landingMeta: Record<LandingSlug, LandingMeta> = {
   'dementia-second-opinion': {
     title: "Dementia or Alzheimer's Second Opinion by Video | Local Doctor",
     description:
-      "Want a second opinion on a dementia or Alzheimer's diagnosis? A board-certified neurologist reviews your records and history by video in Maryland and Virginia.",
+      "Want a second opinion on a dementia or Alzheimer's diagnosis? A clinician licensed in your state reviews your records and history by video, in Maryland or Virginia.",
   },
   'how-is-dementia-diagnosed': {
     title: "How Is Dementia or Alzheimer's Diagnosed? | Local Doctor",

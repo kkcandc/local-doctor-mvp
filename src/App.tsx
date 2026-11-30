@@ -34,6 +34,7 @@ import { basicPageHead, type PageHead } from './pageHeadBasic'
 import { noteEligibilityStarted } from './analytics/posthog'
 import { CalendlyEmbed } from './CalendlyEmbed'
 import { LandingPage, type CtaTarget } from './landing/LandingPage'
+import { StateWords } from './landing/StateWords'
 import { landingPages } from './landing/landingContent'
 import { isLandingSlug } from './landing/landingMeta'
 import { landingDestinations, resolveDestination } from './landing/destinations'
@@ -194,7 +195,7 @@ const faqCategories: { id: string; title: string; items: FaqItem[] }[] = [
     items: [
       [servicesFaqQuestion, servicesFaqAnswer],
       ['Who is eligible for services?', [[
-        'Adults experiencing cognitive symptoms or with dementia or Alzheimer\'s disease residing in Maryland or Virginia are commonly strong candidates for our program. We will confirm via a quick phone call after you ',
+        'Adults experiencing cognitive symptoms or with dementia or Alzheimer\'s disease residing in Maryland or Virginia are commonly strong candidates for our program. We will confirm via a short phone call after you ',
         { linkText: 'schedule your visit', hash: 'book' },
         ', before your appointment.',
       ]]],
@@ -207,9 +208,9 @@ const faqCategories: { id: string; title: string; items: FaqItem[] }[] = [
       ['Do I need a referral from my current doctor?', [[
         'No referral is needed. ',
         { linkText: 'Book your virtual visit here', hash: 'book' },
-        ', and we will call you within a day or so to confirm your eligibility and insurance prior to the appointment.',
+        ', and we will call you to confirm your eligibility and insurance prior to the appointment.',
       ]]],
-      ['What if I already have a diagnosis?', 'If you already have a diagnosis for mild cognitive impairment, dementia, or Alzheimer\'s disease, you may be a strong candidate for our program and it may expedite your path to treatment.'],
+      ['What if I already have a diagnosis?', 'If you already have a diagnosis for mild cognitive impairment, dementia, or Alzheimer\'s disease, you may be a strong candidate for our program and it may help us plan your next steps.'],
       ['Can I call on behalf of my spouse, parent, or loved one?', 'Absolutely! We welcome any loved one who wishes to be a part of the process and would prefer that one joins the first visit with the patient.'],
       ['What if I\'m not eligible for services?', 'If you don\'t happen to be eligible for our program yet, we will let you know transparently and why.'],
     ],
@@ -825,6 +826,7 @@ function StartPage() {
       <PageHero
         eyebrow="Get started"
         title="Book a video visit with a board-certified neurologist to find out if treatment is right for you"
+        titleStateWords
         copy="Everyone's situation is unique. Our neurology specialists listen to deeply understand yours and let you know if you're eligible for disease-modifying treatment."
         primaryLabel={`Call or text ${phone.display}`}
         href={phone.href}
@@ -956,8 +958,8 @@ function FaqPage({ onNavigate }: { onNavigate: Navigate }) {
       <ConversionPanel
         onNavigate={onNavigate}
         eyebrow="Ready to make a step towards better memory care?"
-        title="A quick call will help us determine your eligibility."
-        copy="We review your concerns, medical history, and insurance in a quick conversation before coordinating the visit with a neurology specialist."
+        title="A short call will help us determine your eligibility."
+        copy="We review your concerns, medical history, and insurance in a short conversation before coordinating the visit with a neurology specialist."
       />
     </>
   )
@@ -1080,7 +1082,7 @@ function BookingSection() {
       <div className="booking-layout">
         <div className="booking-main">
           <p className="booking-trust">
-            <strong>Video visit, about 1 hour.</strong> Board-certified neurologist. Insurance accepted. No referral needed.
+            <strong>Video visit, about 1 hour.</strong> <StateWords text="Board-certified neurologist. Insurance accepted. No referral needed." />
           </p>
           <CalendlyEmbed />
         </div>
@@ -1288,6 +1290,7 @@ function PageHero({
   image,
   wideCopy = false,
   secondary,
+  titleStateWords = false,
 }: {
   eyebrow: string
   title: string
@@ -1301,6 +1304,8 @@ function PageHero({
   aside?: { title: string; text: string }
   image?: { src: string; alt: string }
   wideCopy?: boolean
+  // The title takes the visitor's state wording (Virginia: no neurologist claim), before paint.
+  titleStateWords?: boolean
 }) {
   const isPhoneLink = href?.startsWith('tel:')
   const heroClass = ['page-hero', image && 'has-image', wideCopy && 'wide-copy'].filter(Boolean).join(' ')
@@ -1310,7 +1315,7 @@ function PageHero({
     <section className={heroClass}>
       <div>
         <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
+        {titleStateWords ? <StateWords as="h1" text={title} /> : <h1>{title}</h1>}
         <p>{copy}</p>
         {href ? (
           isPhoneLink ? (

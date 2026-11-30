@@ -17,17 +17,17 @@ export const lpMeta: Record<LpVariant, { title: string; description: string }> =
   a: {
     title: 'Dementia Evaluation by Video | Local Doctor',
     description:
-      'Book a video visit with a board-certified neurologist licensed in Maryland and Virginia. Insurance accepted. No referral needed.',
+      'Book a video visit with a clinician licensed in your state, Maryland or Virginia. Insurance accepted. No referral needed.',
   },
   b: {
     title: 'Pick a Time for a Memory Evaluation by Video | Local Doctor',
     description:
-      'Choose a time for a video visit with a board-certified neurologist licensed in Maryland and Virginia. Insurance accepted. No referral needed.',
+      'Choose a time for a video visit with a clinician licensed in your state, Maryland or Virginia. Insurance accepted. No referral needed.',
   },
   c: {
     title: 'Talk With Us About a Memory Evaluation | Local Doctor',
     description:
-      'Call us or book a video visit with a board-certified neurologist licensed in Maryland and Virginia. Insurance accepted, including Medicare.',
+      'Call us or book a video visit with a clinician licensed in your state, Maryland or Virginia. Insurance accepted, including Medicare.',
   },
 }
 

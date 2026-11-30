@@ -82,6 +82,10 @@ export const acceptedPlans = ['Medicare', 'Medicaid', 'Aetna', 'CareFirst', 'Cig
 const heroReassurance =
   'Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.'
 
+// Virginia pages: the neurologist named on the site is licensed in Maryland, not Virginia.
+const vaHeroReassurance =
+  'Care from a clinician licensed in Virginia. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.'
+
 // Trust points on every intent hero. No visit-speed claim.
 const trustFacts = [
   'MD & VA video visits',
@@ -99,7 +103,7 @@ const mdTrustFacts = [
 
 const vaTrustFacts = [
   'Virginia video visits',
-  'Board-certified neurologist',
+  'Virginia-licensed clinician',
   'Medicare accepted',
   'No referral needed',
 ]
@@ -522,10 +526,10 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     slug: 'alzheimers-doctor-virginia',
     funnel: 'evaluation',
     ctaLabel: 'See open visit times',
-    reassurance: heroReassurance,
+    reassurance: vaHeroReassurance,
     eyebrow: 'Serving Virginia by video',
     h1: "Talk to an Alzheimer's doctor in Virginia",
-    subhead: 'A board-certified neurologist meets you by video from home, reviews what you are seeing, and explains in plain language what comes next.',
+    subhead: 'A clinician licensed in Virginia meets you by video from home, reviews what you are seeing, and explains in plain language what comes next.',
     lede: 'You leave with a plan: what testing may help, what treatment options may exist, and how to move forward. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'How virtual visits work', href: '#how-virtual-visits-work' },
     facts: {
@@ -549,7 +553,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
       {
         kind: 'providers',
         eyebrow: 'Who you will meet',
-        title: 'A board-certified neurologist licensed in Virginia.',
+        title: 'A clinician licensed in Virginia.',
         copy: 'The clinicians who may see patients are listed by name, specialty, and state license on our Contact page, together with the company that operates Local Doctor.',
       },
       {
@@ -603,10 +607,10 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     slug: 'memory-specialist-virginia',
     funnel: 'evaluation',
     ctaLabel: 'See open visit times',
-    reassurance: heroReassurance,
+    reassurance: vaHeroReassurance,
     eyebrow: 'For families in Virginia',
     h1: 'Talk to a memory specialist in Virginia',
-    subhead: 'A board-certified neurologist meets you by video from home, reviews memory changes, and explains in plain language what comes next.',
+    subhead: 'A clinician licensed in Virginia meets you by video from home, reviews memory changes, and explains in plain language what comes next.',
     lede: 'You leave with a plan: what testing to do near you, what options may fit, and how to move forward. Medicare accepted, no referral needed.',
     facts: {
       title: 'Near you, honestly',
@@ -669,7 +673,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     faqTitle: 'Memory specialist questions.',
     faqs: [
       ['Is there a Local Doctor office near me?', 'No. Local Doctor is a virtual practice. Your specialist visit happens by video from home, and only ordered tests take place in person at sites near you.'],
-      ['What kind of specialist will I see?', 'A board-certified neurologist licensed in Virginia. The clinicians who may see patients are listed on our Contact page.'],
+      ['What kind of specialist will I see?', 'A clinician licensed in Virginia. The clinicians who may see patients are listed on our Contact page.'],
       ['Do I have to travel for tests?', 'Only if tests are ordered. Labs and imaging are scheduled at local sites, such as a Quest or LabCorp location or an imaging center near you.'],
       ['Can I call instead of booking online?', 'Yes. Call or text our team at the number on this page and we will take it from there.'],
       ['Do you accept insurance?', 'The team verifies your insurance during the eligibility call, before the visit, so you know where you stand.'],
@@ -918,7 +922,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
       ['Is there a memory doctor office near me?', 'No. Local Doctor is a virtual practice. Your specialist visit happens by video from home. Only ordered tests take place in person, at labs or imaging centers near you.'],
       ['Which states do you serve?', 'You need to be located in Maryland or Virginia during the visit, because the clinician must be licensed in the state where the patient is. Virtual visits are not available in other states at this time.'],
       ['Will I have to drive at all?', 'Not for the visit with the specialist. If labs or imaging are ordered, those appointments are at local sites, such as a Quest or LabCorp location or an imaging center near you.'],
-      ['What kind of doctor will I see?', 'A board-certified neurologist licensed in Maryland and Virginia. The clinicians who may see patients are listed on our Contact page.'],
+      ['What kind of doctor will I see?', 'In Maryland, a board-certified neurologist licensed in Maryland. In Virginia, a clinician licensed in Virginia. The clinicians who may see patients are listed on our Contact page.'],
       ['Do I need a referral?', 'No referral is needed. Pick a visit time or call our team, and we review eligibility and insurance with you before the visit.'],
       ['Can a family member join?', 'Yes. A spouse, adult child, or other loved one can book the visit and join the video visit with the patient.'],
     ],

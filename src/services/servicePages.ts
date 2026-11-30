@@ -74,7 +74,7 @@ export type ServicePageContent = {
 }
 
 // Wording shared by every service page. Change it here and every page follows.
-export const availabilityLine = 'Appointments tomorrow'
+export const availabilityLine = 'Book a time that works for you'
 export const priceNote = 'with or without insurance'
 export const bookLabel = 'Book now'
 // The section of /get-started that every booking button opens (an id, without the #): the calendar.
@@ -127,7 +127,7 @@ const treatmentSafety: Omit<NonNullable<ServicePageContent['safety']>, 'note'> =
   watch: ['Headache', 'Confusion', 'Nausea or vomiting', 'Unsteadiness or dizziness', 'Tremor', 'Vision or speech changes'],
 }
 
-const treatmentSafetyNote = 'Any of these triggers same-day evaluation through our 24/7 triage line. In a medical emergency, call 911.'
+const treatmentSafetyNote = 'Any of these needs prompt evaluation through our 24/7 triage line. In a medical emergency, call 911.'
 
 function treatmentFit(drug: string): ServicePageContent['fit'] {
   return {

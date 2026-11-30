@@ -6,7 +6,8 @@ import { isPageEnabled } from '../featureFlags'
 import { hrefWithAdsParams, pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { useLocationSearch } from '../hydration'
 import { StickyCta } from '../StickyCta'
-import { useAdCopy } from './useAdHeadline'
+import { useAdCopy, useStateWords } from './useAdHeadline'
+import { StateWords } from './StateWords'
 import { stateFromSlug } from '../clinicPhones'
 import { PracticeFacts } from './PracticeFacts'
 import { evaluationPath, intakePath, landingDestinations, resolveDestination, type CtaDestination } from './destinations'
@@ -136,13 +137,13 @@ function PhoneLink({ slug }: { slug: LandingSlug }) {
   )
 }
 
-function CheckItems({ items, className }: { items: string[]; className?: string }) {
+function CheckItems({ items, className, slug, stateWords = false }: { items: string[]; className?: string; slug?: string; stateWords?: boolean }) {
   return (
     <ul className={className}>
       {items.map((item) => (
         <li key={item}>
           <CheckCircle2 size={20} aria-hidden="true" />
-          <span>{item}</span>
+          {stateWords ? <StateWords text={item} slug={slug} /> : <span>{item}</span>}
         </li>
       ))}
     </ul>
@@ -166,7 +167,8 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
   const phone = useClinicPhone(slug)
   const adCopy = useAdCopy({ h1: page.h1, subhead: page.subhead }, slug)
   const h1 = adCopy.h1
-  const subhead = adSubhead ? adCopy.subhead : page.subhead
+  const plainSubhead = useStateWords(page.subhead, slug)
+  const subhead = adSubhead ? adCopy.subhead : plainSubhead
   const pageState = stateFromSlug(slug) ?? undefined
   const search = useLocationSearch()
   const destination = resolveDestination(landingDestinations[page.funnel])
@@ -294,9 +296,9 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
       <div className="page-hero-band">
         <section className="landing-hero">
           <div>
-            <p className="eyebrow">{page.eyebrow}</p>
+            <StateWords as="p" className="eyebrow" text={page.eyebrow} slug={slug} />
             <h1 data-ad-h1="" data-ad-state={pageState}>{h1}</h1>
-            <p className="landing-subhead" {...(adSubhead ? { 'data-ad-subhead': '' } : {})}>{subhead}</p>
+            <p className="landing-subhead" {...(adSubhead ? { 'data-ad-subhead': '' } : { 'data-ad-words': '' })}>{subhead}</p>
             <p className="landing-lede">{page.lede}</p>
             {page.heroNote && <p className="landing-hero-note">{page.heroNote}</p>}
             <div className="landing-hero-actions">
@@ -304,9 +306,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
                 {cta('hero', undefined, `${slug}-reassurance`)}
                 <PhoneLink slug={slug} />
               </div>
-              <p className="landing-reassurance" id={`${slug}-reassurance`}>
-                {page.reassurance}
-              </p>
+              <StateWords as="p" className="landing-reassurance" id={`${slug}-reassurance`} text={page.reassurance} slug={slug} />
               {page.secondaryLink && (
                 <GetStartedLink
                   destination={{ kind: 'intake' }}
@@ -320,13 +320,13 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
             </div>
             {page.heroSecondary && (
               <a className="text-link landing-jump" href={page.heroSecondary.href}>
-                {page.heroSecondary.label} <ArrowRight size={16} aria-hidden="true" />
+                <StateWords text={page.heroSecondary.label} slug={slug} /> <ArrowRight size={16} aria-hidden="true" />
               </a>
             )}
           </div>
-          <aside className="landing-facts" aria-label={page.facts.title}>
-            <strong>{page.facts.title}</strong>
-            <CheckItems items={page.facts.items} />
+          <aside className="landing-facts" aria-labelledby={`${slug}-facts-title`}>
+            <StateWords as="strong" id={`${slug}-facts-title`} text={page.facts.title} slug={slug} />
+            <CheckItems items={page.facts.items} slug={slug} stateWords />
           </aside>
         </section>
       </div>

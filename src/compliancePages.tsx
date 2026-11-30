@@ -16,6 +16,9 @@ export const publicPhone = '(240) 376-5730'
 export const licensedStates = 'Maryland and Virginia'
 
 export const providerName = 'Deborah Kathleen Rose'
+// Dr. Rose holds a Maryland license only. Virginia visits are with a clinician licensed in Virginia.
+export const providerLicensedStates = 'Maryland'
+export const virginiaCareLine = 'Patients located in Virginia are seen by a clinician licensed in Virginia.'
 
 export const providerSpecialty = 'Neurology'
 
@@ -65,7 +68,7 @@ export function ProviderRoster() {
           <dd>{providerSpecialty}</dd>
         </div>
         <div>
-          <dd>Licensed in {licensedStates}</dd>
+          <dd>Licensed in {providerLicensedStates}</dd>
         </div>
       </dl>
     </article>
@@ -114,7 +117,7 @@ export function ConsentPage() {
         <h2>Who may see you</h2>
         <p>
           Clinical care is provided by {clinicalPractice}.
-          The clinician must be licensed in the state where you are located during the visit. That state is {licensedStates}.
+          The clinician must be licensed in the state where you are located during the visit. Those states are {licensedStates}. {virginiaCareLine}
           The clinician&apos;s name and specialty are on the{' '}
           {isPageEnabled('about') ? <a href="/about#providers">Meet the Team</a> : <a href="/contact#providers">Contact</a>} page.
         </p>
@@ -171,7 +174,7 @@ export function ContactPage() {
           <h2>Licensed providers</h2>
           <p>
             A virtual visit is available only when the clinician is licensed in the state where the patient is located during the visit.
-            State where patients may be seen: {licensedStates}.
+            States where patients may be seen: {licensedStates}. {virginiaCareLine}
           </p>
           <ProviderRoster />
           <h2>Policies</h2>

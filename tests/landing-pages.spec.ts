@@ -21,6 +21,9 @@ function clinicPhoneForSlug(slug: LandingSlug) {
   return { tel: MARYLAND_TEL, display: MARYLAND_PHONE, telephone: '+1-240-376-5730' }
 }
 const HERO_REASSURANCE = 'Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.'
+const VA_HERO_REASSURANCE = HERO_REASSURANCE.replace('Board-certified neurologist.', 'Care from a clinician licensed in Virginia.')
+// Virginia pages: the neurologist named on the site is licensed in Maryland, so they name a Virginia-licensed clinician.
+const reassuranceFor = (slug: string) => (slug.endsWith('-virginia') ? VA_HERO_REASSURANCE : HERO_REASSURANCE)
 const TRUST_FACTS_BY_SLUG: Partial<Record<LandingSlug, string[]>> = {
   'alzheimers-doctor-maryland': [
     'Maryland video visits',
@@ -36,13 +39,13 @@ const TRUST_FACTS_BY_SLUG: Partial<Record<LandingSlug, string[]>> = {
   ],
   'alzheimers-doctor-virginia': [
     'Virginia video visits',
-    'Board-certified neurologist',
+    'Virginia-licensed clinician',
     'Medicare accepted',
     'No referral needed',
   ],
   'memory-specialist-virginia': [
     'Virginia video visits',
-    'Board-certified neurologist',
+    'Virginia-licensed clinician',
     'Medicare accepted',
     'No referral needed',
   ],
@@ -110,7 +113,7 @@ test('every landing route has its own title, description, and canonical', () => 
     expect(landingMeta[slug].description.length).toBeLessThanOrEqual(170)
     expect(`${landingMeta[slug].title} ${landingMeta[slug].description}`).not.toMatch(DASHES)
     expect(landingPages[slug].ctaLabel).toBe(heroCtaLabels[slug])
-    expect(landingPages[slug].reassurance).toBe(HERO_REASSURANCE)
+    expect(landingPages[slug].reassurance).toBe(reassuranceFor(slug))
     const expectedFacts = TRUST_FACTS_BY_SLUG[slug] ?? SHARED_TRUST_FACTS
     expect(landingPages[slug].facts.items.slice(0, expectedFacts.length)).toEqual(expectedFacts)
     expect(landingPages[slug].reassurance).not.toMatch(/waitlist|price|\$|seen in days/i)
@@ -364,7 +367,7 @@ for (const viewport of viewports) {
 
         const hero = landing.locator('[data-cta-location="hero"]')
         await expect(hero).toHaveAttribute('aria-describedby', `${slug}-reassurance`)
-        await expect(landing.locator(`#${slug}-reassurance`)).toHaveText(HERO_REASSURANCE)
+        await expect(landing.locator(`#${slug}-reassurance`)).toHaveText(reassuranceFor(slug))
         await expect(landing.locator('.landing-cta-context')).toHaveCount(0)
         await expect(landing.locator('.landing-subhead')).toHaveText(landingPages[slug].subhead)
         await expect(landing.locator('.landing-lede')).toHaveText(landingPages[slug].lede)

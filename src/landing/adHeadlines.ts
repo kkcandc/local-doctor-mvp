@@ -28,7 +28,8 @@ import {
   no imports, no helpers from outside their own bodies, only their arguments.
 
   Copy rules: no speed claims, no online test or diagnosis claims, no drug names, no new facts.
-  Every claim below is already on the site (board-certified neurologist, video visits from home,
+  Every claim below is already on the site (board-certified neurologist in Maryland, a clinician
+  licensed in Virginia for Virginia visits, video visits from home,
   Medicare accepted, no referral needed, a family member can join, labs or imaging at local sites
   only if ordered).
 */
@@ -76,6 +77,8 @@ export type AdCopyConfig = {
   topics: Record<TopicName, TopicWords>
   states: Record<ClinicState, string>
   copy: Record<string, AdCopy>
+  // Wording swaps per state, applied in order after the template is filled.
+  stateWords: Record<string, ReadonlyArray<readonly [string, string]>>
 }
 
 const subheads = {
@@ -176,6 +179,19 @@ export const adCopyConfig: AdCopyConfig = {
     know: { h1: '{worried} Talk with a neurologist in {state}', subhead: subheads.know },
     'second-opinion': { h1: 'A second opinion on {diagnosis} in {state}', subhead: subheads.secondOpinion },
   },
+  /*
+    The neurologist named on the site holds a Maryland license, not a Virginia one, so Virginia copy
+    says "a clinician licensed in Virginia" and "specialist" instead of claiming a neurologist.
+  */
+  stateWords: {
+    VA: [
+      ['a neurologist for memory loss', 'a memory specialist'],
+      ['Board-certified neurologist', 'Clinician licensed in Virginia'],
+      ['A board-certified neurologist', 'A clinician licensed in Virginia'],
+      ['a board-certified neurologist', 'a clinician licensed in Virginia'],
+      [' neurologist', ' specialist'],
+    ],
+  },
 }
 
 // Self-contained (serialized into the inline script). Returns null for a missing or unknown key.
@@ -208,7 +224,15 @@ export function resolveAdCopy(config: AdCopyConfig, search: string, state: strin
   const fill = (template: string) =>
     template.replace(/\{(\w+)\}/g, (match: string, word: string) => (word === 'state' ? stateName : has(topic, word) ? topic[word] : match))
   const entry = config.copy[key]
-  return { h1: fill(entry.h1), subhead: fill(entry.subhead) }
+  return { h1: stateWords(config, state, fill(entry.h1)), subhead: stateWords(config, state, fill(entry.subhead)) }
+}
+
+// Self-contained (serialized into the inline script). The state's wording swaps, or the text as is.
+export function stateWords(config: AdCopyConfig, state: string, text: string): string {
+  const swaps = Object.prototype.hasOwnProperty.call(config.stateWords, state) ? config.stateWords[state] : []
+  let out = text
+  for (let i = 0; i < swaps.length; i += 1) out = out.split(swaps[i][0]).join(swaps[i][1])
+  return out
 }
 
 export type InlineStateConfig = { va: readonly string[]; md: readonly string[]; storageKey: string }
@@ -257,6 +281,18 @@ export function clientAdCopy(slug?: string): AdCopy | null {
   return resolveAdCopy(adCopyConfig, window.location.search, state, window.location.pathname)
 }
 
+// The visitor's state in the browser (same order as the inline script), or null on the server.
+export function clientState(slug?: string): ClinicState | null {
+  if (typeof window === 'undefined') return null
+  return inlineClinicState(inlineStateConfig, stateFromSlug(slug), window.location.search, readStoredState())
+}
+
+// Text with the visitor's state wording (data-ad-words), matching what the inline script wrote.
+export function clientStateWords(text: string, slug?: string): string {
+  const state = clientState(slug)
+  return state ? stateWords(adCopyConfig, state, text) : text
+}
+
 // Kept for callers and tests that pass the state themselves.
 export function adHeadline(search: string, state: ClinicState, pathname: string): string | null {
   return resolveAdCopy(adCopyConfig, search, state, pathname)?.h1 ?? null
@@ -265,8 +301,10 @@ export function adHeadline(search: string, state: ClinicState, pathname: string)
 /*
   Inline script for prerendered pages, placed right after the page markup. Elements marked
   data-ad-h1 and data-ad-subhead get the ad copy; data-ad-state on the H1 is the page's own state,
-  if it has one. It changes text only, before the first paint, and only when ?h= names a known key.
+  if it has one. Without ad copy, the H1 and subhead get the state's wording swaps (stateWords),
+  and so does every element marked data-ad-words; elements marked data-ad-va get that attribute's
+  text for Virginia visitors. It changes text only, before the first paint.
 */
 export function adCopyScript(): string {
-  return `(function(){try{var h=document.querySelector('[data-ad-h1]');if(!h||location.search.indexOf('${HEADLINE_PARAM}=')===-1)return;var resolve=${resolveAdCopy.toString()};var stateFor=${inlineClinicState.toString()};var stored=null;try{stored=sessionStorage.getItem(${JSON.stringify(CLINIC_STATE_STORAGE_KEY)})}catch(e){}var state=stateFor(${JSON.stringify(inlineStateConfig)},h.getAttribute('data-ad-state'),location.search,stored);var copy=resolve(${JSON.stringify(adCopyConfig)},location.search,state,location.pathname);if(!copy)return;h.textContent=copy.h1;var s=document.querySelector('[data-ad-subhead]');if(s)s.textContent=copy.subhead}catch(e){}})()`
+  return `(function(){try{var h=document.querySelector('[data-ad-h1]');var resolve=${resolveAdCopy.toString()};var stateWords=${stateWords.toString()};var stateFor=${inlineClinicState.toString()};var config=${JSON.stringify(adCopyConfig)};var stored=null;try{stored=sessionStorage.getItem(${JSON.stringify(CLINIC_STATE_STORAGE_KEY)})}catch(e){}var state=stateFor(${JSON.stringify(inlineStateConfig)},h?h.getAttribute('data-ad-state'):null,location.search,stored);var copy=resolve(config,location.search,state,location.pathname);var s=document.querySelector('[data-ad-subhead]');if(h&&copy){h.textContent=copy.h1;if(s)s.textContent=copy.subhead}else if(h){h.textContent=stateWords(config,state,h.textContent);if(s)s.textContent=stateWords(config,state,s.textContent)}var w=document.querySelectorAll('[data-ad-words]');for(var i=0;i<w.length;i++)w[i].textContent=stateWords(config,state,w[i].textContent);if(state==='VA'){var v=document.querySelectorAll('[data-ad-va]');for(var j=0;j<v.length;j++)v[j].textContent=v[j].getAttribute('data-ad-va')}}catch(e){}})()`
 }
