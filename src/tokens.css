@@ -50,11 +50,12 @@
   --divider-on-dark: var(--blue-500);
   /*
     Home hero wash: --blue-100 (228 240 251) over the photo, with dark blue text on top. Worst case is
-    the wash over a black pixel (about rgb(201 211 221) at 0.88): --text-heading on it is about 8.9:1
-    and --text-secondary about 6.4:1. Over lighter parts of the photo it is higher.
+    the wash over a black pixel (about rgb(171 180 188) at 0.75, and rgb(178 187 196) at 0.78 for the
+    compact one): --text-heading on the 0.75 wash is about 6.4:1 and --text-secondary about 4.6:1, both
+    above 4.5:1. Over lighter parts of the photo it is higher.
   */
-  --overlay-hero: rgb(228 240 251 / 0.88);
-  --overlay-hero-compact: rgb(228 240 251 / 0.92);
+  --overlay-hero: rgb(228 240 251 / 0.75);
+  --overlay-hero-compact: rgb(228 240 251 / 0.78);
   --focus-light: var(--blue-500);
   --focus-dark: var(--white);
   --focus-color: var(--focus-light);

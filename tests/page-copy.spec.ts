@@ -46,8 +46,8 @@ test.describe('home page', () => {
     await page.goto('/')
     await expect(page.locator('.hero-image')).toHaveAttribute('src', '/assets/hero-home-family.webp')
     await expect(page.locator('.hero-image')).toHaveJSProperty('complete', true)
-    // The wash is light blue at 0.88 opaque (not the old dark blue), and the text on it is dark blue.
-    await expect(page.locator('.hero-overlay')).toHaveCSS('background-color', 'rgba(228, 240, 251, 0.88)')
+    // The wash is light blue at 0.75 opaque (not the old dark blue), and the text on it is dark blue.
+    await expect(page.locator('.hero-overlay')).toHaveCSS('background-color', 'rgba(228, 240, 251, 0.75)')
     await expect(page.locator('.hero h1')).toHaveCSS('color', 'rgb(10, 44, 99)')
     await expect(page.locator('.hero-actions .primary')).toHaveCSS('background-color', 'rgb(15, 63, 140)')
   })

@@ -47,7 +47,7 @@ type ServicePageProps = {
 
 const typeIcons: Record<ServiceType, typeof Video> = { Visit: Video, Test: FlaskConical, Treatment: Syringe }
 
-// The green labels at the foot of every service page, in this order, each with a small white icon.
+// The green labels at the bottom of every service page's hero, in this order, each with a small white icon.
 const trustPills: Array<{ label: string; Icon: typeof Video }> = [
   { label: 'Low, transparent cost', Icon: CircleDollarSign },
   { label: 'Board certified clinicians', Icon: BadgeCheck },
@@ -175,6 +175,16 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
               <CheckCircle2 size={18} aria-hidden="true" /> {availabilityLine}
             </p>
           </div>
+        </div>
+        <div className="sp-assurance" role="group" aria-label="Why people choose Local Doctor">
+          <ul className="sp-assurance-list">
+            {trustPills.map(({ label, Icon }) => (
+              <li key={label}>
+                <Icon size={20} aria-hidden="true" />
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -394,17 +404,6 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </div>
       </section>
 
-      <section className="sp-assurance" aria-label="Why people choose Local Doctor">
-        <ul className="sp-assurance-list">
-          {trustPills.map(({ label, Icon }) => (
-            <li key={label}>
-              <Icon size={20} aria-hidden="true" />
-              <span>{label}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <StickyCta
         label={bookLabel}
         href={bookingHref}
@@ -413,7 +412,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         // button (such as the "How to get started" link) would never show the bar. The hero is on
         // screen at load, so any scroll past it is seen. The Book now button is inside the hero.
         anchorSelector={`.service-page[data-service="${slug}"] .sp-hero`}
-        stopSelectors={['.sp-band', '.sp-help', '.sp-assurance', '.footer']}
+        stopSelectors={['.sp-band', '.sp-help', '.footer']}
         onClick={(event) => {
           if (!isPlainClick(event)) return
           event.preventDefault()

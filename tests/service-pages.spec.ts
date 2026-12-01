@@ -125,15 +125,26 @@ test.describe('on a desktop screen', () => {
         await expect(page.locator(`${root(slug)} .sp-help`).getByRole('link', { name: `Call ${publicPhone}` })).toHaveAttribute('href', 'tel:+12403765730')
       })
 
-      test('the FAQ comes before the "Not sure" section, and the green trust banner closes the page', async ({ page }) => {
+      test('the FAQ comes before the "Not sure" section, and the green trust pills end the hero', async ({ page }) => {
         await page.goto(`/services/${slug}`)
         const order = await page.evaluate((selector) => {
           const after = (first: string, second: string) =>
             Boolean(document.querySelector(`${selector} ${first}`)!.compareDocumentPosition(document.querySelector(`${selector} ${second}`)!) & Node.DOCUMENT_POSITION_FOLLOWING)
-          return { faqBeforeHelp: after('.sp-faq', '.sp-help'), helpBeforeMore: after('.sp-help', '.sp-more'), moreBeforeBanner: after('.sp-more', '.sp-assurance') }
+          return { faqBeforeHelp: after('.sp-faq', '.sp-help'), helpBeforeMore: after('.sp-help', '.sp-more') }
         }, root(slug))
-        expect(order).toEqual({ faqBeforeHelp: true, helpBeforeMore: true, moreBeforeBanner: true })
-        await expect(page.locator(`${root(slug)} > section`).last()).toHaveClass(/sp-assurance/)
+        expect(order).toEqual({ faqBeforeHelp: true, helpBeforeMore: true })
+
+        // The pills sit inside the hero, below its photo-and-copy grid, and nowhere else on the page.
+        await expect(page.locator(`${root(slug)} .sp-assurance`)).toHaveCount(1)
+        await expect(page.locator(`${root(slug)} .sp-hero .sp-assurance`)).toHaveCount(1)
+        const hero = (await page.locator(`${root(slug)} .sp-hero`).boundingBox())!
+        const grid = (await page.locator(`${root(slug)} .sp-hero-grid`).boundingBox())!
+        const banner = (await page.locator(`${root(slug)} .sp-assurance`).boundingBox())!
+        expect(banner.y).toBeGreaterThanOrEqual(grid.y + grid.height)
+        expect(banner.y + banner.height).toBeLessThanOrEqual(hero.y + hero.height)
+        // Directly after the hero comes the next section (steps or the honest card), not a banner.
+        await expect(page.locator(`${root(slug)} > section`).first()).toHaveClass(/sp-hero/)
+        await expect(page.locator(`${root(slug)} > section`).last()).not.toHaveClass(/sp-assurance/)
 
         const pills = page.locator(`${root(slug)} .sp-assurance li`)
         await expect(pills).toHaveText(['Low, transparent cost', 'Board certified clinicians', 'No hidden fees', 'Available now, from your home'])
