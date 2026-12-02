@@ -6,7 +6,7 @@ import {
   validateCallbackRequest,
   type CallbackRequest,
   type CallbackSource,
-} from '../src/callback/callbackRequest'
+} from '../src/callback/callbackRequest.js'
 
 /*
   POST /api/callback: receives the "Request a call back" form.
