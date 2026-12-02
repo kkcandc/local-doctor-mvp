@@ -30,7 +30,8 @@ export function StickyCta({
   label: string
   href: string
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
-  anchorSelector: string
+  // Leave out to show the bar from the first paint, until a stopSelectors element is on screen.
+  anchorSelector?: string
   stopSelectors: string[]
   ctaLocation?: string
   describedBy?: string
@@ -42,20 +43,20 @@ export function StickyCta({
   // Pages without the chatbot launcher (the /lp test pages) can use the full width.
   chatbotGutter?: boolean
 }) {
-  const [anchorOut, setAnchorOut] = useState(false)
+  const [anchorOut, setAnchorOut] = useState(!anchorSelector)
   const [stopsInView, setStopsInView] = useState(0)
   const stopKey = stopSelectors.join(',')
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return
-    const anchor = document.querySelector(anchorSelector)
-    if (!anchor) return
+    const anchor = anchorSelector ? document.querySelector(anchorSelector) : null
+    if (anchorSelector && !anchor) return
 
     const anchorObserver = new IntersectionObserver(([entry]) => {
       // Only count the anchor as passed once it is above the viewport, not below it.
       setAnchorOut(!entry.isIntersecting && entry.boundingClientRect.top < 0)
     })
-    anchorObserver.observe(anchor)
+    if (anchor) anchorObserver.observe(anchor)
 
     const visible = new Set<Element>()
     const stopObserver = new IntersectionObserver((entries) => {
