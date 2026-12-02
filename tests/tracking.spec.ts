@@ -24,11 +24,23 @@ test('the label map holds the real Ads send_to labels and no unreplaced labels',
     evaluation_started: `${adsId}/r0XvCNW03bUdEOuoosxE`,
     evaluation_submitted: `${adsId}/vOMaCO613bUdEOuoosxE`,
     engaged_visit: `${adsId}/DTk2CPG13bUdEOuoosxE`,
+    callback_request_submit: `${adsId}/8Ej9CNz-7cMdEOuoosxE`,
   })
   expect(ADS_CONVERSIONS.visit_booked).toMatchObject({ value: 300, currency: 'USD' })
   expect(ADS_CONVERSIONS.evaluation_submitted).toMatchObject({ value: 100, currency: 'USD' })
   expect(JSON.stringify(ADS_CONVERSIONS)).not.toMatch(/placeholder/i)
   expect(ADS_CONVERSIONS.calendly_viewed).toBeUndefined()
+})
+
+test('callback_request_submit sends GA4 plus one Ads conversion with the real label, and nothing else', () => {
+  expect(ADS_CONVERSIONS.callback_request_submit).toEqual({ label: '8Ej9CNz-7cMdEOuoosxE' })
+  const fired = newFiredState()
+  const calls = buildTrackingCalls('callback_request_submit', { pathname: '/lp/b?name=Jane&phone=2405550123', lpVariant: 'b' }, context, fired)
+  expect(calls).toEqual([
+    ['event', 'callback_request_submit', { page_path: '/lp/b', lp_variant: 'b', form_name: 'callback_request', send_to: gaId }],
+    ['event', 'conversion', { send_to: `${adsId}/8Ej9CNz-7cMdEOuoosxE` }],
+  ])
+  expect(buildTrackingCalls('callback_request_submit', { pathname: '/lp/b' }, context, fired)).toEqual([])
 })
 
 test('visit_booked sends GA4 visit_booked and generate_lead plus the booking conversion with its value', () => {
@@ -128,7 +140,7 @@ test('hits carry only the event name, page path, and CTA text and destination', 
     responseId: 'resp_secret_123',
     formId: 'KwfqI59c',
   }
-  for (const event of ['cta_click', 'evaluation_started', 'evaluation_submitted', 'visit_booked', 'phone_tap'] as const) {
+  for (const event of ['cta_click', 'evaluation_started', 'evaluation_submitted', 'callback_request_submit', 'visit_booked', 'phone_tap'] as const) {
     const json = JSON.stringify(buildTrackingCalls(event, hostile, context))
     for (const secret of ['jane', '@', '2403765730', 'alzheimers', 'resp_secret_123', 'KwfqI59c', 'answers', 'evil.example', 'Bad Location']) {
       expect(json, `${event} leaked ${secret}`).not.toContain(secret)
