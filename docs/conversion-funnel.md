@@ -19,6 +19,7 @@ compliance for Local Doctor before the funnel is expanded.
 | Click CTA (call) | GA4 and Google Ads | `phone_tap` and `phone_click`, Ads label gJr-CJnG9LAdEOuoosxE | Fires on clicks of the clinic number. |
 | Micro steps | GA4 and Google Ads | `calendly_viewed` (GA4 only), `calendly_time_selected` (CqZ_CKDm17UdEOuoosxE), `evaluation_started` (r0XvCNW03bUdEOuoosxE), `engaged_visit` (DTk2CPG13bUdEOuoosxE) | Calendly and Typeform embed callbacks, plus 45 seconds and 50 percent scroll. Event names only. |
 | Form completed | GA4 and Google Ads | `evaluation_submitted`, Ads label vOMaCO613bUdEOuoosxE, 100 USD | Typeform `onSubmit` on the on-site /evaluation page. No answers, response id or contact details are read. |
+| Call-back requested | GA4 and Google Ads | `callback_request_submit`, Ads label 8Ej9CNz-7cMdEOuoosxE | Fires once, only after `/api/callback` accepts the form. Params: `page_path`, `lp_variant`, `form_name`. No name, phone, note, time, state or who it is for. |
 | Booking completed | GA4 and Google Ads | `visit_booked` and `generate_lead`, Ads label KA47CJbG9LAdEOuoosxE, 300 USD | Calendly `calendly.event_scheduled` only, once per page session. The Typeform submit never fires this label. Whether the visit was attended is not measured. |
 | Attended visit | Not measured | None | Needs secure, server-side data. See dependencies. |
 

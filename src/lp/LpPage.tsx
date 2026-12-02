@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import { CalendarDays, CheckCircle2, Phone } from 'lucide-react'
 import { pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { CalendlyEmbed } from '../CalendlyEmbed'
+import { CallbackForm } from '../callback/CallbackForm'
 import { StickyCta } from '../StickyCta'
 import { useClinicPhone } from '../useClinicPhone'
 import { useLocationSearch } from '../hydration'
@@ -117,27 +118,47 @@ function CheckList({ items, className }: { items: ReactNode[]; className?: strin
   )
 }
 
-// B: calendar first (Isaac Health style).
+// B: call back request first, the calendar stays available as the second option.
 function VariantB({ onTrackCta }: Pick<LpPageProps, 'onTrackCta'>) {
   const phone = useClinicPhone()
   const h1 = useAdHeadline(sharedH1)
+  const [calendarOpen, setCalendarOpen] = useState(false)
+
   return (
     <div className="lp-b" data-lp-variant="b">
       <section className="lp-b-hero">
         <p className="lp-eyebrow">Maryland and Virginia video visits</p>
         <h1 data-ad-h1="">{h1}</h1>
+      </section>
+
+      <section className="lp-b-callback" aria-label="Request a call back">
+        <CallbackForm />
         <p className="lp-b-credential">
           <Credential suffix=". Insurance accepted. No referral needed." />
         </p>
       </section>
 
       <section className="lp-b-booking" id="book" aria-labelledby="lp-b-book-title">
-        <h2 id="lp-b-book-title">Pick a time for your video visit (about 1 hour)</h2>
-        <CalendlyEmbed />
-        <p className="lp-b-after">After you book, we call you to review your medical history and verify your insurance before the visit.</p>
-        <p className="lp-b-call">
-          Prefer to talk first? <a href={phone.href}>Call or text {phone.display}</a>
-        </p>
+        <h2 id="lp-b-book-title">Prefer to pick a time yourself?</h2>
+        {calendarOpen ? (
+          <>
+            <p className="lp-b-after">Choose a time for a video visit (about 1 hour). After you book, we call you to review your medical history and verify your insurance before the visit.</p>
+            <CalendlyEmbed />
+          </>
+        ) : (
+          <div className="lp-b-book-toggle">
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                onTrackCta('booking_toggle', 'Pick a time')
+                setCalendarOpen(true)
+              }}
+            >
+              <CalendarDays size={20} aria-hidden="true" /> Pick a time for a video visit
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="lp-b-trust" aria-labelledby="lp-b-trust-title">
@@ -157,12 +178,11 @@ function VariantB({ onTrackCta }: Pick<LpPageProps, 'onTrackCta'>) {
       <StickyCta
         phone={phone}
         chatbotGutter={false}
-        label="Pick a time"
-        bookText="Pick a time"
-        href="#book"
-        anchorSelector=".lp-b-hero"
-        stopSelectors={['.lp-footer']}
-        onClick={() => onTrackCta('sticky_mobile', 'Pick a time')}
+        label="Request a call back"
+        bookText="Call back"
+        href="#callback"
+        anchorSelector=".lp-b-callback"
+        stopSelectors={['.lp-b-callback']}
       />
     </div>
   )
@@ -172,7 +192,6 @@ function VariantB({ onTrackCta }: Pick<LpPageProps, 'onTrackCta'>) {
 function VariantC({ onStart }: Pick<LpPageProps, 'onStart'>) {
   const phone = useClinicPhone()
   const h1 = useAdHeadline(sharedH1)
-  const search = useLocationSearch()
   const bookLabel = 'Book a video visit'
   const actions = (location: string) => (
     <div className="lp-c-actions">
@@ -189,7 +208,8 @@ function VariantC({ onStart }: Pick<LpPageProps, 'onStart'>) {
     <div className="lp-c" data-lp-variant="c">
       <section className="lp-c-hero">
         <h1 data-ad-h1="">{h1}</h1>
-        <p className="lp-c-lead">Talk with our team first. We explain how the visit works and check your insurance.</p>
+        <CallbackForm />
+        <p className="lp-c-or">Prefer to call, or ready to pick a time?</p>
         {actions('hero')}
         <p className="lp-c-credential">
           <CheckCircle2 size={26} aria-hidden="true" /> <Credential />
@@ -201,7 +221,7 @@ function VariantC({ onStart }: Pick<LpPageProps, 'onStart'>) {
         <ol>
           <li>
             <b aria-hidden="true">1</b>
-            <p><strong>Call us or pick a time.</strong> Whatever is easier for you.</p>
+            <p><strong>Ask for a call back, call us, or pick a time.</strong> Whatever is easier for you.</p>
           </li>
           <li>
             <b aria-hidden="true">2</b>
@@ -233,15 +253,11 @@ function VariantC({ onStart }: Pick<LpPageProps, 'onStart'>) {
       <StickyCta
         phone={phone}
         chatbotGutter={false}
-        label={bookLabel}
-        href={pathWithAdsParams(intakePath, search)}
-        anchorSelector=".lp-c-hero .lp-c-actions"
-        stopSelectors={['.lp-c-closing .lp-c-actions', '.lp-footer']}
-        onClick={(event) => {
-          if (!isPlainClick(event)) return
-          event.preventDefault()
-          onStart('start', 'sticky_mobile', bookLabel)
-        }}
+        label="Request a call back"
+        bookText="Call back"
+        href="#callback"
+        anchorSelector=".lp-c-hero .callback-card"
+        stopSelectors={['.lp-c-hero .lp-c-actions', '.lp-c-closing .lp-c-actions', '.lp-footer']}
       />
     </div>
   )

@@ -92,7 +92,7 @@ test('an ad click is assigned, stays sticky, and tags events with lp_variant', a
 
   // Booking button: cta_click carries the variant and the gclid reaches /get-started.
   await page.waitForFunction(() => typeof (window as { gtag?: unknown }).gtag === 'function')
-  const book = first === 'a' ? page.locator('.landing-hero a.primary').first() : first === 'b' ? null : page.locator('.lp-c-hero .lp-c-book')
+  const book = first === 'a' ? page.locator('.landing-hero [data-cta-location="hero"]').first() : first === 'b' ? null : page.locator('.lp-c-hero .lp-c-book')
   if (book) {
     await book.click()
     await expect(page).toHaveURL(/\/get-started\?gclid=test_gclid_123/)
@@ -103,6 +103,9 @@ test('an ad click is assigned, stays sticky, and tags events with lp_variant', a
     await expect(page).toHaveURL(/\/dementia-evaluation/)
     expect(await servedVariant(page)).toBe(first)
   } else {
+    await expect(page.locator('.lp-b-callback .callback-card')).toHaveCount(1)
+    await expect(page.locator('.lp-b-booking .calendly-inline-widget')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Pick a time for a video visit' }).click()
     await expect(page.locator('.lp-b-booking .calendly-inline-widget')).toHaveCount(1)
   }
 

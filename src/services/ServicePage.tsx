@@ -19,8 +19,10 @@ import { pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { useClinicPhone } from '../useClinicPhone'
 import { useLocationSearch } from '../hydration'
 import { intakePath } from '../landing/destinations'
+import { CallbackForm, callbackFormId } from '../callback/CallbackForm'
 import { StickyCta } from '../StickyCta'
 import { serviceByName, serviceBySlug, type ServiceType } from './servicesData'
+import { contentForState } from './stateCopy'
 import { availabilityLine, bookingHash, bookLabel, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
 import './servicePage.css'
 
@@ -48,12 +50,15 @@ type ServicePageProps = {
 const typeIcons: Record<ServiceType, typeof Video> = { Visit: Video, Test: FlaskConical, Treatment: Syringe }
 
 // The green labels at the bottom of every service page's hero, in this order, each with a small white icon.
-const trustPills: Array<{ label: string; Icon: typeof Video }> = [
-  { label: 'Low, transparent cost', Icon: CircleDollarSign },
-  { label: 'Board certified clinicians', Icon: BadgeCheck },
-  { label: 'No hidden fees', Icon: ReceiptText },
-  { label: 'Available now, from your home', Icon: House },
-]
+// The second one follows the visitor's state: Virginia visitors never see "board certified".
+function trustPillsFor(state: 'MD' | 'VA'): Array<{ label: string; Icon: typeof Video }> {
+  return [
+    { label: 'Low, transparent cost', Icon: CircleDollarSign },
+    { label: state === 'VA' ? 'Clinicians licensed in Virginia' : 'Board certified clinicians', Icon: BadgeCheck },
+    { label: 'No hidden fees', Icon: ReceiptText },
+    { label: 'Care from your home', Icon: House },
+  ]
+}
 
 function isPlainClick(event: MouseEvent) {
   return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
@@ -77,11 +82,12 @@ function capitalize(text: string) {
 }
 
 export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
-  const content = servicePages[slug]
   const service = serviceBySlug(slug)
   const search = useLocationSearch()
   const [openFaq, setOpenFaq] = useState(0)
   const phone = useClinicPhone()
+  const content = contentForState(servicePages[slug], phone.state)
+  const trustPills = trustPillsFor(phone.state)
 
   // Every booking button goes straight to a section of /get-started (the calendar).
   const bookingHref = `${pathWithAdsParams(intakePath, search)}${bookingHash ? `#${bookingHash}` : ''}`
@@ -361,8 +367,12 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
             Share what&apos;s been going on and we&apos;ll help you understand the right next step. When you&apos;re ready, we&apos;ll coordinate
             everything and make sure you have clear follow-up on your results.
           </p>
+          <div className="sp-callback">
+            <CallbackForm headingLevel={3} />
+          </div>
+          <p className="sp-or">Prefer to pick a time yourself, or to call?</p>
           <div className="sp-actions">
-            <a className="primary" {...startLink('service_help', 'Get started')}>
+            <a className="secondary" {...startLink('service_help', 'Get started')}>
               Get started <ArrowRight size={20} aria-hidden="true" />
             </a>
             <a className="secondary" href={phone.href}>
@@ -405,19 +415,14 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
       </section>
 
       <StickyCta
-        label={bookLabel}
-        href={bookingHref}
-        // The whole hero, not its button: on a phone the button starts below the first screen, and the
-        // bar's observer only reacts when its anchor changes visibility, so a jump that skips over the
-        // button (such as the "How to get started" link) would never show the bar. The hero is on
-        // screen at load, so any scroll past it is seen. The Book now button is inside the hero.
-        anchorSelector={`.service-page[data-service="${slug}"] .sp-hero`}
-        stopSelectors={['.sp-band', '.sp-help', '.footer']}
-        onClick={(event) => {
-          if (!isPlainClick(event)) return
-          event.preventDefault()
-          onStart('sticky_mobile', bookLabel, bookingHash)
-        }}
+        label="Request a call back"
+        href={`#${callbackFormId}`}
+        bookText="Call back"
+        phone={phone}
+        // No anchor: on a phone the hero is over 1300px tall, so a bar that waited for it to scroll away
+        // left the whole first half of the page without a way to act. The bar is there from the first
+        // paint and steps aside only while the form or the footer is on screen.
+        stopSelectors={[`.service-page[data-service="${slug}"] .sp-help`, '.footer']}
       />
     </div>
   )

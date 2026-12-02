@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { publicPhone } from '../src/compliancePages'
 import { landingSlugs } from '../src/landing/landingMeta'
@@ -113,7 +113,7 @@ test.describe('on a desktop screen', () => {
         const text = await page.locator(root(slug)).innerText()
         expect(text).not.toMatch(/visit options|test options|getting started|your care team|choose how you start/i)
         await expect(page.locator(`${root(slug)} .sp-option, ${root(slug)} .sp-trust, ${root(slug)} .sp-care-team`)).toHaveCount(0)
-        const locations = await page.locator(`${root(slug)} [data-cta-location]`).evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-cta-location')))
+        const locations = await page.locator(`${root(slug)} > section [data-cta-location]`).evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-cta-location')))
         expect(locations).toEqual(['service_hero', 'service_band', 'service_help'])
         // A treatment page keeps its honest card right under the hero; the others have none.
         const honest = page.getByRole('heading', { name: 'What to expect, honestly' })
@@ -147,7 +147,7 @@ test.describe('on a desktop screen', () => {
         await expect(page.locator(`${root(slug)} > section`).last()).not.toHaveClass(/sp-assurance/)
 
         const pills = page.locator(`${root(slug)} .sp-assurance li`)
-        await expect(pills).toHaveText(['Low, transparent cost', 'Board certified clinicians', 'No hidden fees', 'Available now, from your home'])
+        await expect(pills).toHaveText(['Low, transparent cost', 'Board certified clinicians', 'No hidden fees', 'Care from your home'])
         for (const pill of await pills.all()) {
           await expect(pill).toHaveCSS('background-color', 'rgb(22, 101, 52)')
           await expect(pill).toHaveCSS('color', 'rgb(255, 255, 255)')
@@ -369,13 +369,6 @@ function serviceNameFor(slug: ServicePageSlug) {
   return serviceBySlug(slug).name
 }
 
-// Scrolls so the hero's bottom edge sits 40px above the top of the screen, which leaves the whole hero (and
-// its Book now button) off screen. scrollIntoView would not, because the page's scroll-padding-top for the
-// sticky header pushes the element down.
-function pastHero(locator: Locator) {
-  return locator.evaluate((element) => window.scrollTo({ top: element.getBoundingClientRect().bottom + window.scrollY + 40, behavior: 'instant' }))
-}
-
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 800 }, isMobile: true, hasTouch: true })
 
@@ -393,30 +386,39 @@ test.describe('on a phone', () => {
       }
     })
 
-    test(`/services/${slug} shows the sticky Book now bar after the hero and hides it near the closing buttons`, async ({ page }) => {
-      // A short phone screen, so the dark band (a place the bar hides) is not on screen just below the hero.
-      await page.setViewportSize({ width: 375, height: 640 })
+    test(`/services/${slug} has the call-back bar from the first screen and hides it while the form is on screen`, async ({ page }) => {
       await page.goto(`/services/${slug}${query}`)
       const bar = page.locator('[data-sticky-cta]')
-      await expect(bar).toHaveCount(0)
-
-      await pastHero(page.locator(`${root(slug)} .sp-hero`))
       await expect(bar).toBeVisible()
-      await expect(bar.getByRole('link', { name: 'Book now' })).toHaveAttribute('href', /gclid=TEST_GCLID/)
-      // The bar goes where the page's other booking buttons go, including a section of /get-started.
-      const stickyHref = (await bar.getByRole('link', { name: 'Book now' }).getAttribute('href')) ?? ''
-      expect(new URL(stickyHref, 'https://trylocaldoctor.com').hash).toBe(bookingHash ? `#${bookingHash}` : '')
+      await expect(bar.locator('[data-sticky-call]')).toHaveAttribute('href', 'tel:+12403765730')
+      const callBack = bar.locator('[data-sticky-book]')
+      await expect(callBack).toHaveText('Call back')
+      await expect(callBack).toHaveAttribute('href', '#callback')
 
+      // Present at every scroll position until the form, then back after it.
+      for (const y of [600, 1400, 2200]) {
+        await page.evaluate((top) => window.scrollTo(0, top), y)
+        await expect(bar, `bar at ${y}`).toBeVisible()
+      }
       await page.locator(`${root(slug)} .sp-help`).evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
       await expect(bar).toHaveCount(0)
+      await page.locator(`${root(slug)} .sp-faq`).evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
+      await expect(bar).toBeVisible()
 
-      await pastHero(page.locator(`${root(slug)} .sp-hero`))
-      await bar.getByRole('link', { name: 'Book now' }).click()
-      await expect(page).toHaveURL(/\/get-started\?.*gclid=TEST_GCLID/)
-      const click = ga(await events(page), 'cta_click')
-      expect(click).toHaveLength(1)
-      expect(click[0].params).toMatchObject({ cta_label: 'Book now', cta_location: 'sticky_mobile', cta_destination: '/get-started', page_path: `/services/${slug}` })
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await callBack.click()
+      await expect(page.locator(`${root(slug)} [data-callback-form]`)).toBeInViewport()
     })
+
+    test(`/services/${slug} has the call-back form once, with the tap-to-call and booking options kept`, async ({ page }) => {
+      await page.goto(`/services/${slug}`)
+      await expect(page.locator(`${root(slug)} .callback-card`)).toHaveCount(1)
+      await expect(page.locator(`${root(slug)} .sp-help [data-cta-location="service_help"]`)).toHaveCount(1)
+      await expect(page.locator(`${root(slug)} .sp-help a[href^="tel:"]`).last()).toHaveAttribute('href', 'tel:+12403765730')
+      const body = await page.locator(`${root(slug)} .callback-card`).innerText()
+      expect(body).not.toMatch(/\u2014|board-certified|\btoday\b|\bnow\b/i)
+    })
+
   }
 
   test('the menu keeps Services between How it works and Treatments and the page opens from it', async ({ page }) => {
@@ -427,5 +429,43 @@ test.describe('on a phone', () => {
     await expect(page).toHaveURL(/\/services\/kisunla$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Kisunla' })).toBeVisible()
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+})
+
+test.describe('for a Virginia visitor', () => {
+  const virginiaQuery = '?utm_campaign=24533466183'
+
+  for (const slug of servicePageSlugs) {
+    test(`/services/${slug} never says board-certified and keeps the Virginia number`, async ({ page }) => {
+      await page.goto(`/services/${slug}${virginiaQuery}`)
+      await expect(page.locator(`${root(slug)} .sp-assurance li`).nth(1)).toHaveText('Clinicians licensed in Virginia')
+      await expect(page.locator('[data-sticky-cta] [data-sticky-call]')).toHaveAttribute('href', 'tel:+15716095338')
+      const text = (await page.locator(root(slug)).innerText()).toLowerCase()
+      expect(text).not.toContain('board certified')
+      expect(text).not.toContain('board-certified')
+      expect(text).not.toContain('available now')
+      expect(text).not.toContain('\u2014')
+      for (const link of await page.locator(`${root(slug)} a[href^="/services/"]`).all()) {
+        expect(await link.getAttribute('href')).not.toMatch(/clinician/)
+      }
+    })
+  }
+
+  test('the hero and highlights say a clinician licensed in Virginia, and the Maryland page still says board-certified', async ({ page }) => {
+    await page.goto(`/services/dementia-evaluation${virginiaQuery}`)
+    await expect(page.locator('.sp-lede')).toContainText('A clinician licensed in Virginia reviews symptoms')
+    await expect(page.locator('.sp-points')).toContainText('Video visit with a clinician licensed in Virginia')
+    await expect(page.locator('.callback-card').getByLabel('Virginia')).toBeChecked()
+  })
+
+  test('a Maryland visitor still sees the board-certified copy', async ({ page }) => {
+    await page.goto('/services/dementia-evaluation')
+    await expect(page.locator('.sp-lede')).toContainText('A board-certified neurologist reviews')
+    await expect(page.locator('.sp-assurance li').nth(1)).toHaveText('Board certified clinicians')
+  })
+
+  test('the neurologist visit page FAQ drops the board-certified specialist line', async ({ page }) => {
+    await page.goto(`/services/neurologist-visit${virginiaQuery}`)
+    await expect(page.locator('.service-page')).not.toContainText(/board-certified/i)
   })
 })

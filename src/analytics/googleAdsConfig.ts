@@ -22,6 +22,8 @@
 export const DEFAULT_GOOGLE_ADS_ID = 'AW-18413556843'
 export const DEFAULT_GOOGLE_ADS_LEAD_LABEL = 'KA47CJbG9LAdEOuoosxE'
 export const DEFAULT_GOOGLE_ADS_PHONE_LABEL = 'gJr-CJnG9LAdEOuoosxE'
+// Conversion action "LD - Callback request submit". Fired once, after /api/callback accepts the form.
+export const DEFAULT_GOOGLE_ADS_CALLBACK_LABEL = '8Ej9CNz-7cMdEOuoosxE'
 
 const ADS_ID = /^AW-\d{6,20}$/
 const CONVERSION_LABEL = /^[A-Za-z0-9_-]{1,64}$/

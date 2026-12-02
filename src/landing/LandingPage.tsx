@@ -6,6 +6,7 @@ import { isPageEnabled } from '../featureFlags'
 import { hrefWithAdsParams, pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { useLocationSearch } from '../hydration'
 import { StickyCta } from '../StickyCta'
+import { CallbackForm } from '../callback/CallbackForm'
 import { useAdCopy, useStateWords } from './useAdHeadline'
 import { StateWords } from './StateWords'
 import { stateFromSlug } from '../clinicPhones'
@@ -76,7 +77,7 @@ function GetStartedLink({
   label: string
   onStart: (target: CtaTarget, ctaLocation: string, ctaLabel: string) => void
   onTrackCta: (ctaLocation: string, ctaLabel: string) => void
-  variant?: 'primary' | 'accent' | 'text'
+  variant?: 'primary' | 'secondary' | 'accent' | 'text'
   describedBy?: string
 }) {
   const external = destination.kind === 'external'
@@ -173,7 +174,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
   const search = useLocationSearch()
   const destination = resolveDestination(landingDestinations[page.funnel])
   const { tones, next: faqTone } = sectionTones(page.sections)
-  const cta = (location: string, variant?: 'primary' | 'accent', describedBy?: string) => (
+  const cta = (location: string, variant?: 'primary' | 'secondary' | 'accent', describedBy?: string) => (
     <GetStartedLink
       destination={destination}
       location={location}
@@ -295,15 +296,26 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
     <div className="landing-page" data-landing={slug}>
       <div className="page-hero-band">
         <section className="landing-hero">
-          <div>
+          <div className="landing-hero-head">
             <StateWords as="p" className="eyebrow" text={page.eyebrow} slug={slug} />
             <h1 data-ad-h1="" data-ad-state={pageState}>{h1}</h1>
             <p className="landing-subhead" {...(adSubhead ? { 'data-ad-subhead': '' } : { 'data-ad-words': '' })}>{subhead}</p>
+          </div>
+          <div className="landing-hero-side">
+            <div className="landing-hero-form">
+              <CallbackForm slug={slug} />
+            </div>
+            <aside className="landing-facts" aria-labelledby={`${slug}-facts-title`}>
+              <StateWords as="strong" id={`${slug}-facts-title`} text={page.facts.title} slug={slug} />
+              <CheckItems items={page.facts.items} slug={slug} stateWords />
+            </aside>
+          </div>
+          <div className="landing-hero-body">
             <p className="landing-lede">{page.lede}</p>
             {page.heroNote && <p className="landing-hero-note">{page.heroNote}</p>}
             <div className="landing-hero-actions">
               <div className="landing-hero-buttons">
-                {cta('hero', undefined, `${slug}-reassurance`)}
+                {cta('hero', 'secondary', `${slug}-reassurance`)}
                 <PhoneLink slug={slug} />
               </div>
               <StateWords as="p" className="landing-reassurance" id={`${slug}-reassurance`} text={page.reassurance} slug={slug} />
@@ -324,10 +336,6 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
               </a>
             )}
           </div>
-          <aside className="landing-facts" aria-labelledby={`${slug}-facts-title`}>
-            <StateWords as="strong" id={`${slug}-facts-title`} text={page.facts.title} slug={slug} />
-            <CheckItems items={page.facts.items} slug={slug} stateWords />
-          </aside>
         </section>
       </div>
 
@@ -377,8 +385,8 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
         label={page.ctaLabel}
         href={destinationHref(destination, search)}
         describedBy={`${slug}-reassurance`}
-        anchorSelector={`.landing-page[data-landing="${slug}"] .landing-hero-actions`}
-        stopSelectors={['.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.landing-closing', '.footer']}
+        anchorSelector={`.landing-page[data-landing="${slug}"] .landing-hero-form`}
+        stopSelectors={['.landing-hero-actions', '.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.landing-closing', '.footer']}
         onClick={(event) => {
           if (destination.kind === 'external') {
             onTrackCta('sticky_mobile', page.ctaLabel)

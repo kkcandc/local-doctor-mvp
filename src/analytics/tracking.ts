@@ -1,4 +1,5 @@
 import {
+  DEFAULT_GOOGLE_ADS_CALLBACK_LABEL,
   DEFAULT_GOOGLE_ADS_LEAD_LABEL,
   DEFAULT_GOOGLE_ADS_PHONE_LABEL,
   isTrackedClinicPhone,
@@ -38,6 +39,7 @@ export type TrackedEvent =
   | 'calendly_time_selected'
   | 'evaluation_started'
   | 'evaluation_submitted'
+  | 'callback_request_submit'
   | 'engaged_visit'
 
 type AdsConversion = { label: string; value?: number; currency?: string }
@@ -51,6 +53,8 @@ export const ADS_CONVERSIONS: Partial<Record<TrackedEvent, AdsConversion>> = {
   evaluation_started: { label: 'r0XvCNW03bUdEOuoosxE' },
   evaluation_submitted: { label: 'vOMaCO613bUdEOuoosxE', value: 100, currency: 'USD' },
   engaged_visit: { label: 'DTk2CPG13bUdEOuoosxE' },
+  // No value is sent.
+  callback_request_submit: { label: DEFAULT_GOOGLE_ADS_CALLBACK_LABEL },
   // calendly_viewed is GA4 only.
 }
 
@@ -64,6 +68,7 @@ const GA_EVENTS: Record<TrackedEvent, { names: string[]; oncePerSession: boolean
   calendly_time_selected: { names: ['calendly_time_selected'], oncePerSession: true },
   evaluation_started: { names: ['evaluation_started'], oncePerSession: true },
   evaluation_submitted: { names: ['evaluation_submitted'], oncePerSession: true },
+  callback_request_submit: { names: ['callback_request_submit'], oncePerSession: true },
   engaged_visit: { names: ['engaged_visit'], oncePerSession: true },
 }
 
@@ -102,6 +107,7 @@ function eventParams(event: TrackedEvent, details: EventDetails): Record<string,
   if (event === 'visit_booked') params.booking_source = 'calendly'
   if (details.lpVariant && isLpVariant(details.lpVariant)) params.lp_variant = details.lpVariant
   if (event === 'evaluation_started' || event === 'evaluation_submitted') params.form_name = 'evaluation'
+  if (event === 'callback_request_submit') params.form_name = 'callback_request'
   return params
 }
 
@@ -173,6 +179,11 @@ export function trackEvaluationStarted() {
 
 export function trackEvaluationSubmitted() {
   trackEvent('evaluation_submitted')
+}
+
+// Takes no arguments on purpose: the name, phone, note, who it is for, and the state stay out of the hit.
+export function trackCallbackRequest() {
+  trackEvent('callback_request_submit')
 }
 
 const CALENDLY_ORIGIN = 'https://calendly.com'

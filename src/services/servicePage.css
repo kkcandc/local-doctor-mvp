@@ -389,11 +389,22 @@
   box-shadow: var(--shadow-subtle);
 }
 
-.sp-help p {
+.sp-help > p {
   max-width: 600px;
   margin: var(--space-16) auto var(--space-32);
   color: var(--text-secondary);
   font-size: var(--text-lead);
+}
+
+.sp-callback {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.sp-help > .sp-or {
+  margin: var(--space-24) auto var(--space-16);
+  font-size: var(--text-control);
 }
 
 .sp-actions {
