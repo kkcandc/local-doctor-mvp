@@ -63,13 +63,16 @@ test('/lp/c call button fires phone_tap with the variant', async ({ page }) => {
   expect(taps.some((params) => params.lp_variant === 'c')).toBe(true)
 })
 
-test('/lp/b puts the Calendly scheduler right under the headline', async ({ page }) => {
+test('/lp/b leads with the call-back form and keeps Calendly as a second option', async ({ page }) => {
   await page.goto('/lp/b')
-  const widget = page.locator('.lp-b-booking .calendly-inline-widget')
-  await expect(widget).toHaveAttribute('data-url', /calendly\.com\/local-doctor\/virtualvisit/)
+  await expect(page.locator('.lp-b-callback .callback-card h2')).toHaveText('Talk with our care team')
   const h1Box = await page.locator('h1').boundingBox()
-  const widgetBox = await widget.boundingBox()
-  expect(widgetBox!.y - (h1Box!.y + h1Box!.height)).toBeLessThan(250)
+  const formBox = await page.locator('.lp-b-callback .callback-card').boundingBox()
+  expect(formBox!.y - (h1Box!.y + h1Box!.height)).toBeLessThan(120)
+  // The scheduler no longer loads by itself.
+  await expect(page.locator('.calendly-inline-widget')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Pick a time for a video visit' }).click()
+  await expect(page.locator('.lp-b-booking .calendly-inline-widget')).toHaveAttribute('data-url', /calendly\.com\/local-doctor\/virtualvisit/)
 })
 
 test.describe('test variants on phones', () => {
@@ -88,8 +91,11 @@ test.describe('test variants on phones', () => {
       const call = page.locator('[data-sticky-cta] [data-sticky-call]')
       await expect(page.locator('h1')).toBeVisible()
       // Each variant has other CTAs that hide the bar; these offsets sit between them.
-      await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), variant === 'a' ? 1100 : 800)
-      await expect(call).toBeVisible()
+      // Scroll again until the page has hydrated: the first render resets the scroll position.
+      await expect(async () => {
+        await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), variant === 'a' ? 2200 : variant === 'b' ? 1500 : 2400)
+        await expect(call).toBeVisible({ timeout: 1000 })
+      }).toPass()
       await expect(call).toHaveAttribute('href', tel)
       await expect(page.locator('[data-sticky-cta] [data-sticky-book]')).toBeVisible()
       for (const href of await page.locator('a[href^="tel:"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')))) {

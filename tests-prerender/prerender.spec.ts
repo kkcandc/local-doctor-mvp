@@ -164,7 +164,7 @@ test('a hydrated landing page keeps ad params on CTAs and fires cta_click and ph
       if ((event.target as Element).closest('a[href^="tel:"]')) event.preventDefault()
     })
   })
-  await page.locator('.landing-hero a[href^="tel:"]').click()
+  await page.locator('.landing-hero a.landing-phone').click()
   await expect.poll(async () => (await gaNamed(page, 'phone_tap')).length).toBe(1)
 
   await hero.click()

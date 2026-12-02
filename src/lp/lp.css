@@ -78,6 +78,7 @@
 /* B: calendar first */
 
 .lp-b-hero,
+.lp-b-callback,
 .lp-b-booking,
 .lp-b-trust {
   max-width: 900px;
@@ -86,9 +87,30 @@
 }
 
 .lp-b-hero {
-  padding-top: 28px;
+  padding-top: 24px;
   padding-bottom: 8px;
   text-align: center;
+}
+
+.lp-b-callback {
+  max-width: 640px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.lp-b-callback .lp-b-credential {
+  margin-top: 16px;
+  font-size: var(--text-control);
+  text-align: center;
+}
+
+.lp-b-book-toggle {
+  display: flex;
+  justify-content: center;
+}
+
+.lp-b-book-toggle .secondary {
+  min-height: 56px;
 }
 
 .lp-b-hero h1 {
@@ -274,6 +296,11 @@
   outline-offset: 3px;
 }
 
+.lp-c-or {
+  margin: 28px 0 0;
+  font-weight: var(--weight-semibold);
+}
+
 .lp-c-credential {
   display: flex;
   gap: 12px;
@@ -343,6 +370,13 @@
 
 .lp-page-c .lp-footer {
   font-size: 1.125rem;
+}
+
+/* The page is short, so the phone bar stays up over the footer. Room below keeps the legal links clear of it. */
+@media (max-width: 680px) {
+  .lp-page-b .lp-footer {
+    padding-bottom: 104px;
+  }
 }
 
 @media (max-width: 400px) {

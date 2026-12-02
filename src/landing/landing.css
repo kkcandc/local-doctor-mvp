@@ -2,10 +2,29 @@
 
 .landing-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.38fr);
-  gap: var(--space-48);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 0.42fr);
+  grid-template-areas:
+    'head side'
+    'body side';
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-48);
+  align-items: start;
   padding-block: calc(var(--section-pad) * 0.8);
+}
+
+.landing-hero-head {
+  grid-area: head;
+}
+
+.landing-hero-body {
+  grid-area: body;
+}
+
+.landing-hero-side {
+  grid-area: side;
+  display: grid;
+  gap: var(--space-24);
+  align-self: center;
 }
 
 .landing-hero h1 {
@@ -401,8 +420,27 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* One column: headline, then the call-back form, then the rest of the copy, then the facts. */
   .landing-hero {
-    gap: var(--space-32);
+    grid-template-areas:
+      'head'
+      'form'
+      'body'
+      'facts';
+    grid-template-rows: auto;
+    row-gap: var(--space-24);
+  }
+
+  .landing-hero-side {
+    display: contents;
+  }
+
+  .landing-hero-form {
+    grid-area: form;
+  }
+
+  .landing-hero .landing-facts {
+    grid-area: facts;
   }
 
   .landing-mid-cta {

@@ -1,0 +1,252 @@
+/* Call-back request form (CallbackForm.tsx). Semantic tokens only. */
+
+.callback-card {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-24);
+  color: var(--text-primary);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-overlay);
+  text-align: left;
+  scroll-margin-top: var(--space-16);
+}
+
+.callback-card h2,
+.callback-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  line-height: 1.2;
+  color: var(--text-heading);
+}
+
+.callback-card h2:focus,
+.callback-card h3:focus {
+  outline: none;
+}
+
+.callback-lead {
+  margin: var(--space-8) 0 var(--space-16);
+  font-size: var(--text-control);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.callback-form {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.callback-group {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.callback-group legend {
+  margin-bottom: var(--space-8);
+  padding: 0;
+}
+
+.callback-options {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.callback-options-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.callback-options-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Segmented choices. The radio stays in the page for keyboards and screen readers, hidden visually. */
+.callback-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: var(--space-8) var(--space-8);
+  color: var(--text-primary);
+  background: var(--surface-card);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  font-size: var(--text-control);
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.callback-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.callback-option:hover {
+  background: var(--surface-sunken);
+}
+
+.callback-option:has(input:checked) {
+  color: var(--text-on-dark);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.callback-option:has(input:focus-visible) {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.callback-group[data-invalid='true'] .callback-option {
+  border-color: var(--status-error);
+  border-width: 2px;
+}
+
+.callback-optional {
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.callback-note {
+  min-height: 5.5rem;
+}
+
+/* Off screen, not display:none, so a bot that fills every field still fills this one. */
+.callback-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.callback-submit {
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.125rem;
+}
+
+.callback-error {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  color: var(--status-error);
+  background: var(--status-error-tint);
+  border: 1px solid var(--status-error);
+  border-radius: var(--radius-control);
+  font-size: var(--text-control);
+  line-height: 1.5;
+}
+
+.callback-error a {
+  color: inherit;
+  font-weight: var(--weight-semibold);
+}
+
+.callback-consent {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.callback-consent a {
+  color: var(--text-link);
+}
+
+.callback-call {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin: var(--space-16) 0 0;
+  font-size: var(--text-control);
+  color: var(--text-secondary);
+}
+
+.callback-call a,
+.callback-sent a {
+  min-height: var(--target-min);
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-link);
+  font-weight: var(--weight-semibold);
+}
+
+.callback-sent p {
+  margin: var(--space-12) 0 0;
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+
+@media (max-width: 400px) {
+  .callback-card {
+    padding: var(--space-16);
+  }
+}
+
+/* /lp/c: large type for readers who need it. */
+.lp-c .callback-card {
+  padding: 28px 24px;
+  font-size: 1.25rem;
+}
+
+.lp-c .callback-card h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.125rem);
+}
+
+.lp-c .callback-lead,
+.lp-c .callback-card .field-label,
+.lp-c .callback-card .field-help,
+.lp-c .callback-card .field-error,
+.lp-c .callback-call,
+.lp-c .callback-error,
+.lp-c .callback-card .input,
+.lp-c .callback-card .textarea {
+  font-size: 1.25rem;
+}
+
+.lp-c .callback-lead {
+  margin: 8px 0 20px;
+}
+
+.lp-c .callback-card .field-help,
+.lp-c .callback-card .field-error {
+  margin: 0;
+}
+
+.lp-c .callback-card .input {
+  min-height: 60px;
+}
+
+.lp-c .callback-option {
+  min-height: 60px;
+  font-size: 1.125rem;
+}
+
+.lp-c .callback-submit {
+  min-height: 72px;
+  font-size: 1.5rem;
+}
+
+.lp-c .callback-consent {
+  font-size: 1.0625rem;
+}
+
+.lp-c .callback-sent p {
+  font-size: 1.375rem;
+}

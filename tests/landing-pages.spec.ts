@@ -422,9 +422,17 @@ for (const viewport of viewports) {
         expect(phoneBox, 'phone CTA').not.toBeNull()
         expect(reassuranceBox, 'reassurance').not.toBeNull()
         const fold = viewport.use.viewport.height
-        expect(heroBox!.y + heroBox!.height, 'hero CTA above the fold').toBeLessThanOrEqual(fold)
-        expect(phoneBox!.y + phoneBox!.height, 'phone above the fold').toBeLessThanOrEqual(fold)
-        expect(reassuranceBox!.y + reassuranceBox!.height, 'reassurance above the fold').toBeLessThanOrEqual(fold)
+        if (viewport.name === 'desktop') {
+          expect(heroBox!.y + heroBox!.height, 'hero CTA above the fold').toBeLessThanOrEqual(fold)
+          expect(phoneBox!.y + phoneBox!.height, 'phone above the fold').toBeLessThanOrEqual(fold)
+          expect(reassuranceBox!.y + reassuranceBox!.height, 'reassurance above the fold').toBeLessThanOrEqual(fold)
+        }
+        // The call-back form is the main ask: its heading and first field sit above the fold on every screen.
+        const formTitle = await landing.locator('.landing-hero .callback-card h2').boundingBox()
+        const formFirstField = await landing.locator('.landing-hero .callback-card input[name="name"]').boundingBox()
+        expect(formTitle, 'call-back heading').not.toBeNull()
+        expect(formTitle!.y + formTitle!.height, 'call-back heading above the fold').toBeLessThanOrEqual(fold)
+        expect(formFirstField!.y + formFirstField!.height, 'call-back first field above the fold').toBeLessThanOrEqual(fold)
         if (viewport.name === 'desktop') {
           expect(sameRow(heroBox!, phoneBox!), 'hero and phone share a row').toBe(true)
           expect(horizontalGap(heroBox!, phoneBox!), 'hero to phone gap').toBeCloseTo(16, 0)
@@ -503,7 +511,11 @@ test.describe('the online dementia test page', () => {
     await expect(landing.locator('#three-steps')).toContainText('Evaluation')
     await expect(landing.locator('#three-steps')).toContainText('Diagnosis')
 
-    await expect(landing.locator('form, input, select, textarea, [role="radiogroup"], [role="slider"]')).toHaveCount(0)
+    // The only form allowed is the call-back request. No quiz controls anywhere else.
+    const controls = await landing
+      .locator('form, input, select, textarea, [role="radiogroup"], [role="slider"]')
+      .evaluateAll((items) => items.filter((item) => !item.closest('.callback-card')).length)
+    expect(controls).toBe(0)
     const actionLabels = await landing.locator('a, button').evaluateAll((items) => items.map((item) => item.textContent?.trim() ?? ''))
     expect(actionLabels.filter((label) => /start (online|the)? ?(test|screen)|take (the|a) test|begin (test|quiz)|coming soon/i.test(label))).toEqual([])
     expect(await landing.innerText()).not.toMatch(/coming soon|waitlist/i)

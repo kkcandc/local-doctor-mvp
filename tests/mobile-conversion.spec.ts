@@ -127,7 +127,7 @@ test.describe('mobile sticky Get Started', () => {
   for (const slug of ['alzheimers-doctor-maryland', 'dementia-evaluation'] as const) {
     test(`/${slug} sticky click dispatches exactly one GA4 cta_click and one Ads conversion`, async ({ page }) => {
       await page.goto(`/${slug}${clickQuery}`)
-      await page.evaluate(() => window.scrollTo({ top: 1100, behavior: 'instant' }))
+      await page.evaluate(() => window.scrollTo({ top: 2300, behavior: 'instant' }))
       const sticky = page.locator('[data-sticky-cta] [data-sticky-book]')
       await expect(sticky).toBeVisible()
       const before = (await ctaEvents(page)).length
@@ -163,7 +163,7 @@ test.describe('mobile sticky Get Started', () => {
         }
       })
       await page.goto(path)
-      await page.evaluate(() => window.scrollTo({ top: 1100, behavior: 'instant' }))
+      await page.evaluate(() => window.scrollTo({ top: 2300, behavior: 'instant' }))
       const call = page.locator('[data-sticky-cta] [data-sticky-call]')
       await expect(call).toBeVisible()
       await expect(call).toHaveAttribute('href', tel)
