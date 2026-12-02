@@ -44,7 +44,7 @@ for (const variant of ['a', 'c'] as const) {
   test(`/lp/${variant} books straight to the scheduler and tags the variant`, async ({ page }) => {
     await page.goto(`/lp/${variant}${clickQuery}`)
     await page.waitForFunction(() => typeof (window as { gtag?: unknown }).gtag === 'function')
-    const button = variant === 'a' ? page.locator('.landing-hero a.primary').first() : page.locator('.lp-c-hero .lp-c-book')
+    const button = variant === 'a' ? page.locator('.landing-hero [data-cta-location="hero"]').first() : page.locator('.lp-c-hero .lp-c-book')
     await button.click()
     await expect(page).toHaveURL(/\/get-started\?gclid=test_gclid_123/)
     const clicks = await gaEvents(page, 'cta_click')

@@ -77,7 +77,7 @@ function GetStartedLink({
   label: string
   onStart: (target: CtaTarget, ctaLocation: string, ctaLabel: string) => void
   onTrackCta: (ctaLocation: string, ctaLabel: string) => void
-  variant?: 'primary' | 'accent' | 'text'
+  variant?: 'primary' | 'secondary' | 'accent' | 'text'
   describedBy?: string
 }) {
   const external = destination.kind === 'external'
@@ -174,7 +174,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
   const search = useLocationSearch()
   const destination = resolveDestination(landingDestinations[page.funnel])
   const { tones, next: faqTone } = sectionTones(page.sections)
-  const cta = (location: string, variant?: 'primary' | 'accent', describedBy?: string) => (
+  const cta = (location: string, variant?: 'primary' | 'secondary' | 'accent', describedBy?: string) => (
     <GetStartedLink
       destination={destination}
       location={location}
@@ -315,7 +315,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
             {page.heroNote && <p className="landing-hero-note">{page.heroNote}</p>}
             <div className="landing-hero-actions">
               <div className="landing-hero-buttons">
-                {cta('hero', undefined, `${slug}-reassurance`)}
+                {cta('hero', 'secondary', `${slug}-reassurance`)}
                 <PhoneLink slug={slug} />
               </div>
               <StateWords as="p" className="landing-reassurance" id={`${slug}-reassurance`} text={page.reassurance} slug={slug} />

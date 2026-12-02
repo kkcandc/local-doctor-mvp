@@ -92,7 +92,7 @@ test('an ad click is assigned, stays sticky, and tags events with lp_variant', a
 
   // Booking button: cta_click carries the variant and the gclid reaches /get-started.
   await page.waitForFunction(() => typeof (window as { gtag?: unknown }).gtag === 'function')
-  const book = first === 'a' ? page.locator('.landing-hero a.primary').first() : first === 'b' ? null : page.locator('.lp-c-hero .lp-c-book')
+  const book = first === 'a' ? page.locator('.landing-hero [data-cta-location="hero"]').first() : first === 'b' ? null : page.locator('.lp-c-hero .lp-c-book')
   if (book) {
     await book.click()
     await expect(page).toHaveURL(/\/get-started\?gclid=test_gclid_123/)

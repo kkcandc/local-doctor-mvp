@@ -1,0 +1,58 @@
+import { expect, test } from '@playwright/test'
+
+/*
+  Every URL Google Ads sends clicks to (last 14 days) shows the call-back form first, with its name
+  and phone fields on the first screen, on a phone and on a desktop, whatever ?h= headline the ad
+  group adds. The three evaluation URLs are split by middleware.ts into /lp/a, /lp/b or /lp/c for
+  ad clicks (middleware does not run in the dev server, so those are loaded at the /lp paths and the
+  split itself is covered by tests-prerender/lp-split.spec.ts).
+*/
+
+const headlines = ['', 'near-me', 'tested', 'doctor', 'neurologist', 'evaluation']
+const landingUrls = [
+  '/alzheimers-doctor-maryland',
+  '/memory-doctor-near-me',
+  '/memory-specialist-maryland',
+  '/alzheimers-doctor-virginia',
+  '/memory-specialist-virginia',
+  '/alzheimers-second-opinion',
+  '/dementia-neurologist',
+]
+const splitUrls = ['/dementia-evaluation', '/alzheimers-evaluation', '/memory-evaluation']
+const targets = [
+  ...landingUrls.map((path) => ({ path, label: path })),
+  ...splitUrls.flatMap((url) => ['a', 'b', 'c'].map((variant) => ({ path: `/lp/${variant}`, label: `${url} as /lp/${variant}` }))),
+]
+const screens = [
+  { name: 'phone', size: { width: 390, height: 844 } },
+  { name: 'desktop', size: { width: 1440, height: 900 } },
+]
+
+for (const screen of screens) {
+  test.describe(`on a ${screen.name}`, () => {
+    test.use({ viewport: screen.size, isMobile: screen.name === 'phone', hasTouch: screen.name === 'phone' })
+
+    for (const { path, label } of targets) {
+      for (const h of headlines) {
+        test(`${label}${h ? ` with h=${h}` : ''} shows the call-back form first`, async ({ page }) => {
+          const query = `?utm_campaign=24437868716&gclid=TEST_GCLID${h ? `&h=${h}` : ''}`
+          await page.goto(`${path}${query}`)
+          const form = page.locator('[data-callback-form]')
+          await expect(form).toHaveCount(1)
+          await expect(page.locator('h1')).toHaveCount(1)
+          await expect(page.locator('h1')).not.toBeEmpty()
+
+          const fold = screen.size.height
+          for (const field of ['Your name', 'Best phone number']) {
+            const box = await form.getByLabel(field).boundingBox()
+            expect(box, field).not.toBeNull()
+            expect(box!.y, `${field} starts on screen`).toBeGreaterThanOrEqual(0)
+            expect(box!.y + box!.height, `${field} is above the fold`).toBeLessThanOrEqual(fold)
+          }
+          await expect(page.locator('.calendly-inline-widget')).toHaveCount(0)
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+        })
+      }
+    }
+  })
+}
