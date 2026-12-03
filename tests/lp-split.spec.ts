@@ -1,15 +1,23 @@
 import { expect, test } from '@playwright/test'
-import middleware, { config } from '../middleware'
-import { LP_SPLIT_PATHS, decideSplit, pickVariant, readLpCookie } from '../src/lp/split'
+import middleware, { config, handleSplit } from '../middleware'
+import { LP_SPLIT_ENABLED, LP_SPLIT_PATHS, decideSplit, pickVariant, readLpCookie } from '../src/lp/split'
 
 /*
   The Evaluation landing page split (src/lp/split.ts and middleware.ts). Pure checks, no browser.
+  The split is paused in production (LP_SPLIT_ENABLED is false). run() below turns it on for the
+  tests that cover the split logic, so that logic stays covered and ready to turn back on.
   tests-prerender/lp-split.spec.ts runs the same middleware against the built pages.
 */
 
 const human = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
 
 function run(path: string, init: { cookie?: string; ua?: string } = {}) {
+  const headers = new Headers({ 'user-agent': init.ua ?? human })
+  if (init.cookie) headers.set('cookie', init.cookie)
+  return handleSplit(new Request(`https://trylocaldoctor.com${path}`, { headers }), true)
+}
+
+function runDefault(path: string, init: { cookie?: string; ua?: string } = {}) {
   const headers = new Headers({ 'user-agent': init.ua ?? human })
   if (init.cookie) headers.set('cookie', init.cookie)
   return middleware(new Request(`https://trylocaldoctor.com${path}`, { headers }))
@@ -59,7 +67,7 @@ test('a returning visitor keeps the same variant (sticky cookie)', () => {
     }
   }
   expect(readLpCookie('ld_lp=z')).toBeNull()
-  expect(decideSplit({ pathname: '/dementia-evaluation', search: '?gclid=1', cookieHeader: 'ld_lp=z', userAgent: human, random: 0.5 }).reason).toBe('assigned')
+  expect(decideSplit({ pathname: '/dementia-evaluation', search: '?gclid=1', cookieHeader: 'ld_lp=z', userAgent: human, random: 0.5, splitEnabled: true }).reason).toBe('assigned')
 })
 
 test('?lp= override serves that variant for anyone without touching the cookie', () => {
@@ -94,7 +102,32 @@ test('organic visitors, crawlers, and other campaigns see the normal page', () =
 
 test('non-Evaluation pages are never split', () => {
   for (const path of ['/', '/memory-doctor-near-me', '/alzheimers-doctor-maryland', '/alzheimers-doctor-virginia', '/memory-specialist-maryland', '/alzheimers-second-opinion', '/get-started', '/lp/b']) {
-    const decision = decideSplit({ pathname: path, search: '?gclid=abc&utm_campaign=24437868716', cookieHeader: 'ld_lp=c', userAgent: human, random: 0.5 })
+    const decision = decideSplit({ pathname: path, search: '?gclid=abc&utm_campaign=24437868716', cookieHeader: 'ld_lp=c', userAgent: human, random: 0.5, splitEnabled: true })
     expect(decision, path).toEqual({ variant: null, reason: 'not_split_path' })
+  }
+})
+
+test('the split is paused: the three paths always continue to the normal page and the cookie is left alone', () => {
+  expect(LP_SPLIT_ENABLED).toBe(false)
+  const paths = [
+    '/dementia-evaluation?gclid=abc&utm_campaign=24437868716&utm_source=google',
+    '/alzheimers-evaluation?gclid=abc&utm_campaign=24533466183',
+    '/memory-evaluation?gbraid=abc',
+    '/dementia-evaluation?lp=a',
+    '/dementia-evaluation?lp=original&gclid=1',
+    '/memory-evaluation/?gclid=abc',
+  ]
+  for (const cookie of [undefined, 'ld_lp=b']) {
+    for (const path of paths) {
+      const response = runDefault(path, { cookie })
+      expect(response.headers.get('x-middleware-next'), path).toBe('1')
+      expect(response.headers.get('x-middleware-rewrite'), path).toBeNull()
+      expect(response.headers.get('set-cookie'), path).toBeNull()
+      expect(response.headers.get('x-lp-variant'), path).toBeNull()
+    }
+  }
+  for (const path of LP_SPLIT_PATHS) {
+    const decision = decideSplit({ pathname: path, search: '?gclid=abc&utm_campaign=24437868716', cookieHeader: 'ld_lp=c', userAgent: human, random: 0.5 })
+    expect(decision).toEqual({ variant: null, reason: 'split_paused' })
   }
 })

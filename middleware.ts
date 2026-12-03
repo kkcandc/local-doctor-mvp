@@ -1,5 +1,5 @@
 import { next, rewrite } from '@vercel/functions/middleware'
-import { clearLpCookieHeader, decideSplit, lpCookieHeader } from './src/lp/split'
+import { LP_SPLIT_ENABLED, clearLpCookieHeader, decideSplit, lpCookieHeader } from './src/lp/split'
 
 /*
   Vercel Routing Middleware for the Evaluation landing page test. It runs only on the split paths
@@ -12,20 +12,27 @@ import { clearLpCookieHeader, decideSplit, lpCookieHeader } from './src/lp/split
   hydrates the right page. A new assignment sets the first-party ld_lp cookie.
 
   Not in the test: the request continues untouched to the normal page.
+
+  The split is paused while LP_SPLIT_ENABLED (src/lp/split.ts) is false: every request to these
+  paths continues untouched to the normal page, with no rewrite and no ld_lp cookie written,
+  extended, or cleared. Set the flag to true to turn the split back on.
 */
 
 export const config = {
   matcher: ['/dementia-evaluation', '/alzheimers-evaluation', '/memory-evaluation'],
 }
 
-export default function middleware(request: Request): Response {
+export function handleSplit(request: Request, splitEnabled: boolean = LP_SPLIT_ENABLED): Response {
   const url = new URL(request.url)
   const decision = decideSplit({
     pathname: url.pathname,
     search: url.search,
     cookieHeader: request.headers.get('cookie'),
     userAgent: request.headers.get('user-agent'),
+    splitEnabled,
   })
+
+  if (decision.reason === 'split_paused') return next()
 
   if (!decision.variant) {
     return decision.clearCookie ? next({ headers: { 'set-cookie': clearLpCookieHeader() } }) : next()
@@ -41,4 +48,8 @@ export default function middleware(request: Request): Response {
   })
   if (decision.setCookie) headers.set('set-cookie', lpCookieHeader(decision.setCookie))
   return rewrite(destination, { headers })
+}
+
+export default function middleware(request: Request): Response {
+  return handleSplit(request)
 }
