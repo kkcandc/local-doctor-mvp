@@ -155,9 +155,9 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         kind: 'steps',
         id: 'how-it-works',
         eyebrow: 'How it works',
-        title: 'From a booked visit to a clear next step.',
+        title: 'From a short form to a clear next step.',
         steps: [
-          { title: 'Book a visit', copy: 'Pick an open visit time, or call us. Either way, a team member follows up with you by phone.' },
+          { title: 'Send a request', copy: 'Fill out the short form, or call us. Either way, a team member follows up with you by phone.' },
           { title: 'Eligibility call', copy: 'We go over current concerns, daily activities, medical history, medications, and insurance, and confirm whether a specialist visit fits your needs.' },
           { title: 'Video visit with a specialist', copy: 'Plan for about an hour. You and a loved one share concerns and history, and the specialist explains their clinical summary and recommended plan.' },
           { title: 'Local testing, only if ordered', copy: 'If the plan includes new tests, you schedule them with a local lab (Quest or LabCorp) or imaging center.' },
@@ -177,18 +177,18 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         items: prepareChecklist,
         note: 'Missing something? That is fine. Start the request and the team will follow up on anything else the specialist needs.',
       },
-      { kind: 'midCta', title: 'Request a dementia evaluation.', copy: 'Pick a time that works for you. Our team will call to confirm the details before the visit.' },
+      { kind: 'midCta', title: 'Request a dementia evaluation.', copy: 'Nothing is booked until you have talked with our team and confirmed the visit.' },
     ],
     faqTitle: 'Dementia evaluation questions.',
     faqs: [
       ['How do I get tested for dementia?', "Testing starts with a neurologist's evaluation. The neurologist reviews your symptoms, history, medications, and any past results, then decides which memory tests, labs, or imaging make sense. Any labs happen at a Quest or LabCorp near you. This website does not test or diagnose."],
       ['Which states do you serve?', 'You need to be located in Maryland or Virginia during the visit, because the clinician must be licensed in the state where the patient is. Virtual visits are not available in other states at this time.'],
       ['Is there an office I go to?', 'No. Local Doctor is a virtual practice and visits happen by video. If labs or imaging are ordered, those are done in person at a local lab or imaging center.'],
-      ['Do I need a referral from my doctor?', 'No referral is needed. Pick an open visit time or call our team, and we review eligibility and insurance with you before the visit.'],
+      ['Do I need a referral from my doctor?', 'No referral is needed. Start with the short form or call our team, and we review eligibility and insurance with you before a visit is booked.'],
       ['Will I get a prescription?', 'Not from this website. If a medication is ever appropriate, that decision is made by the evaluating clinician after the evaluation and follows the law of the state where you are located.'],
       ['Who do I contact in a medical emergency?', 'Call 911 immediately. Local Doctor provides specialist evaluation and does not replace emergency care.'],
     ],
-    closing: { title: 'Ready to request a dementia evaluation?', copy: 'Pick an open visit time or call our team. We review eligibility and insurance with you before the visit.' },
+    closing: { title: 'Ready to request a dementia evaluation?', copy: 'Start with the short form or call our team. We review eligibility and insurance with you first.' },
     related: ['alzheimers-evaluation', 'memory-evaluation', 'alzheimers-second-opinion'],
   },
 
@@ -232,7 +232,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         eyebrow: 'How it works',
         title: "The path through an Alzheimer's evaluation.",
         steps: [
-          { title: 'Book a visit', copy: 'Pick an open visit time or call us, and a team member follows up by phone.' },
+          { title: 'Request a review', copy: 'Send the short form or call us, and a team member follows up by phone.' },
           { title: 'Eligibility call', copy: 'We confirm insurance and whether your needs fit a visit with our neurology team.' },
           { title: 'Specialist video visit', copy: 'About an hour. The specialist shares a clinical summary and a plan, which may include orders for labs, genetic testing, or imaging.' },
           { title: 'Results and options', copy: 'After local testing, a follow-up visit covers what the results show and the paths that fit you, including referrals to other care.' },
@@ -251,14 +251,14 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         ],
         note: 'You do not need all of these to start. Bring what you have to the eligibility call.',
       },
-      { kind: 'midCta', title: "Start an Alzheimer's evaluation request.", copy: 'Pick a time that works for you. A team member will call to review eligibility and insurance before the visit.' },
+      { kind: 'midCta', title: "Start an Alzheimer's evaluation request.", copy: 'A team member will call to review eligibility and insurance before scheduling.' },
     ],
     faqTitle: "Alzheimer's evaluation questions.",
     faqs: [
       ["Can a video visit tell me whether I have Alzheimer's?", 'The video visit is where the evaluation starts. A diagnosis often depends on testing ordered afterward and reviewed with you at a follow-up visit. Nothing on this website or in the evaluation form makes a diagnosis.'],
       ["What if I already have a diagnosis of mild cognitive impairment or Alzheimer's?", 'Tell us during the eligibility call. Prior diagnoses and records help the specialist focus the visit. If you mainly want a fresh look at an existing diagnosis, our second opinion page explains that path.'],
       ["Does Local Doctor treat Alzheimer's?", 'Local Doctor focuses on evaluation, diagnosis, and treatment eligibility. If a treatment is appropriate and you choose to proceed, the team coordinates it with a local site. If other care fits better, the team helps with referrals.'],
-      ['How much will this cost?', 'Coverage depends on your plan. The team reviews your insurance during the eligibility call, before the visit. Costs for labs and imaging depend on the sites you use and your coverage.'],
+      ['How much will this cost?', 'Coverage depends on your plan. The team reviews your insurance during the eligibility call, before anything is booked. Costs for labs and imaging depend on the sites you use and your coverage.'],
       ['Can a family member join?', 'Yes. We prefer that a loved one joins the first visit with the patient when possible.'],
     ],
     closing: { title: "Questions about Alzheimer's? Start with a specialist.", copy: 'Request a virtual evaluation, or call our team to talk it through first.' },
@@ -1250,7 +1250,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
 
 }
 
-// Pages on the evaluationForm funnel. Their buttons now go to the scheduler (see destinations.ts).
+// Pages whose primary button opens the on-site evaluation form (/evaluation) instead of the scheduler.
 export const evaluationFormSlugs: LandingSlug[] = (Object.keys(landingPages) as LandingSlug[]).filter(
   (slug) => landingPages[slug].funnel === 'evaluationForm',
 )

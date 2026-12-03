@@ -5,6 +5,8 @@ import { isLpVariant, type LpVariant } from './lpLetters'
   platform imports: middleware.ts (Vercel Routing Middleware) calls decideSplit on each request
   to a split path, and the Playwright specs test the same function.
 
+  The split is currently paused (LP_SPLIT_ENABLED below).
+
   Who is in the test
   - Only requests to the Evaluation campaigns' final URLs (LP_SPLIT_PATHS). Checked with a
     read-only GAQL query on 2026-11-24: MD 24437868716 and VA 24533466183 send ads to
@@ -25,6 +27,17 @@ import { isLpVariant, type LpVariant } from './lpLetters'
   for anyone, without changing the cookie. ?lp=original serves the normal page and clears the
   cookie.
 */
+
+/*
+  Master switch for the split. false = paused: decideSplit answers 'split_paused' for every split
+  path, so middleware.ts continues to the normal page for everyone. It does not rewrite, does not
+  honor ?lp=a/b/c, and does not set, extend, or clear the ld_lp cookie. Evaluation ad clicks
+  (campaigns 24437868716 and 24533466183) therefore stay on /dementia-evaluation,
+  /alzheimers-evaluation and /memory-evaluation, whose buttons go to the on-site /evaluation form.
+  The /lp/a, /lp/b and /lp/c pages are untouched and still reachable at their own URLs.
+  To turn the split back on, set this to true.
+*/
+export const LP_SPLIT_ENABLED = false
 
 export const LP_SPLIT_PATHS = ['/dementia-evaluation', '/alzheimers-evaluation', '/memory-evaluation'] as const
 
@@ -47,6 +60,7 @@ const BOT_UA = /bot\/|bot-|googlebot|bingbot|adsbot|applebot|duckduckbot|crawler
 
 export type SplitReason =
   | 'not_split_path'
+  | 'split_paused'
   | 'override'
   | 'original_override'
   | 'bot'
@@ -71,6 +85,8 @@ export type SplitRequest = {
   userAgent?: string | null
   // 0 <= random < 1. Injected so tests are deterministic.
   random?: number
+  // Defaults to LP_SPLIT_ENABLED. Tests pass true to exercise the split while it is paused.
+  splitEnabled?: boolean
 }
 
 export function normalizeSplitPath(pathname: string): string {
@@ -116,8 +132,16 @@ export function pickVariant(random: number): LpVariant {
   return LP_WEIGHTS[LP_WEIGHTS.length - 1][0]
 }
 
-export function decideSplit({ pathname, search, cookieHeader, userAgent, random = Math.random() }: SplitRequest): SplitDecision {
+export function decideSplit({
+  pathname,
+  search,
+  cookieHeader,
+  userAgent,
+  random = Math.random(),
+  splitEnabled = LP_SPLIT_ENABLED,
+}: SplitRequest): SplitDecision {
   if (!isSplitPath(pathname)) return { variant: null, reason: 'not_split_path' }
+  if (!splitEnabled) return { variant: null, reason: 'split_paused' }
 
   const params = new URLSearchParams(search)
   const override = (params.get(LP_QUERY_PARAM) ?? '').trim().toLowerCase()

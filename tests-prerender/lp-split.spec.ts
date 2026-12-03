@@ -1,9 +1,11 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import middleware from '../middleware'
+import middleware, { handleSplit } from '../middleware'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 
 /*
-  The Evaluation split against the production build. serve-dist.mjs has no Vercel middleware,
+  The Evaluation split against the production build. The split is paused in production
+  (LP_SPLIT_ENABLED is false), so most tests here call handleSplit with the split turned on to keep
+  that logic covered; the last test runs the real default middleware and checks the paused state. serve-dist.mjs has no Vercel middleware,
   so each request to a split path is passed through the real middleware.ts here and its answer
   applied: a rewrite fetches /lp/<letter> from dist and returns it at the original URL with the
   middleware's headers, which is what Vercel does.
@@ -12,12 +14,12 @@ import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfi
 const gaId = DEFAULT_GA_MEASUREMENT_ID
 const human = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
 
-async function applyMiddleware(context: BrowserContext) {
+async function applyMiddleware(context: BrowserContext, splitEnabled = true) {
   await context.route(/\/(dementia-evaluation|alzheimers-evaluation|memory-evaluation)(\?|$)/, async (route) => {
     const request = route.request()
     if (request.resourceType() !== 'document') return route.continue()
     const headers = new Headers(await request.allHeaders())
-    const answer = middleware(new Request(request.url(), { headers }))
+    const answer = handleSplit(new Request(request.url(), { headers }), splitEnabled)
     const target = answer.headers.get('x-middleware-rewrite')
     const extra: Record<string, string> = {}
     answer.headers.forEach((value, key) => {
@@ -36,9 +38,9 @@ async function applyMiddleware(context: BrowserContext) {
   })
 }
 
-async function newVisitor(browser: import('@playwright/test').Browser) {
+async function newVisitor(browser: import('@playwright/test').Browser, splitEnabled = true) {
   const context = await browser.newContext({ userAgent: human, viewport: { width: 390, height: 844 } })
-  await applyMiddleware(context)
+  await applyMiddleware(context, splitEnabled)
   return context
 }
 
@@ -128,6 +130,25 @@ test('organic visitors and other pages get the normal page', async ({ browser })
 
   await page.goto('/memory-doctor-near-me?gclid=abc')
   expect(await servedVariant(page)).toBeNull()
+  expect((await context.cookies()).find((cookie) => cookie.name === 'ld_lp')).toBeUndefined()
+  await context.close()
+})
+
+test('while the split is paused, an Exact Eval ad click stays on the original page and its buttons go to /evaluation', async ({ browser }) => {
+  const context = await browser.newContext({ userAgent: human, viewport: { width: 390, height: 844 } })
+  await context.route(/\/(dementia-evaluation|alzheimers-evaluation|memory-evaluation)(\?|$)/, async (route) => {
+    const request = route.request()
+    if (request.resourceType() !== 'document') return route.continue()
+    const answer = middleware(new Request(request.url(), { headers: new Headers(await request.allHeaders()) }))
+    expect(answer.headers.get('x-middleware-rewrite')).toBeNull()
+    expect(answer.headers.get('set-cookie')).toBeNull()
+    return route.continue()
+  })
+  const page = await context.newPage()
+  await page.goto('/dementia-evaluation?gclid=test_gclid_123&utm_source=google&utm_campaign=24437868716')
+  expect(await servedVariant(page)).toBeNull()
+  await expect(page.locator('.site-header')).toHaveCount(1)
+  await expect(page.locator('.landing-page [data-cta-location="hero"]').first()).toHaveAttribute('href', /^\/evaluation\?.*gclid=test_gclid_123/)
   expect((await context.cookies()).find((cookie) => cookie.name === 'ld_lp')).toBeUndefined()
   await context.close()
 })
