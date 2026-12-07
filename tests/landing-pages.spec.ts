@@ -557,7 +557,7 @@ for (const viewport of viewports) {
     }
 
     test('ads landing pages hide the site menu and related pages but keep phone, FAQ, and legal links', async ({ page }) => {
-      await page.goto('/alzheimers-doctor-maryland')
+      await page.goto('/alzheimers-second-opinion')
       await expect(page.locator('.landing-related')).toHaveCount(0)
       await expect(page.locator('.site-header .desktop-nav')).toHaveCount(0)
       await expect(page.locator('.site-header .menu-button')).toHaveCount(0)
