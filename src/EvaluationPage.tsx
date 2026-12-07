@@ -1,10 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { MouseEvent } from 'react'
-import { Widget } from '@typeform/embed-react'
-import '@typeform/embed/build/css/widget.css'
 import { ArrowRight, Phone } from 'lucide-react'
 import { useClinicPhone } from './useClinicPhone'
-import { EVALUATION_FORM_ID } from './evaluationForm'
+import { EVALUATION_LIVE_EMBED_ID } from './evaluationForm'
 import { pathWithAdsParams, typeformHiddenFields } from './analytics/googleAdsConfig'
 import { trackEvaluationStarted, trackEvaluationSubmitted } from './analytics/tracking'
 import { useHydrated, useLocationSearch } from './hydration'
@@ -38,6 +36,48 @@ function onStarted() {
 
 function onQuestionChanged() {
   trackEvaluationStarted()
+}
+
+// Typeform's own embed snippet for the evaluation form:
+//   <div data-tf-live="..."></div><script src="//embed.typeform.com/next/embed.js"></script>
+// A script tag inside React markup never runs, so the script is added here once the div is on the page. If it is
+// already there (the visitor came back to this page), asking it to scan again picks up the new div.
+// The data-tf-on-* attributes name functions on window; they are set before the script scans the div.
+const typeformScript = '//embed.typeform.com/next/embed.js'
+
+function EvaluationTypeform({ hidden, onSubmit }: { hidden: Record<string, string>; onSubmit: () => void }) {
+  const hiddenAttr = Object.entries(hidden)
+    .map(([key, value]) => `${key}=${value}`)
+    .join(',')
+  useEffect(() => {
+    const w = window as unknown as Record<string, unknown>
+    w.localDoctorEvalStarted = onStarted
+    w.localDoctorEvalQuestionChanged = onQuestionChanged
+    w.localDoctorEvalSubmit = onSubmit
+    const existing = Array.from(document.scripts).find((script) => script.getAttribute('src') === typeformScript)
+    if (existing) {
+      ;(w as { tf?: { load?: () => void } }).tf?.load?.()
+      return
+    }
+    const script = document.createElement('script')
+    script.src = typeformScript
+    script.async = true
+    document.body.appendChild(script)
+  }, [onSubmit])
+  return (
+    <div
+      data-tf-live={EVALUATION_LIVE_EMBED_ID}
+      data-tf-hidden={hiddenAttr || undefined}
+      // Without this the embed forwards every query param on the page (email, phone...) into the form's URL.
+      data-tf-transitive-search-params={Object.keys(hidden).join(',') || 'none'}
+      data-tf-inline-on-mobile
+      data-tf-auto-focus="false"
+      data-tf-hide-headers
+      data-tf-on-started="localDoctorEvalStarted"
+      data-tf-on-question-changed="localDoctorEvalQuestionChanged"
+      data-tf-on-submit="localDoctorEvalSubmit"
+    />
+  )
 }
 
 export function EvaluationPage({ onBookVisit }: { onBookVisit: (hash?: string) => void }) {
@@ -98,23 +138,7 @@ export function EvaluationPage({ onBookVisit }: { onBookVisit: (hash?: string) =
           </div>
         ) : (
           <>
-            <div className="evaluation-form-frame">
-              {hydrated ? (
-                <Widget
-                  id={EVALUATION_FORM_ID}
-                  hidden={hidden}
-                  inlineOnMobile
-                  autoFocus={false}
-                  hideHeaders
-                  onStarted={onStarted}
-                  onQuestionChanged={onQuestionChanged}
-                  onSubmit={onSubmit}
-                  className="evaluation-form-widget"
-                />
-              ) : (
-                <div className="evaluation-form-widget" />
-              )}
-            </div>
+            {hydrated ? <EvaluationTypeform hidden={hidden} onSubmit={onSubmit} /> : null}
             <div className="evaluation-alt">
               <p>
                 Prefer to book directly?{' '}
