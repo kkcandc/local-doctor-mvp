@@ -32,6 +32,7 @@ test.describe('on a desktop screen', () => {
     const hero = p.locator('.me-hero')
     await expect(hero.locator('h1')).toHaveText('Is it just aging, or something more?')
     await expect(hero.locator('.eyebrow')).toHaveCount(0)
+    await expect(hero.locator('.hero-copy > p').first()).toHaveCSS('color', 'rgb(0, 0, 0)')
     await expect(hero.locator('form')).toHaveCount(0)
     await expect(hero).toContainText(
       "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it.",
@@ -109,6 +110,7 @@ test.describe('on a desktop screen', () => {
   test('shares the steps, fit, and more care sections with the service page, and the FAQ starts closed', async ({ page: p }) => {
     await p.goto(page)
     await expect(p.locator('#steps h2')).toHaveText(content.steps.title)
+    await expect(p.locator('#steps')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
     await expect(p.locator('#steps h3')).toHaveText(content.steps.items.map((item) => item.title))
     await expect(p.locator('.sp-split h2')).toHaveText(content.fit.title)
     await expect(p.locator('.sp-fit-card li')).toHaveCount(content.fit.items.length)
@@ -128,12 +130,14 @@ test.describe('on a desktop screen', () => {
     await p.goto(page)
     const section = p.locator('.me-form-section')
     // The form loads when the section is about to scroll into view, not with the page.
-    await expect(section.locator('iframe')).toHaveCount(0)
+    await expect(section.locator('[data-tf-live]')).toHaveCount(0)
     await section.scrollIntoViewIfNeeded()
     await expect(section.getByRole('heading', { level: 2 })).toHaveText('Not sure if this care is right for you?')
-    await expect(section).toContainText("Call or text us now at (240) 376-5730 or fill out the form below and we will let you know if you're a good fit.")
+    await expect(section).toContainText('Call/text us at (240) 376-5730 or fill out the form below and we can reach out to you to help you find out.')
     await expect(section.locator('a[href^="tel:"]')).toHaveText('(240) 376-5730')
-    await expect(section.locator('iframe[src*="form.typeform.com/to/01M64J1XGXT19BH7GGWPKJ243K"]')).toHaveCount(1)
+    // Typeform's own embed: the div it scans for, and its embed.js (it is not loaded in these tests, so no iframe).
+    await expect(section.locator('[data-tf-live="01M64J1XGXT19BH7GGWPKJ243K"]')).toHaveCount(1)
+    await expect(p.locator('script[src="//embed.typeform.com/next/embed.js"]')).toHaveCount(1)
   })
 })
 

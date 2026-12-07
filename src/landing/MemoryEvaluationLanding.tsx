@@ -1,9 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import { ArrowRight, BadgeCheck, CheckCircle2, House, Phone, ReceiptText } from 'lucide-react'
-import { Widget } from '@typeform/embed-react'
-import '@typeform/embed/build/css/widget.css'
-import { pathWithAdsParams, typeformHiddenFields } from '../analytics/googleAdsConfig'
+import { pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { useLocationSearch } from '../hydration'
 import { useClinicPhone } from '../useClinicPhone'
 import { StickyCta } from '../StickyCta'
@@ -86,6 +84,28 @@ function useNearViewport<T extends Element>() {
   return [near, ref] as const
 }
 
+// Typeform's own embed snippet for the "not sure" form:
+//   <div data-tf-live="..."></div><script src="//embed.typeform.com/next/embed.js"></script>
+// A script tag inside React markup never runs, so the script is added here once the div is on the page. If it is
+// already there (the visitor came back to this page), asking it to scan again picks up the new div.
+const typeformFormId = '01M64J1XGXT19BH7GGWPKJ243K'
+const typeformScript = '//embed.typeform.com/next/embed.js'
+
+function TypeformEmbed() {
+  useEffect(() => {
+    const existing = Array.from(document.scripts).find((script) => script.getAttribute('src') === typeformScript)
+    if (existing) {
+      ;(window as { tf?: { load?: () => void } }).tf?.load?.()
+      return
+    }
+    const script = document.createElement('script')
+    script.src = typeformScript
+    script.async = true
+    document.body.appendChild(script)
+  }, [])
+  return <div className="me-form-widget" data-tf-live={typeformFormId} />
+}
+
 function isPlainClick(event: MouseEvent) {
   return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
 }
@@ -105,7 +125,6 @@ export function MemoryEvaluationLanding({ onStart, onBook, onTrackCta, onOpenPat
   const phone = useClinicPhone(slug)
   const search = useLocationSearch()
   const [formRequested, formRef] = useNearViewport<HTMLDivElement>()
-  const hidden = useMemo(() => typeformHiddenFields(search), [search])
   const content = contentForState(servicePages[slug], phone.state)
   const destination = resolveDestination(landingDestinations[page.funnel])
   const evaluationHref = pathWithAdsParams(evaluationPath, search)
@@ -200,7 +219,7 @@ export function MemoryEvaluationLanding({ onStart, onBook, onTrackCta, onOpenPat
         </div>
       </section>
 
-      <StepsSection steps={content.steps} toneClass="sp-sunken" />
+      <StepsSection steps={content.steps} toneClass="me-white" />
       <FitSection fit={content.fit} toneClass="sp-ivory" />
 
       <FaqSection
@@ -218,16 +237,12 @@ export function MemoryEvaluationLanding({ onStart, onBook, onTrackCta, onOpenPat
           <div className="section-intro me-centered">
             <h2>Not sure if this care is right for you?</h2>
             <p>
-              Call or text us now at <a href={phone.href}>{phone.display}</a> or fill out the form below and we will let you know if
-              you&apos;re a good fit.
+              Call/text us at <a href={phone.href}>{phone.display}</a> or fill out the form below and we can reach out to you to help you
+              find out.
             </p>
           </div>
           <div className="me-form" ref={formRef}>
-            {formRequested ? (
-              <Widget id="01M64J1XGXT19BH7GGWPKJ243K" hidden={hidden} inlineOnMobile autoFocus={false} className="me-form-widget" />
-            ) : (
-              <div className="me-form-widget" />
-            )}
+            {formRequested ? <TypeformEmbed /> : <div className="me-form-widget" />}
           </div>
         </div>
       </section>

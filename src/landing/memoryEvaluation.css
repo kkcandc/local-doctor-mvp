@@ -20,6 +20,11 @@
   max-width: 660px;
 }
 
+/* The subhead is black, not the usual dark grey of .hero-copy > p. */
+.me-hero .hero-copy > p {
+  color: #000;
+}
+
 .me-hero-points {
   max-width: 620px;
   margin-top: var(--space-24);
@@ -69,6 +74,11 @@
   .me-hero .hero-image {
     object-position: 72% 20%;
   }
+}
+
+/* "What to expect" is on white, between the ivory sections. */
+.memory-eval .me-white {
+  background: var(--surface-card);
 }
 
 /* Centered section titles */
