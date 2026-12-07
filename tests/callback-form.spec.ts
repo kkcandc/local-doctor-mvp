@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from './fixtures'
+import type { Page } from '@playwright/test'
 
 const gaId = 'G-PR7CJ8TK79'
 const adsLabel = 'AW-18413556843/8Ej9CNz-7cMdEOuoosxE'

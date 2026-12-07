@@ -1,16 +1,15 @@
 import type { RichText } from '../services/servicePages'
 
 /*
-  Copy for the redesigned /dementia-evaluation and /alzheimers-evaluation landing pages (rendered
-  by EvaluationLandingPage.tsx). The other landing pages keep using landingContent.ts. The page
-  title, description, and canonical for these two slugs still come from landingMeta.ts.
-
-  The "what to expect" and "who it is for" sections are not here: the page reads them from the
-  Memory evaluation service page (servicePages.ts), so a change there shows on these pages too.
+  What differs between the three evaluation landing pages that share one design
+  (MemoryEvaluationLanding.tsx): /memory-evaluation, /dementia-evaluation, and /alzheimers-evaluation.
+  Memory reads its FAQ, steps, fit, and More care from its service page (servicePages.ts). The dementia
+  and Alzheimer's pages use the same steps and fit, the dementia evaluation page's More care row, and the
+  FAQs below. Their title, description, and canonical still come from landingMeta.ts.
   No dashes (en or em) anywhere in this copy.
 */
 
-export const evaluationLandingSlugs = ['dementia-evaluation', 'alzheimers-evaluation'] as const
+export const evaluationLandingSlugs = ['memory-evaluation', 'dementia-evaluation', 'alzheimers-evaluation'] as const
 
 export type EvaluationLandingSlug = (typeof evaluationLandingSlugs)[number]
 
@@ -18,45 +17,17 @@ export function isEvaluationLandingSlug(slug: string): slug is EvaluationLanding
   return (evaluationLandingSlugs as readonly string[]).includes(slug)
 }
 
-// The primary buttons and the header button say these, and go to the on-site /evaluation form.
-export const evaluationHeaderLabel = 'Start evaluation'
-export const evaluationHeroLabel = 'Get an answer now'
-export const bookSpecialistLabel = 'Or book a specialist now'
+// The two pages with their own FAQ. /memory-evaluation uses its service page's.
+export type TopicEvaluationSlug = Exclude<EvaluationLandingSlug, 'memory-evaluation'>
 
-export const evaluationHero = {
-  h1: 'Is it just aging, or something more?',
-  subhead:
-    "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it.",
-  bullets: [
-    'Free full evaluation by a cognitive specialist, no frills or obligations',
-    'All of our doctors are rigorously vetted and in the top 2% of their field',
-    'No insurance or referral needed',
-    'Trusted by over 3,000 people just like you',
-  ],
-  // Icons are chosen in the component, in this order.
-  pills: ['Board-certified clinicians', 'No surprise bills', 'Virtual care from your home'],
+export function isTopicEvaluationSlug(slug: string): slug is TopicEvaluationSlug {
+  return slug === 'dementia-evaluation' || slug === 'alzheimers-evaluation'
 }
 
-export const signsSection = {
-  title: 'What are signs of memory & thinking issues?',
-  intro:
-    'You may dismiss minor memory and thinking issues at first. These changes could become more common and progress over time and could be due to many reasons. A full evaluation by our specialists will get you tailored guidance on what is best for you.',
-  // Icon names map to lucide icons in the component.
-  cards: [
-    { icon: 'words', text: 'Trouble finding the right words' },
-    { icon: 'money', text: 'Occasional mistakes with managing finances or household bills' },
-    { icon: 'calendar', text: 'Forgetting appointments for upcoming events' },
-    { icon: 'place', text: 'Trouble recalling the day of the week or place' },
-    { icon: 'keys', text: 'Misplacing important items like keys or phone' },
-  ],
-} as const
-
-export const notSureSection = {
-  title: 'Not sure if this care is right for you?',
-  // The phone number follows this text (a tel: link) and the rest follows the number.
+// The line under the "not sure" heading on the dementia and Alzheimer's pages. The phone number goes between.
+export const topicNotSureCopy = {
   beforePhone: 'Call or text us now at ',
   afterPhone: " or fill out the form below and we will let you know if you're a good fit.",
-  typeformId: '01M64J1XGXT19BH7GGWPKJ243K',
 }
 
 const diagnosedAnswer = (condition: string) =>
@@ -87,7 +58,7 @@ const insuranceAnswer =
 
 export type EvaluationFaq = { question: string; answer: RichText }
 
-export const evaluationFaqs: Record<EvaluationLandingSlug, EvaluationFaq[]> = {
+export const evaluationFaqs: Record<TopicEvaluationSlug, EvaluationFaq[]> = {
   'dementia-evaluation': [
     { question: 'How is Dementia diagnosed?', answer: [diagnosedAnswer('dementia')] },
     { question: "What is the difference between dementia and Alzheimer's?", answer: [differenceAnswer] },

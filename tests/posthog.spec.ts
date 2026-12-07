@@ -1,5 +1,6 @@
 import { gunzipSync } from 'node:zlib'
-import { expect, test, type Page, type Request } from '@playwright/test'
+import { expect, test } from './fixtures'
+import type { Page, Request } from '@playwright/test'
 
 // posthog-js ignores bots: a HeadlessChrome user agent or client hint, or navigator.webdriver.
 // The browser tests present as plain Chrome so events are actually captured.

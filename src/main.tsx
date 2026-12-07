@@ -58,7 +58,8 @@ function preloadOtherPages() {
 // page. Its chunk is loaded first so the first render matches that HTML. Any other path gets the
 // empty SPA shell and renders from scratch.
 if (root.hasChildNodes()) {
-  const page = lazyPageFor(initialLocation(window.location.pathname.replace(/^\/+|\/+$/g, '')).route)
+  const location = initialLocation(window.location.pathname.replace(/^\/+|\/+$/g, ''))
+  const page = lazyPageFor(location.route, location.slug)
   void (page ? page.preload() : Promise.resolve()).then(() => {
     hydrateRoot(root, app)
     stopEarlyClicks()

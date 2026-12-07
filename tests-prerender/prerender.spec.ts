@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '../tests/fixtures'
+import type { Page } from '@playwright/test'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { EVALUATION_FORM_ID } from '../src/evaluationForm'
 import { landingMeta, landingSlugs } from '../src/landing/landingMeta'
@@ -225,7 +226,7 @@ test('a booking on prerendered /get-started sends the lead events', async ({ pag
 test('a CTA tapped before the app hydrates still carries the ad params', async ({ page }) => {
   await page.route(/\/assets\/index-[^/]+\.js$/, (route) => route.abort())
   await page.goto('/dementia-evaluation?gclid=EARLY_GCLID&utm_source=google&email=jane@example.com')
-  await page.locator('.landing-page [data-cta-location="hero"]').click()
+  await page.locator('.memory-eval [data-cta-location="hero"]').click()
   await expect(page).toHaveURL(/\/evaluation\?/)
   const url = new URL(page.url())
   expect(url.searchParams.get('gclid')).toBe('EARLY_GCLID')

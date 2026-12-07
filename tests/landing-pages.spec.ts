@@ -1,6 +1,7 @@
 import { gunzipSync } from 'node:zlib'
 import { mkdirSync } from 'node:fs'
-import { expect, test, type Locator, type Page, type Request } from '@playwright/test'
+import { expect, test } from './fixtures'
+import type { Locator, Page, Request } from '@playwright/test'
 import { isAllowedExternalHref, landingDestinations, resolveDestination } from '../src/landing/destinations'
 import { landingPages } from '../src/landing/landingContent'
 import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
@@ -60,9 +61,10 @@ const SHARED_TRUST_FACTS = [
 const DASHES = /[\u2013\u2014]/
 
 const heroCtaLabels: Record<LandingSlug, string> = {
-  'dementia-evaluation': 'Start your evaluation',
-  'alzheimers-evaluation': 'Start your evaluation',
-  'memory-evaluation': 'Start your evaluation',
+  // The header button. The hero button reads 'Get an answer now' (tests/memory-evaluation-landing.spec.ts).
+  'dementia-evaluation': 'Start evaluation',
+  'alzheimers-evaluation': 'Start evaluation',
+  'memory-evaluation': 'Start evaluation',
   'alzheimers-doctor-maryland': 'See open visit times',
   'memory-specialist-maryland': 'See open visit times',
   'alzheimers-doctor-virginia': 'See open visit times',
@@ -75,9 +77,12 @@ const heroCtaLabels: Record<LandingSlug, string> = {
   'how-is-dementia-diagnosed': 'See open visit times',
   'dementia-neurologist': 'See open visit times',
 }
-// The dementia and Alzheimer's evaluation pages have their own layout (tests/evaluation-landing.spec.ts).
-const legacySlugs = landingSlugs.filter((slug) => !isEvaluationLandingSlug(slug))
 const evaluationSlugs: LandingSlug[] = ['dementia-evaluation', 'alzheimers-evaluation', 'memory-evaluation']
+
+// /memory-evaluation, /dementia-evaluation, and /alzheimers-evaluation have their own layout (no callback form, no
+// reassurance line, their own hero button), so the checks below that read the shared layout skip them.
+// tests/memory-evaluation-landing.spec.ts covers them.
+const sharedLayoutSlugs = landingSlugs.filter((slug) => !isEvaluationLandingSlug(slug))
 
 const viewports = [
   { name: 'desktop', use: { viewport: { width: 1366, height: 900 } } },
@@ -190,7 +195,7 @@ for (const width of [1280, 1440]) {
     test.use({ viewport: { width, height: 900 } })
 
     test('hero buttons stay 16px apart and closing pairs stay paired', async ({ page }) => {
-      for (const slug of legacySlugs) {
+      for (const slug of sharedLayoutSlugs) {
         await page.goto(`/${slug}`)
         const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
         const hero = await boxOf(landing.locator('[data-cta-location="hero"]'))
@@ -225,15 +230,14 @@ test('alzheimers doctor and second opinion hero copy', () => {
   )
 })
 
-test('dementia evaluation hero uses the approved outcome copy', () => {
+test('dementia evaluation hero uses the approved copy', () => {
   const page = landingPages['dementia-evaluation']
-  expect(page.h1).toBe('Stop wondering. Talk to a dementia specialist.')
+  // Only the h1, subhead, and ctaLabel are read now (MemoryEvaluationLanding.tsx); the rest is left over.
+  expect(page.h1).toBe('Is it just aging, or something more?')
   expect(page.subhead).toBe(
-    "A board-certified neurologist reviews your loved one's symptoms and history by video and tells you, in plain language, what comes next.",
+    "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it.",
   )
-  expect(page.lede).toBe(
-    "If it's memory loss, you'll know. If it's something treatable, you'll know that too. Either way you leave with a plan: what testing to do, what treatment options exist, and how to move forward. Medicare accepted, no referral needed.",
-  )
+  expect(page.ctaLabel).toBe('Start evaluation')
 })
 
 const BLOOD_TEST_BANNED = /next-day|next day|\btoday\b|fast results|turnaround|lecanemab|donanemab|leqembi|kisunla|aducanumab|\$|\bprice\b|\bcost\b/i
@@ -337,7 +341,7 @@ for (const viewport of viewports) {
   test.describe(`landing pages on ${viewport.name}`, () => {
     test.use(viewport.use)
 
-    for (const slug of legacySlugs) {
+    for (const slug of sharedLayoutSlugs) {
       test(`/${slug} renders, links correctly, and fits the screen`, async ({ page }) => {
         await page.goto(`/${slug}`)
         const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
@@ -450,7 +454,7 @@ for (const viewport of viewports) {
 
     test('every internal link on the landing pages opens a real page', async ({ page }) => {
       const internal = new Set<string>()
-      for (const slug of legacySlugs) {
+      for (const slug of landingSlugs) {
         await page.goto(`/${slug}`)
         const hrefs = await page.locator('main a[href^="/"]').evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))
         hrefs.forEach((href) => internal.add(href.split('#')[0]))
@@ -467,9 +471,10 @@ for (const viewport of viewports) {
     })
 
     test('the hero CTA opens its destination from each landing page', async ({ page }) => {
-      for (const slug of legacySlugs) {
+      for (const slug of landingSlugs) {
         await page.goto(`/${slug}`)
-        await expect(page.locator('[data-cta-location="hero"]')).toHaveText(heroCtaLabels[slug])
+        const heroLabel = isEvaluationLandingSlug(slug) ? 'Get an answer now' : heroCtaLabels[slug]
+        await expect(page.locator('[data-cta-location="hero"]')).toHaveText(heroLabel)
         await page.locator('[data-cta-location="hero"]').click()
         const destination = expectedDestination(slug)
         if (destination.kind === 'evaluation') {
@@ -477,7 +482,7 @@ for (const viewport of viewports) {
           await expect(page.locator('h1')).toHaveText('Start your evaluation')
           await page.goBack()
           await expect(page).toHaveURL(new RegExp(`/${slug}$`))
-          await expect(page.locator(`.landing-page[data-landing="${slug}"]`)).toBeVisible()
+          await expect(page.locator(isEvaluationLandingSlug(slug) ? '.memory-eval' : `.landing-page[data-landing="${slug}"]`)).toBeVisible()
           continue
         }
         await expect(page).toHaveURL(/\/get-started$/)
@@ -489,7 +494,7 @@ for (const viewport of viewports) {
     })
 
     test('ads landing pages hide the site menu and related pages but keep phone, FAQ, and legal links', async ({ page }) => {
-      await page.goto('/memory-evaluation')
+      await page.goto('/alzheimers-doctor-maryland')
       await expect(page.locator('.landing-related')).toHaveCount(0)
       await expect(page.locator('.site-header .desktop-nav')).toHaveCount(0)
       await expect(page.locator('.site-header .menu-button')).toHaveCount(0)
@@ -566,7 +571,7 @@ test.describe('CTA attribution', () => {
   test('a landing CTA reports the source page and button slot only', async ({ page }) => {
     const events = await recordEvents(page)
     await page.goto('/memory-evaluation')
-    const cta = page.locator('[data-cta-location="caregiver_path"]')
+    const cta = page.locator('.memory-eval [data-cta-location="hero"]')
     await expect(cta).toHaveAttribute('href', '/evaluation')
     // Stay on the page so the recorded events are not cut off by leaving for Typeform.
     // Navigation itself is covered by the hero CTA test above.
@@ -574,7 +579,7 @@ test.describe('CTA attribution', () => {
     await cta.click()
     await expect
       .poll(() => events.find((e) => e.event === 'eligibility_check_started')?.properties, { timeout: 20_000 })
-      .toMatchObject({ source_path: '/memory-evaluation', cta_location: 'caregiver_path' })
+      .toMatchObject({ source_path: '/memory-evaluation', cta_location: 'hero' })
   })
 })
 

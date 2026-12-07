@@ -34,15 +34,14 @@ import { basicPageHead, type PageHead } from './pageHeadBasic'
 import { noteEligibilityStarted } from './analytics/posthog'
 import { CalendlyEmbed } from './CalendlyEmbed'
 import { LandingPage, type CtaTarget } from './landing/LandingPage'
-import { EvaluationLandingPage } from './landing/EvaluationLandingPage'
-import { evaluationHeaderLabel, isEvaluationLandingSlug } from './landing/evaluationLandingContent'
+import { isEvaluationLandingSlug } from './landing/evaluationLandingContent'
 import { StateWords } from './landing/StateWords'
 import { landingPages } from './landing/landingContent'
 import { isLandingSlug } from './landing/landingMeta'
 import { landingDestinations, resolveDestination } from './landing/destinations'
 import { LpPage } from './lp/LpPage'
 import { isLpVariant, servedLpVariant } from './lp/lpVariants'
-import { BlogList, BlogPostPage, EvaluationPage, PatientRightsPage, PrivacyPage, ServicePage, ServicesPage, TermsPage } from './routePages'
+import { BlogList, BlogPostPage, EvaluationPage, MemoryEvaluationLanding, PatientRightsPage, PrivacyPage, ServicePage, ServicesPage, TermsPage } from './routePages'
 import { initialLocation, pathFor, readLocation, routeEnabled, routePaths, type Route, type RouteLocation } from './routes'
 import { isServicePageSlug } from './services/serviceSlugs'
 import { StickyCta } from './StickyCta'
@@ -433,7 +432,7 @@ function App({ pathname }: { pathname?: string }) {
       {route === 'about' && <AboutPage onNavigate={navigate} />}
       {route === 'start' && <StartPage />}
       {route === 'evaluation' && (
-        <EvaluationPage onBookVisit={() => navigate('start', '', 'evaluation_secondary', seeVisitTimesLabel)} />
+        <EvaluationPage onBookVisit={(hash) => navigate('start', '', 'evaluation_secondary', seeVisitTimesLabel, hash)} />
       )}
       {route === 'faq' && <FaqPage onNavigate={navigate} />}
       {route === 'blog' && <BlogPage onNavigate={navigate} />}
@@ -445,14 +444,16 @@ function App({ pathname }: { pathname?: string }) {
       {route === 'consent' && <ConsentPage />}
       {route === 'contact' && <ContactPage />}
       {route === 'landing' && isEvaluationLandingSlug(routeSlug) && (
-        <EvaluationLandingPage
+        <MemoryEvaluationLanding
           key={routeSlug}
           slug={routeSlug}
-          onStart={(target, ctaLocation, ctaLabel, hash) => navigate(target, '', ctaLocation, ctaLabel, hash)}
+          onStart={(target: CtaTarget, ctaLocation, ctaLabel) => navigate(target, '', ctaLocation, ctaLabel)}
+          onBook={(ctaLocation, ctaLabel, hash) => navigate('start', '', ctaLocation, ctaLabel, hash)}
+          onTrackCta={trackCtaClick}
           onOpenPath={openPath}
         />
       )}
-      {route === 'landing' && isLandingSlug(routeSlug) && !isEvaluationLandingSlug(routeSlug) && (
+      {route === 'landing' && !isEvaluationLandingSlug(routeSlug) && isLandingSlug(routeSlug) && (
         <LandingPage
           key={routeSlug}
           slug={routeSlug}
@@ -503,12 +504,9 @@ function Header({
   const headerTarget = landingPage && resolveDestination(landingDestinations[landingPage.funnel]).kind === 'evaluation'
     ? ('evaluation' as const)
     : ('start' as const)
-  const fullNav = route === 'landing' && isEvaluationLandingSlug(routeSlug)
-  const headerCta = fullNav
-    ? { target: 'evaluation' as const, label: evaluationHeaderLabel }
-    : landingPage?.funnel === 'evaluationForm'
-      ? { target: headerTarget, label: landingPage.ctaLabel }
-      : { target: 'start' as const, label: headerGetStartedLabel }
+  const headerCta = landingPage?.funnel === 'evaluationForm'
+    ? { target: headerTarget, label: landingPage.ctaLabel }
+    : { target: 'start' as const, label: headerGetStartedLabel }
   const navItems = enabledLinks<[Route, string]>([
     ['how', 'How it works'],
     ['services', 'Services'],
@@ -522,8 +520,8 @@ function Header({
   const aboutActive = route === 'about' || route === 'blog' || route === 'blogPost' || route === 'faq'
   // Ads landing pages keep the header to the logo, the phone, and the page's own button, so the
   // page has one job. Google counts the links on a landing page; the footer still links out.
-  // The dementia and Alzheimer's evaluation pages are the exception: they show the full site menu.
-  const minimal = route === 'landing' && !fullNav
+  // The three evaluation pages (memory, dementia, Alzheimer's) are the exception: they keep the full site menu.
+  const minimal = route === 'landing' && !isEvaluationLandingSlug(routeSlug)
 
   return (
     <header className={minimal ? 'site-header site-header-minimal' : 'site-header'}>

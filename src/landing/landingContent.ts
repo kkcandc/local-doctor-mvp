@@ -6,6 +6,11 @@ import type { LandingSlug } from './landingMeta'
   existing site copy or the compliance pages: no credentials, wait times,
   prices, outcome rates, or promises of diagnosis, eligibility, or medication.
   Keep screening, evaluation, and diagnosis as separate ideas.
+
+  Exception: 'memory-evaluation', 'dementia-evaluation', and 'alzheimers-evaluation' have their own
+  design (MemoryEvaluationLanding.tsx) with approved hero claims ("Free", "top 2%", "over 3,000
+  people"). Only their h1, subhead, and ctaLabel are read by that page and the head tags; the rest of
+  their entries is left over from the old layout.
 */
 
 export type LandingCard = { title: string; copy: string; label?: string }
@@ -126,11 +131,11 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
   'dementia-evaluation': {
     slug: 'dementia-evaluation',
     funnel: 'evaluationForm',
-    ctaLabel: 'Start your evaluation',
+    ctaLabel: 'Start evaluation',
     reassurance: heroReassurance,
     eyebrow: 'Dementia evaluation',
-    h1: 'Stop wondering. Talk to a dementia specialist.',
-    subhead: "A board-certified neurologist reviews your loved one's symptoms and history by video and tells you, in plain language, what comes next.",
+    h1: 'Is it just aging, or something more?',
+    subhead: "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it.",
     lede: "If it's memory loss, you'll know. If it's something treatable, you'll know that too. Either way you leave with a plan: what testing to do, what treatment options exist, and how to move forward. Medicare accepted, no referral needed.",
     heroSecondary: { label: 'How the evaluation works', href: '#how-it-works' },
     facts: {
@@ -195,11 +200,11 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
   'alzheimers-evaluation': {
     slug: 'alzheimers-evaluation',
     funnel: 'evaluationForm',
-    ctaLabel: 'Start your evaluation',
+    ctaLabel: 'Start evaluation',
     reassurance: heroReassurance,
     eyebrow: "Alzheimer's evaluation",
-    h1: "Stop guessing. Start an Alzheimer's evaluation.",
-    subhead: 'A board-certified neurologist reviews the symptoms and history by video and explains, in plain language, what may be going on and what comes next.',
+    h1: 'Is it just aging, or something more?',
+    subhead: "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it.",
     lede: 'You leave with a plan: which tests may help, what treatment options may exist, and how to move forward. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'How the evaluation works', href: '#how-it-works' },
     facts: {
@@ -268,11 +273,11 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
   'memory-evaluation': {
     slug: 'memory-evaluation',
     funnel: 'evaluationForm',
-    ctaLabel: 'Start your evaluation',
+    ctaLabel: 'Start evaluation',
     reassurance: heroReassurance,
     eyebrow: 'Memory evaluation',
-    h1: 'Memory changes? Get a memory evaluation',
-    subhead: 'A board-certified neurologist meets you or your loved one by video, reviews what has changed, and explains in plain language what comes next.',
+    h1: 'Is it just aging, or something more?',
+    subhead: "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it.",
     lede: 'You leave with a plan: what testing may help, what else can affect memory, and how to move forward. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'How the evaluation works', href: '#how-it-works' },
     facts: {

@@ -1,26 +1,16 @@
 import type { MouseEvent, ReactNode } from 'react'
-import {
-  ArrowLeft,
-  ArrowRight,
-  BadgeCheck,
-  CheckCircle2,
-  CircleDollarSign,
-  ExternalLink,
-  House,
-  ReceiptText,
-  ShieldAlert,
-  Video,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink, ShieldAlert } from 'lucide-react'
 import { pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { useClinicPhone } from '../useClinicPhone'
 import { useLocationSearch } from '../hydration'
 import { intakePath } from '../landing/destinations'
 import { CallbackForm, callbackFormId } from '../callback/CallbackForm'
 import { StickyCta } from '../StickyCta'
-import { serviceByName, serviceBySlug } from './servicesData'
+import { serviceBySlug } from './servicesData'
+import { FaqSection, FitSection, MoreCareSection, StepsSection, TrustPills, type Tone } from './sections'
+import { trustPillsFor } from './trustPills'
 import { contentForState } from './stateCopy'
 import { availabilityLine, bookingHash, bookLabel, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
-import { FaqSection, FitSection, MoreCareSection, StepsSection, type Tone } from './serviceSections'
 import './servicePage.css'
 
 /*
@@ -40,17 +30,6 @@ type ServicePageProps = {
   onStart: (ctaLocation: string, ctaLabel: string, hash?: string) => void
   // Opens another page on this site, such as /services or a sibling service page.
   onOpenPath: (path: string) => void
-}
-
-// The green labels at the bottom of every service page's hero, in this order, each with a small white icon.
-// The second one follows the visitor's state: Virginia visitors never see "board certified".
-function trustPillsFor(state: 'MD' | 'VA'): Array<{ label: string; Icon: typeof Video }> {
-  return [
-    { label: 'Low, transparent cost', Icon: CircleDollarSign },
-    { label: state === 'VA' ? 'Clinicians licensed in Virginia' : 'Board certified clinicians', Icon: BadgeCheck },
-    { label: 'No hidden fees', Icon: ReceiptText },
-    { label: 'Care from your home', Icon: House },
-  ]
 }
 
 function isPlainClick(event: MouseEvent) {
@@ -131,7 +110,6 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
   }
 
   const { honest, details, safety } = content
-  const moreCare = content.moreCare.flatMap((name) => serviceByName(name) ?? [])
 
   return (
     <div className="service-page" data-service={slug}>
@@ -174,16 +152,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
             </p>
           </div>
         </div>
-        <div className="sp-assurance" role="group" aria-label="Why people choose Local Doctor">
-          <ul className="sp-assurance-list">
-            {trustPills.map(({ label, Icon }) => (
-              <li key={label}>
-                <Icon size={20} aria-hidden="true" />
-                <span>{label}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <TrustPills pills={trustPills} />
       </section>
 
       {honest && (
@@ -200,7 +169,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </section>
       )}
 
-      <StepsSection steps={content.steps} tone={tones.steps} />
+      <StepsSection steps={content.steps} toneClass={`sp-${tones.steps}`} />
 
       {details && (
         <section className={`section sp-${tones.details}`}>
@@ -255,7 +224,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </div>
       </section>
 
-      <FitSection fit={content.fit} tone={tones.fit} />
+      <FitSection fit={content.fit} toneClass={`sp-${tones.fit}`} />
 
       {safety && (
         <section className={`section sp-${tones.safety}`}>
@@ -287,9 +256,9 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
       )}
 
       <FaqSection
-        faqs={content.faqs}
         idPrefix={slug}
-        tone={tones.faq}
+        faqs={content.faqs}
+        toneClass={`sp-${tones.faq}`}
         richText={richText}
         footer={
           <p className="sp-note">
@@ -320,7 +289,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </div>
       </section>
 
-      <MoreCareSection services={moreCare} tone={tones.more} pageLink={pageLink} startLink={startLink} />
+      <MoreCareSection names={content.moreCare} toneClass={`sp-${tones.more}`} pageLink={pageLink} startLink={startLink} />
 
       <StickyCta
         label="Request a call back"

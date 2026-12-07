@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from './fixtures'
+import type { Page } from '@playwright/test'
 import {
   DEFAULT_GOOGLE_ADS_ID,
   DEFAULT_GOOGLE_ADS_LEAD_LABEL,
@@ -8,9 +9,9 @@ import {
 } from '../src/analytics/googleAdsConfig'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { googleTagHtml } from '../src/analytics/googleAdsConfig'
-import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { landingHtml } from '../src/landing/landingHtml'
 import { landingPages } from '../src/landing/landingContent'
+import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { landingSlugs } from '../src/landing/landingMeta'
 
 const adsId = DEFAULT_GOOGLE_ADS_ID
@@ -18,8 +19,7 @@ const gaId = DEFAULT_GA_MEASUREMENT_ID
 const leadSendTo = `${adsId}/${DEFAULT_GOOGLE_ADS_LEAD_LABEL}`
 const ctaSendTo = `${adsId}/A54CCNK03bUdEOuoosxE`
 const phoneSendTo = `${adsId}/${DEFAULT_GOOGLE_ADS_PHONE_LABEL}`
-// /dementia-evaluation and /alzheimers-evaluation have their own layout (tests/evaluation-landing.spec.ts).
-const trackedRoutes = [...landingSlugs.filter((slug) => !isEvaluationLandingSlug(slug)), 'get-started'] as const
+const trackedRoutes = [...landingSlugs, 'get-started'] as const
 const clickQuery = '?gclid=test_gclid_123&utm_source=google&utm_medium=cpc&email=jane@example.com'
 
 type GtagEntry = unknown[]
@@ -188,14 +188,18 @@ for (const route of trackedRoutes) {
         ),
       ).toBe(true)
     } else {
-      const landing = page.locator(`.landing-page[data-landing="${route}"]`)
+      // The evaluation pages have their own layout and hero button label (MemoryEvaluationLanding.tsx).
+      const ownLayout = route !== 'get-started' && isEvaluationLandingSlug(route)
+      const landing = page.locator(ownLayout ? '.memory-eval' : `.landing-page[data-landing="${route}"]`)
       await expect(landing).toBeVisible()
-      await expect(landing.locator('.landing-reassurance')).toHaveText((route.endsWith('-virginia') ? 'Care from a clinician licensed in Virginia.' : 'Board-certified neurologist.') + ' We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.')
-      await expect(landing).toContainText(/no referral needed/i)
+      if (!ownLayout) {
+        await expect(landing.locator('.landing-reassurance')).toHaveText((route.endsWith('-virginia') ? 'Care from a clinician licensed in Virginia.' : 'Board-certified neurologist.') + ' We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.')
+        await expect(landing).toContainText(/no referral needed/i)
+      }
 
       const hero = landing.locator('[data-cta-location="hero"]')
       const targetPath = landingPages[route].funnel === 'evaluationForm' ? '/evaluation' : '/get-started'
-      const ctaParams = { page_path: `/${route}`, cta_location: 'hero', cta_label: landingPages[route].ctaLabel, cta_destination: targetPath }
+      const ctaParams = { page_path: `/${route}`, cta_location: 'hero', cta_label: ownLayout ? 'Get an answer now' : landingPages[route].ctaLabel, cta_destination: targetPath }
 
       await expect(hero).toHaveAttribute('href', new RegExp(`^${targetPath}\\?.*gclid=test_gclid_123`))
       await hero.click()
