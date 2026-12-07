@@ -27,7 +27,7 @@ export type LandingSection =
   // Memory pages: the cognitive evaluation service page's "Who it is for" card under a new eyebrow.
   | { kind: 'fit'; eyebrow: string }
   // Memory pages: a centered heading, the phone line, and the Typeform embed (TypeformEmbed.tsx).
-  | { kind: 'typeform'; id?: string; title: string; phoneLine?: 'quick' }
+  | { kind: 'typeform'; id?: string; title: string }
   // Alzheimer's doctor pages: who you will meet, as trust cards under a centered title.
   | { kind: 'doctors'; id?: string; title: string; intro: string; items: LandingCard[] }
   // Alzheimer's doctor pages: the Alzheimer's evaluation service page's "What to expect" steps under a new title.
@@ -237,7 +237,6 @@ function alzheimersDoctorSections(state: 'MD' | 'VA'): LandingSection[] {
       kind: 'typeform',
       id: 'not-sure',
       title: 'Not sure if we can help?',
-      phoneLine: 'quick',
     },
   ]
 }

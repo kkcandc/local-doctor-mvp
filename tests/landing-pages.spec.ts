@@ -793,7 +793,7 @@ for (const viewport of viewports) {
         await expect(section.getByRole('heading', { level: 2 })).toHaveText('Not sure if this care is right for you?')
         const expectedPhone = clinicPhoneForSlug(slug)
         const line = section.locator('.section-intro p')
-        await expect(line).toHaveText(`Call or text us now at ${expectedPhone.display} or fill out the form below and we will let you know if you're a good fit.`)
+        await expect(line).toHaveText(`Call/text us at ${expectedPhone.display} or fill out the form below and we can reach out to you to help you find out.`)
         await expect(line.locator('a')).toHaveAttribute('href', expectedPhone.tel)
         await expect(section.locator(`[data-tf-live="${TYPEFORM_ID}"]`)).toHaveCount(1)
         await expect(page.locator('script[src="//embed.typeform.com/next/embed.js"]')).toHaveCount(1)
@@ -887,7 +887,7 @@ test.describe("Alzheimer's doctor pages sections", () => {
       const section = page.locator('.me-form-section')
       await section.scrollIntoViewIfNeeded()
       const expectedPhone = clinicPhoneForSlug(slug)
-      await expect(section.locator('.section-intro p')).toHaveText(`Call or text us at ${expectedPhone.display} or fill out the form below and we will let you know quickly and transparently.`)
+      await expect(section.locator('.section-intro p')).toHaveText(`Call/text us at ${expectedPhone.display} or fill out the form below and we can reach out to you to help you find out.`)
       await expect(section.locator(`[data-tf-live="${TYPEFORM_ID}"]`)).toHaveCount(1)
     })
   }
