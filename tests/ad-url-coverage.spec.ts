@@ -9,15 +9,21 @@ import { expect, test } from '@playwright/test'
 */
 
 const headlines = ['', 'near-me', 'tested', 'doctor', 'neurologist', 'evaluation']
-const landingUrls = ['/alzheimers-second-opinion', '/dementia-neurologist']
-// The memory and Alzheimer's doctor pages use the main-site hero: no call-back form, so Book now and the
-// phone button take its place on the first screen.
+const landingUrls: string[] = []
+// The memory and Alzheimer's doctor pages and the six older ads pages use the main-site hero: no call-back form,
+// so the primary button (Book now or Get an answer now) and the phone button take its place on the first screen.
 const bookNowUrls = [
   '/alzheimers-doctor-maryland',
   '/memory-doctor-near-me',
   '/memory-specialist-maryland',
   '/alzheimers-doctor-virginia',
   '/memory-specialist-virginia',
+  '/dementia-neurologist',
+  '/alzheimers-second-opinion',
+  '/dementia-second-opinion',
+  '/dementia-test-online',
+  '/alzheimers-blood-test',
+  '/how-is-dementia-diagnosed',
 ]
 const splitUrls = ['/dementia-evaluation', '/alzheimers-evaluation', '/memory-evaluation']
 const targets = [
@@ -35,7 +41,7 @@ for (const screen of screens) {
 
     for (const path of bookNowUrls) {
       for (const h of headlines) {
-        test(`${path}${h ? ` with h=${h}` : ''} shows Book now and the phone button on the first screen, with no form`, async ({ page }) => {
+        test(`${path}${h ? ` with h=${h}` : ''} shows the primary button and the phone button on the first screen, with no form`, async ({ page }) => {
           await page.goto(`${path}?utm_campaign=24437868716&gclid=TEST_GCLID${h ? `&h=${h}` : ''}`)
           await expect(page.locator('[data-callback-form]')).toHaveCount(0)
           await expect(page.locator('h1')).toHaveCount(1)

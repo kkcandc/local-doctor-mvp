@@ -6,7 +6,7 @@ import { landingPages } from '../src/landing/landingContent'
 import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { landingHtml } from '../src/landing/landingHtml'
 import { isMemoryRedesignSlug, landingCanonical, landingMeta, landingSlugs, memoryRedesignSlugs, siteOrigin, type LandingSlug } from '../src/landing/landingMeta'
-import { redesignHero } from '../src/landing/redesignHero'
+import { heroCtaLabel, redesignHero } from '../src/landing/redesignHero'
 import { publicSitemapPaths, siteSitemapXml } from '../src/siteMap'
 
 const HOME_H1 = /Get specialist care and treatment for changes in memory and thinking/
@@ -59,8 +59,8 @@ const SHARED_TRUST_FACTS = [
   'No referral needed',
 ]
 const DASHES = /[\u2013\u2014]/
-// The hero button on the main-site layout pages says Book now; their other buttons keep the page label.
-const heroLabelFor = (slug: LandingSlug) => (isMemoryRedesignSlug(slug) ? redesignHero.ctaLabel : heroCtaLabels[slug])
+// The hero button on the main-site layout pages says Book now (Get an answer now on the evaluation-form pages); their other buttons keep the page label.
+const heroLabelFor = (slug: LandingSlug) => (isMemoryRedesignSlug(slug) ? heroCtaLabel(landingPages[slug]) : heroCtaLabels[slug])
 
 const heroCtaLabels: Record<LandingSlug, string> = {
   // The header button. The hero button reads 'Get an answer now' (tests/memory-evaluation-landing.spec.ts).
@@ -72,11 +72,11 @@ const heroCtaLabels: Record<LandingSlug, string> = {
   'alzheimers-doctor-virginia': 'See open visit times',
   'memory-specialist-virginia': 'See open visit times',
   'alzheimers-second-opinion': 'See open visit times',
-  'dementia-test-online': 'See open visit times',
+  'dementia-test-online': 'Get an answer now',
   'memory-doctor-near-me': 'See open visit times',
-  'alzheimers-blood-test': 'Request the blood test',
+  'alzheimers-blood-test': 'Get an answer now',
   'dementia-second-opinion': 'See open visit times',
-  'how-is-dementia-diagnosed': 'See open visit times',
+  'how-is-dementia-diagnosed': 'Get an answer now',
   'dementia-neurologist': 'See open visit times',
 }
 const evaluationSlugs: LandingSlug[] = ['dementia-evaluation', 'alzheimers-evaluation', 'memory-evaluation']
@@ -241,12 +241,15 @@ for (const width of [1280, 1440]) {
         const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
         const hero = await boxOf(landing.locator('[data-cta-location="hero"]'))
         const phone = await boxOf(landing.locator('.landing-hero-buttons .landing-phone'))
-        const reassurance = await boxOf(landing.locator(`#${slug}-reassurance`))
         const gap = horizontalGap(hero, phone)
         expect(sameRow(hero, phone), slug).toBe(true)
         expect(gap, slug).toBeCloseTo(16, 0)
-        expect(reassurance.y, slug).toBeGreaterThanOrEqual(Math.max(hero.y + hero.height, phone.y + phone.height) - 1)
-        expect(reassurance.x, slug).toBeLessThanOrEqual(hero.x + 2)
+        // The evaluation-form pages on the main-site layout have a book link under the buttons instead of the note.
+        const underButtons = landingPages[slug].funnel === 'evaluationForm' && isMemoryRedesignSlug(slug)
+          ? await boxOf(landing.locator('.landing-hero-book'))
+          : await boxOf(landing.locator(`#${slug}-reassurance`))
+        expect(underButtons.y, slug).toBeGreaterThanOrEqual(Math.max(hero.y + hero.height, phone.y + phone.height) - 1)
+        expect(underButtons.x, slug).toBeLessThanOrEqual(hero.x + 2)
 
         const closing = landing.locator('.landing-closing .conversion-actions')
         await closing.scrollIntoViewIfNeeded()
@@ -266,9 +269,6 @@ test('alzheimers doctor and second opinion hero copy', () => {
   expect(landingMeta['alzheimers-doctor-virginia'].title).toBe("See an Alzheimer's Doctor in Virginia | Local Doctor")
   expect(landingPages['memory-specialist-virginia'].h1).toBe('Talk to a memory specialist in Virginia')
   expect(landingPages['alzheimers-second-opinion'].h1).toBe('Get a clear second look')
-  expect(landingPages['alzheimers-second-opinion'].heroNote).toBe(
-    'Bring past notes and test results to the visit.',
-  )
 })
 
 test('dementia evaluation hero uses the approved copy', () => {
@@ -289,8 +289,8 @@ test("alzheimers blood test page states only the confirmed facts", () => {
   expect(page.subhead).toBe(
     'Request the pTau217 blood test before a visit. A board-certified neurologist reviews the results with you.',
   )
-  expect(page.ctaLabel).toBe('Request the blood test')
-  expect(page.secondaryLink).toEqual({ label: 'See open visit times', location: 'visit_times' })
+  expect(page.ctaLabel).toBe('Get an answer now')
+  expect(page.secondaryLink).toEqual({ label: 'Or book a specialist now', location: 'hero_book' })
   expect(page.funnel).toBe('evaluationForm')
   expect(page.faqs.map(([question]) => question)).toEqual([
     'What is pTau217?',
@@ -312,13 +312,13 @@ test('alzheimers blood test CTAs keep allow-listed params and avoid banned claim
   const landing = page.locator('.landing-page[data-landing="alzheimers-blood-test"]')
   await expect(landing.locator('h1')).toHaveText("Get an Alzheimer's blood test, reviewed by a neurologist")
   await expect(landing.locator('.landing-subhead')).toHaveText(landingPages['alzheimers-blood-test'].subhead)
-  await expect(page.locator('.header-cta')).toHaveText('Request the blood test')
+  await expect(page.locator('.header-cta')).toHaveText('Get an answer now')
 
   const kept = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const
   const hero = landing.locator('[data-cta-location="hero"]')
-  const secondary = landing.locator('[data-cta-location="visit_times"]')
-  await expect(hero).toHaveText('Request the blood test')
-  await expect(secondary).toHaveText('See open visit times')
+  const secondary = landing.locator('[data-cta-location="hero_book"]')
+  await expect(hero).toHaveText('Get an answer now')
+  await expect(secondary).toHaveText('Or book a specialist now')
   for (const [locator, pathname] of [
     [hero, '/evaluation'],
     [secondary, '/get-started'],
@@ -332,7 +332,8 @@ test('alzheimers blood test CTAs keep allow-listed params and avoid banned claim
     expect(await locator.getAttribute('href')).not.toContain('jane')
   }
 
-  const faq = landing.locator('.landing-faq')
+  const faq = landing.locator('.sp-faq')
+  await faq.getByRole('button', { name: 'What is pTau217?' }).click()
   await expect(faq.locator('article.open p')).toContainText("measures a protein linked to Alzheimer's changes in the brain")
   await faq.getByRole('button', { name: 'Can I request the blood test without a visit?' }).click()
   await expect(faq.locator('article.open p')).toContainText('does not require seeing the neurologist first')
@@ -368,7 +369,7 @@ test('evaluation-form pages send their primary CTAs to the on-site evaluation fo
   expect(landingDestinations.evaluation).toEqual({ kind: 'intake' })
   expect(landingDestinations.onlineScreening).toEqual({ kind: 'intake' })
   const formSlugs = landingSlugs.filter((slug) => expectedDestination(slug).kind === 'evaluation')
-  expect(formSlugs).toEqual([...evaluationSlugs, 'alzheimers-blood-test'])
+  expect(formSlugs).toEqual([...evaluationSlugs, 'dementia-test-online', 'alzheimers-blood-test', 'how-is-dementia-diagnosed'])
   expect(isAllowedExternalHref('https://localdoctor.typeform.com/to/abc123')).toBe(true)
   expect(isAllowedExternalHref('https://form.typeform.com/to/abc123')).toBe(true)
   expect(isAllowedExternalHref('http://form.typeform.com/to/abc123')).toBe(false)
@@ -414,8 +415,13 @@ for (const viewport of viewports) {
         }
 
         const hero = landing.locator('[data-cta-location="hero"]')
-        await expect(hero).toHaveAttribute('aria-describedby', `${slug}-reassurance`)
-        await expect(landing.locator(`#${slug}-reassurance`)).toHaveText(redesigned ? redesignHero.ctaNote : reassuranceFor(slug))
+        // The evaluation-form pages on the main-site layout offer a book link instead of the appointments note.
+        if (redesigned && landingPages[slug].funnel === 'evaluationForm') {
+          await expect(landing.locator(`#${slug}-reassurance`)).toHaveCount(0)
+        } else {
+          await expect(hero).toHaveAttribute('aria-describedby', `${slug}-reassurance`)
+          await expect(landing.locator(`#${slug}-reassurance`)).toHaveText(redesigned ? redesignHero.ctaNote : reassuranceFor(slug))
+        }
         await expect(landing.locator('.landing-cta-context')).toHaveCount(0)
         // Virginia pages never say "board-certified": the pre-paint swap rewrites the subhead.
         const subhead = (VIRGINIA_SLUGS as readonly string[]).includes(slug)
@@ -470,7 +476,8 @@ for (const viewport of viewports) {
 
         const heroBox = await hero.boundingBox()
         const phoneBox = await phone.boundingBox()
-        const reassuranceBox = await landing.locator(`#${slug}-reassurance`).boundingBox()
+        const hasNote = !(redesigned && landingPages[slug].funnel === 'evaluationForm')
+        const reassuranceBox = hasNote ? await landing.locator(`#${slug}-reassurance`).boundingBox() : heroBox
         expect(heroBox, 'hero CTA').not.toBeNull()
         expect(phoneBox, 'phone CTA').not.toBeNull()
         expect(reassuranceBox, 'reassurance').not.toBeNull()
@@ -494,8 +501,14 @@ for (const viewport of viewports) {
         if (viewport.name === 'desktop') {
           expect(sameRow(heroBox!, phoneBox!), 'hero and phone share a row').toBe(true)
           expect(horizontalGap(heroBox!, phoneBox!), 'hero to phone gap').toBeCloseTo(16, 0)
-          expect(reassuranceBox!.y).toBeGreaterThanOrEqual(heroBox!.y + heroBox!.height - 1)
-          expect(reassuranceBox!.y).toBeGreaterThanOrEqual(phoneBox!.y + phoneBox!.height - 1)
+          if (hasNote) {
+            expect(reassuranceBox!.y).toBeGreaterThanOrEqual(heroBox!.y + heroBox!.height - 1)
+            expect(reassuranceBox!.y).toBeGreaterThanOrEqual(phoneBox!.y + phoneBox!.height - 1)
+          }
+        } else if (redesigned && !hasNote) {
+          // No note on these pages: the phone button stacks right under the hero button.
+          expect(phoneBox!.y, 'phone stacks under the hero button').toBeGreaterThanOrEqual(heroBox!.y + heroBox!.height - 1)
+          expect(Math.abs(heroBox!.width - phoneBox!.width), 'stacked buttons match width').toBeLessThanOrEqual(2)
         } else if (redesigned) {
           // The note sits right under Book now, then the phone button stacks below it.
           expect(reassuranceBox!.y, 'note under the hero button').toBeGreaterThanOrEqual(heroBox!.y + heroBox!.height - 1)
@@ -598,16 +611,14 @@ for (const viewport of viewports) {
       })
     }
 
-    test('ads landing pages hide the site menu and related pages but keep phone, FAQ, and legal links', async ({ page }) => {
+    test('the older ads pages show the site menu but no related pages, and keep phone, FAQ, and legal links', async ({ page }) => {
       await page.goto('/alzheimers-second-opinion')
       await expect(page.locator('.landing-related')).toHaveCount(0)
-      await expect(page.locator('.site-header .desktop-nav')).toHaveCount(0)
-      await expect(page.locator('.site-header .menu-button')).toHaveCount(0)
-      await expect(page.locator('.site-header a[href^="tel:"]').first()).toBeAttached()
-      await expect(page.locator('.landing-faq')).toBeVisible()
-      await expect(page.locator('footer a[href="/privacy"]').first()).toBeAttached()
-      await page.goto('/')
+      await expect(page.locator('.site-header-minimal')).toHaveCount(0)
       await expect(page.locator('.site-header .menu-button, .site-header .desktop-nav').first()).toBeAttached()
+      await expect(page.locator('.site-header a[href^="tel:"]').first()).toBeAttached()
+      await expect(page.locator('.sp-faq')).toBeVisible()
+      await expect(page.locator('footer a[href="/privacy"]').first()).toBeAttached()
     })
   })
 }
@@ -618,12 +629,13 @@ test.describe('the online dementia test page', () => {
     const landing = page.locator('.landing-page')
     await expect(landing.locator('h1')).toHaveText('Skip the online dementia test')
     await expect(landing.locator('.landing-subhead')).toContainText('video visit with a board-certified neurologist, not a quiz')
-    await expect(landing.locator('.landing-facts')).toContainText('Local Doctor does not currently offer an online screening tool')
+    await expect(landing.locator('.landing-facts')).toHaveCount(0)
+    await expect(landing.locator('#three-steps')).toContainText('Local Doctor does not currently offer an online screening tool')
     await expect(landing.locator('#three-steps')).toContainText('Screening')
     await expect(landing.locator('#three-steps')).toContainText('Evaluation')
     await expect(landing.locator('#three-steps')).toContainText('Diagnosis')
 
-    // The only form allowed is the call-back request. No quiz controls anywhere else.
+    // No quiz controls anywhere. The call-back form is gone from this page too.
     const controls = await landing
       .locator('form, input, select, textarea, [role="radiogroup"], [role="slider"]')
       .evaluateAll((items) => items.filter((item) => !item.closest('.callback-card')).length)

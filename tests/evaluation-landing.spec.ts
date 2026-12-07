@@ -131,12 +131,12 @@ for (const slug of slugs) {
   })
 }
 
-test('the other landing pages keep the minimal header and the shared layout', async ({ page }) => {
-  // The memory and Alzheimer's doctor pages moved to the main-site layout, so they are not in this list.
+test('the older ads pages use the main-site layout, not the evaluation layout', async ({ page }) => {
   for (const path of ['/dementia-test-online', '/alzheimers-second-opinion']) {
     await page.goto(path)
-    await expect(page.locator('.site-header-minimal')).toHaveCount(1)
-    await expect(page.locator('.landing-hero')).toHaveCount(1)
+    await expect(page.locator('.site-header-minimal')).toHaveCount(0)
+    await expect(page.locator('.landing-hero-redesign')).toHaveCount(1)
+    await expect(page.locator('.landing-hero')).toHaveCount(0)
     await expect(page.locator('.memory-eval')).toHaveCount(0)
   }
 })
