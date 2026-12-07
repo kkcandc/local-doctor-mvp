@@ -36,7 +36,7 @@ import { CalendlyEmbed } from './CalendlyEmbed'
 import { LandingPage, type CtaTarget } from './landing/LandingPage'
 import { StateWords } from './landing/StateWords'
 import { landingPages } from './landing/landingContent'
-import { isLandingSlug } from './landing/landingMeta'
+import { isLandingSlug, isMemoryRedesignSlug } from './landing/landingMeta'
 import { landingDestinations, resolveDestination } from './landing/destinations'
 import { LpPage } from './lp/LpPage'
 import { isLpVariant, servedLpVariant } from './lp/lpVariants'
@@ -509,7 +509,8 @@ function Header({
   const aboutActive = route === 'about' || route === 'blog' || route === 'blogPost' || route === 'faq'
   // Ads landing pages keep the header to the logo, the phone, and the page's own button, so the
   // page has one job. Google counts the links on a landing page; the footer still links out.
-  const minimal = route === 'landing'
+  // The memory and Alzheimer's doctor pages use the standard site navigation instead.
+  const minimal = route === 'landing' && !isMemoryRedesignSlug(routeSlug)
 
   return (
     <header className={minimal ? 'site-header site-header-minimal' : 'site-header'}>

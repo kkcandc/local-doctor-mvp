@@ -11,7 +11,8 @@ const desktop = { viewport: { width: 1366, height: 900 } }
 const clickQuery = '?gclid=test_gclid_123&utm_source=google'
 const DASHES = /[\u2013\u2014]/
 const CTA_CLICK_SEND_TO = `${DEFAULT_GOOGLE_ADS_ID}/A54CCNK03bUdEOuoosxE`
-const NEXT_DAY = /next[\s-]?day|tomorrow|same[\s-]?day/i
+// "Appointments tomorrow" is allowed in the hero of the memory and Alzheimer's doctor pages; next-day and same-day wording is not.
+const NEXT_DAY = /next[\s-]?day|same[\s-]?day/i
 // The chatbot launcher sits in the bottom right corner; the bar keeps this much room for it.
 const CHATBOT_GUTTER = 64
 

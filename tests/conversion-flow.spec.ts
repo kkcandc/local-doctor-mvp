@@ -4,7 +4,8 @@ import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfi
 import { ENGAGED_VISIT_MS } from '../src/analytics/tracking'
 import { EVALUATION_FORM_ID } from '../src/evaluationForm'
 import { landingPages } from '../src/landing/landingContent'
-import { landingSlugs } from '../src/landing/landingMeta'
+import { isMemoryRedesignSlug, landingSlugs } from '../src/landing/landingMeta'
+import { redesignHero } from '../src/landing/redesignHero'
 
 const adsId = DEFAULT_GOOGLE_ADS_ID
 const gaId = DEFAULT_GA_MEASUREMENT_ID
@@ -111,7 +112,9 @@ test.describe('CTA destinations keep the allow-listed params', () => {
         expect(url.searchParams.get('utm_source')).toBe('google')
         expect(href).not.toContain('jane')
       }
-      await expect(page.locator('[data-cta-location="hero"]')).toHaveText(label)
+      // The main-site layout pages put Book now on the hero button; their other buttons keep the page label.
+      const heroLabel = isMemoryRedesignSlug(slug) ? redesignHero.ctaLabel : label
+      await expect(page.locator('[data-cta-location="hero"]')).toHaveText(heroLabel)
       // The page's own buttons keep their label; the header button is a plain "Get started".
       await expect(page.locator('.header-cta')).toHaveText('Get started')
 
@@ -119,7 +122,7 @@ test.describe('CTA destinations keep the allow-listed params', () => {
       await expect(page).toHaveURL(/\/get-started\?.*gclid=TEST_GCLID/)
       const click = ga(await events(page), 'cta_click')
       expect(click).toHaveLength(1)
-      expect(click[0].params).toMatchObject({ cta_label: label, cta_location: 'hero', cta_destination: '/get-started', page_path: `/${slug}` })
+      expect(click[0].params).toMatchObject({ cta_label: heroLabel, cta_location: 'hero', cta_destination: '/get-started', page_path: `/${slug}` })
     })
   }
 

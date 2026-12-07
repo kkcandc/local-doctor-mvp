@@ -12,6 +12,129 @@
   padding-block: calc(var(--section-pad) * 0.8);
 }
 
+/*
+  Home-style hero for the pages in memoryRedesignSlugs: the home photo and wash behind a text column on
+  the left. The photo sits in the right part of the hero, fading into the wash on its left edge, so
+  the four people end up on the right of the page instead of under the text.
+*/
+.landing-hero-redesign {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: clamp(32px, 4vw, 56px) var(--page-inline);
+  overflow: hidden;
+  color: var(--text-heading);
+  background: var(--surface-sunken);
+}
+
+@media (min-width: 981px) {
+  .landing-hero-redesign {
+    min-height: clamp(520px, calc(100svh - var(--header-height) - 40px), 760px);
+  }
+}
+
+.landing-hero-photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 72%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28%);
+  mask-image: linear-gradient(to right, transparent 0, #000 28%);
+}
+
+.landing-hero-redesign .hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay-hero);
+}
+
+.landing-hero-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: var(--space-24);
+  justify-items: start;
+  width: 100%;
+  max-width: 720px;
+}
+
+.landing-hero-content .landing-subhead {
+  margin: 0;
+}
+
+.landing-hero-bullets {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-hero-bullets li {
+  display: flex;
+  gap: var(--space-12);
+  align-items: flex-start;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.landing-hero-bullets li svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--status-success);
+}
+
+/* Book now and the phone share row one, 16px apart; the green note runs under both, starting at Book now. */
+.landing-hero-redesign .landing-hero-buttons {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: var(--space-8) var(--space-16);
+  align-items: start;
+  justify-content: start;
+}
+
+.landing-hero-redesign .landing-hero-buttons .landing-phone {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.landing-hero-redesign .landing-appointments {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  color: var(--status-success);
+  font-weight: var(--weight-semibold);
+}
+
+/* Green outline pills with a small icon, closing the hero. */
+.landing-trust-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-trust-pills li {
+  display: inline-flex;
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-8) var(--space-16);
+  color: var(--status-success);
+  background: var(--surface-card);
+  border: 1px solid var(--status-success);
+  border-radius: 999px;
+  font-size: var(--text-control);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+
+.landing-trust-pills li svg {
+  flex: 0 0 auto;
+}
+
 .landing-hero-head {
   grid-area: head;
 }
@@ -415,6 +538,19 @@
 }
 
 @media (max-width: 980px) {
+  /* Tablet and phone: the photo fills the hero like the home page, cropped toward the people on the right. */
+  .landing-hero-photo {
+    inset: 0;
+    width: 100%;
+    object-position: 72% 30%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .landing-hero-redesign .hero-overlay {
+    background: var(--overlay-hero-compact);
+  }
+
   .landing-hero,
   .landing-mid-cta {
     grid-template-columns: minmax(0, 1fr);
@@ -478,6 +614,31 @@
   .landing-hero-buttons {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .landing-hero-redesign {
+    padding-block: var(--space-24) var(--space-48);
+  }
+
+  /* Tighter stack so Book now and the phone button stay on the first screen with the longest ad headline. */
+  .landing-hero-content {
+    gap: var(--space-16);
+  }
+
+  /* One column: Book now, the note, then the phone. */
+  .landing-hero-redesign .landing-hero-buttons {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .landing-hero-redesign .landing-hero-buttons .landing-phone,
+  .landing-hero-redesign .landing-appointments {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .landing-trust-pills li {
+    width: 100%;
   }
 
   .landing-hero-buttons .primary,
