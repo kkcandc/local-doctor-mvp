@@ -108,7 +108,8 @@ export function isLandingSlug(value: string): value is LandingSlug {
 }
 
 // Pages on the main-site layout: the standard top navigation, the home-style hero with a Book now button and
-// trust pills, and no all-caps eyebrow above section headings. Every other landing page keeps the ads layout.
+// trust pills, and no all-caps eyebrow above section headings (isMemoryRedesignSlug also covers compactHeroSlugs
+// below). Every other landing page keeps the ads layout.
 export const memoryRedesignSlugs = [
   'memory-doctor-near-me',
   'memory-specialist-virginia',
@@ -117,8 +118,23 @@ export const memoryRedesignSlugs = [
   'alzheimers-doctor-virginia',
 ] as const satisfies readonly LandingSlug[]
 
+// The six older ads pages moved to the same layout with a compact hero that fits one phone screen (390x844):
+// a headline, one short paragraph, up to four bullets, the primary button, and the call button. No call-back form.
+export const compactHeroSlugs = [
+  'dementia-neurologist',
+  'alzheimers-second-opinion',
+  'dementia-second-opinion',
+  'dementia-test-online',
+  'alzheimers-blood-test',
+  'how-is-dementia-diagnosed',
+] as const satisfies readonly LandingSlug[]
+
+export function isCompactHeroSlug(value: string): boolean {
+  return (compactHeroSlugs as readonly string[]).includes(value)
+}
+
 export function isMemoryRedesignSlug(value: string): boolean {
-  return (memoryRedesignSlugs as readonly string[]).includes(value)
+  return (memoryRedesignSlugs as readonly string[]).includes(value) || isCompactHeroSlug(value)
 }
 
 export function landingCanonical(slug: LandingSlug): string {

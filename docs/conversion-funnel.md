@@ -34,9 +34,9 @@ compliance for Local Doctor before the funnel is expanded.
 | `closing` | Closing CTA panel |
 | `faq` | "Click here" and "Book your virtual visit here" links in FAQ answers. They open /get-started at the booking section (#book). |
 | `sticky_mobile` | Phone-only sticky bar (homepage and landing pages) |
-| `header` | Header button (desktop and the mobile menu): the landing page's primary label on evaluation-form pages (Start your evaluation, or Request the blood test on /alzheimers-blood-test), Get started elsewhere |
+| `header` | Header button (desktop and the mobile menu): the landing page's primary label on evaluation-form pages (Start evaluation, or Get an answer now on /alzheimers-blood-test, /dementia-test-online and /how-is-dementia-diagnosed), Get started elsewhere |
 | `evaluation_secondary` | See open visit times link under the form on /evaluation |
-| `visit_times` | See open visit times text link on /alzheimers-blood-test. Destination is /get-started. The primary buttons on that page still go to /evaluation. |
+| `hero_book` | Or book a specialist now text link in the hero of /alzheimers-blood-test, /dementia-test-online and /how-is-dementia-diagnosed. Destination is /get-started. The primary buttons on those pages go to /evaluation. |
 | `get_started_hero` | Book now jump link in the /get-started hero (desktop only) |
 
 The /get-started Book now jump link logs a `cta_click` with destination `/get-started`.

@@ -12,7 +12,7 @@ import { landingHtml } from '../src/landing/landingHtml'
 import { landingPages } from '../src/landing/landingContent'
 import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { isMemoryRedesignSlug, landingSlugs } from '../src/landing/landingMeta'
-import { redesignHero } from '../src/landing/redesignHero'
+import { heroCtaLabel, redesignHero } from '../src/landing/redesignHero'
 
 const adsId = DEFAULT_GOOGLE_ADS_ID
 const gaId = DEFAULT_GA_MEASUREMENT_ID
@@ -85,7 +85,7 @@ test('built landing shells keep the Ads and GA4 tags from the shared snippet', (
   }
 })
 
-test('/alzheimers-blood-test secondary link keeps ad params and logs See open visit times', async ({ page }) => {
+test('/alzheimers-blood-test secondary link keeps ad params and logs Or book a specialist now', async ({ page }) => {
   await page.addInitScript(() => {
     window.dataLayer = window.dataLayer || []
     window.gtag = function gtag(...args: unknown[]) {
@@ -93,8 +93,8 @@ test('/alzheimers-blood-test secondary link keeps ad params and logs See open vi
     }
   })
   await page.goto(`/alzheimers-blood-test${clickQuery}`)
-  const secondary = page.locator('[data-cta-location="visit_times"]')
-  await expect(secondary).toHaveText('See open visit times')
+  const secondary = page.locator('[data-cta-location="hero_book"]')
+  await expect(secondary).toHaveText('Or book a specialist now')
   await expect(secondary).toHaveAttribute('href', /^\/get-started\?.*gclid=test_gclid_123/)
   await secondary.click()
   await expect(page).toHaveURL(/\/get-started\?/)
@@ -104,8 +104,8 @@ test('/alzheimers-blood-test secondary link keeps ad params and logs See open vi
   await waitForGtagEvent(page, 'cta_click')
   expectCtaClickSent(await gtagEntries(page), {
     page_path: '/alzheimers-blood-test',
-    cta_location: 'visit_times',
-    cta_label: 'See open visit times',
+    cta_location: 'hero_book',
+    cta_label: 'Or book a specialist now',
     cta_destination: '/get-started',
   })
 })
@@ -194,17 +194,20 @@ for (const route of trackedRoutes) {
       await expect(landing).toBeVisible()
       if (!ownLayout) {
         const redesigned = isMemoryRedesignSlug(route)
-        await expect(landing.locator('.landing-reassurance')).toHaveText(
-          redesigned
-            ? redesignHero.ctaNote
-            : (route.endsWith('-virginia') ? 'Care from a clinician licensed in Virginia.' : 'Board-certified neurologist.') + ' We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.',
-        )
-        await expect(landing).toContainText(redesigned ? /referral needed/i : /no referral needed/i)
+        // The evaluation-form pages on the main-site layout show a book link instead of the appointments note.
+        if (!redesigned || landingPages[route].funnel !== 'evaluationForm') {
+          await expect(landing.locator('.landing-reassurance')).toHaveText(
+            redesigned
+              ? redesignHero.ctaNote
+              : (route.endsWith('-virginia') ? 'Care from a clinician licensed in Virginia.' : 'Board-certified neurologist.') + ' We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.',
+          )
+        }
+        await expect(landing).toContainText(redesigned ? /referral needed|does not diagnose/i : /no referral needed/i)
       }
 
       const hero = landing.locator('[data-cta-location="hero"]')
       const targetPath = landingPages[route].funnel === 'evaluationForm' ? '/evaluation' : '/get-started'
-      const heroLabel = ownLayout ? 'Get an answer now' : isMemoryRedesignSlug(route) ? redesignHero.ctaLabel : landingPages[route].ctaLabel
+      const heroLabel = ownLayout ? 'Get an answer now' : isMemoryRedesignSlug(route) ? heroCtaLabel(landingPages[route]) : landingPages[route].ctaLabel
       const ctaParams = { page_path: `/${route}`, cta_location: 'hero', cta_label: heroLabel, cta_destination: targetPath }
 
       await expect(hero).toHaveAttribute('href', new RegExp(`^${targetPath}\\?.*gclid=test_gclid_123`))

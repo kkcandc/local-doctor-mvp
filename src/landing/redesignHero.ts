@@ -16,3 +16,9 @@ export const redesignHero = {
     { label: 'Virtual care from your home', Icon: House },
   ],
 }
+
+// The hero button label. Pages that send visitors to the evaluation form use their own label ("Get an answer now");
+// the booking pages say "Book now".
+export function heroCtaLabel(page: { funnel: string; ctaLabel: string }): string {
+  return page.funnel === 'evaluationForm' ? page.ctaLabel : redesignHero.ctaLabel
+}

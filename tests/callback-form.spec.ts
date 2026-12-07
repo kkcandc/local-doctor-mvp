@@ -2,9 +2,21 @@ import { expect, test, type Page } from '@playwright/test'
 
 const gaId = 'G-PR7CJ8TK79'
 const adsLabel = 'AW-18413556843/8Ej9CNz-7cMdEOuoosxE'
-const pages = ['/lp/a', '/lp/b', '/lp/c', '/alzheimers-second-opinion', '/dementia-neurologist']
-// The memory and Alzheimer's doctor pages use the main-site hero, which has no call-back form.
-const formFreePages = ['/alzheimers-doctor-maryland', '/alzheimers-doctor-virginia', '/memory-doctor-near-me', '/memory-specialist-maryland', '/memory-specialist-virginia']
+const pages = ['/lp/a', '/lp/b', '/lp/c']
+// Every intent landing page uses a main-site hero, which has no call-back form.
+const formFreePages = [
+  '/dementia-neurologist',
+  '/alzheimers-second-opinion',
+  '/dementia-second-opinion',
+  '/dementia-test-online',
+  '/alzheimers-blood-test',
+  '/how-is-dementia-diagnosed',
+  '/alzheimers-doctor-maryland',
+  '/alzheimers-doctor-virginia',
+  '/memory-doctor-near-me',
+  '/memory-specialist-maryland',
+  '/memory-specialist-virginia',
+]
 const banned = ['leqembi', 'kisunla', 'lecanemab', 'donanemab', '\u2014', 'free', 'low cost', 'today', 'next-day', 'within days', 'this week', 'online diagnosis']
 
 type Hit = unknown[]
@@ -70,7 +82,7 @@ test('the form shows validation messages and sends nothing when fields are missi
   expect(requests).toHaveLength(0)
 })
 
-for (const path of ['/lp/a', '/lp/b', '/lp/c', '/alzheimers-second-opinion']) {
+for (const path of ['/lp/a', '/lp/b', '/lp/c']) {
   test(`${path}: a successful submit posts the request and fires the conversion with no personal data`, async ({ page }) => {
     const requests = await stubCallback(page)
     await page.goto(`${path}?gclid=TEST_GCLID&utm_source=google&utm_campaign=24437868713&email=jane@example.com`)

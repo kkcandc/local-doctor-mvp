@@ -107,6 +107,12 @@
   font-weight: var(--weight-semibold);
 }
 
+/* The "Or book a specialist now" link on the evaluation-form pages sits under the button row. */
+.landing-hero-redesign .landing-hero-book {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
 /* Green outline pills with a small icon, closing the hero. */
 .landing-trust-pills {
   display: flex;
@@ -700,5 +706,53 @@
   .landing-page .primary,
   .landing-page .secondary {
     min-height: 56px;
+  }
+}
+
+/*
+  The six older ads pages (compactHeroSlugs in landingMeta.ts) keep the whole hero on one phone screen (390x844):
+  the headline, one short paragraph, four bullets, the primary button and the call button, with the trust pills
+  left out on phones. These rules come last so they win over the paid-page text and button minimums above.
+*/
+@media (max-width: 680px) {
+  .landing-page .landing-hero-compact {
+    padding-block: var(--space-16) var(--space-24);
+  }
+
+  .landing-page .landing-hero-compact .landing-hero-content {
+    gap: var(--space-12);
+  }
+
+  .landing-page .landing-hero-compact h1 {
+    font-size: 1.875rem;
+    line-height: 1.15;
+  }
+
+  .landing-page .landing-hero-compact .landing-subhead {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  .landing-page .landing-hero-compact .landing-hero-bullets {
+    gap: var(--space-8);
+  }
+
+  .landing-page .landing-hero-compact .landing-hero-bullets li {
+    gap: var(--space-8);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .landing-page .landing-hero-compact .landing-hero-buttons {
+    gap: var(--space-4) var(--space-12);
+  }
+
+  .landing-page .landing-hero-compact .landing-hero-buttons .primary,
+  .landing-page .landing-hero-compact .landing-hero-buttons .secondary {
+    min-height: 52px;
+  }
+
+  .landing-page .landing-hero-compact .landing-trust-pills {
+    display: none;
   }
 }

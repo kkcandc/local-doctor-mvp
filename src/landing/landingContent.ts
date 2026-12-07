@@ -29,7 +29,11 @@ export type LandingSection =
   // Memory pages: a centered heading, the phone line, and the Typeform embed (TypeformEmbed.tsx).
   | { kind: 'typeform'; id?: string; title: string }
   // Alzheimer's doctor pages: who you will meet, as trust cards under a centered title.
-  | { kind: 'doctors'; id?: string; title: string; intro: string; items: LandingCard[] }
+  | { kind: 'doctors'; id?: string; title: string; intro: string; items: LandingCard[]; columns?: 2 | 3 | 4 }
+  // Ads pages on the main-site layout: the same "What to expect" steps section, with the page's own steps.
+  | { kind: 'stepList'; id?: string; title: string; steps: LandingStep[] }
+  // Ads pages on the main-site layout: the "Who is a good fit" card, with the page's own list (a records checklist).
+  | { kind: 'fitList'; id?: string; eyebrow: string; title: string; copy: string; items: string[]; note: string }
   // Alzheimer's doctor pages: the Alzheimer's evaluation service page's "What to expect" steps under a new title.
   | { kind: 'alzSteps'; title: string }
   // Alzheimer's doctor pages: that page's "Who it is for" card under a new eyebrow.
@@ -60,6 +64,8 @@ export type LandingPageContent = {
   heroSecondary?: { label: string; href: `#${string}` }
   // Optional text link beside the primary button. Intake goes to /get-started. location is a cta_click slot.
   secondaryLink?: { label: string; location: string }
+  // Hero bullets on the main-site layout. Without it the pages show the shared ones (redesignHero.ts).
+  heroBullets?: string[]
   facts: { title: string; items: string[] }
   sections: LandingSection[]
   faqTitle: string
@@ -578,17 +584,15 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     h1: 'Get a clear second look',
     subhead: "An Alzheimer's second opinion by video. A board-certified neurologist reviews the diagnosis and plan, then explains what comes next.",
     lede: 'You leave with a plan: what the diagnosis may mean, what tests may still help, and next steps. A second look may not change the diagnosis. Medicare accepted, no referral needed.',
-    heroNote: 'Bring past notes and test results to the visit.',
-    heroSecondary: { label: 'See the records checklist', href: '#records' },
     facts: {
       title: 'A focused review',
       items: [...trustFacts],
     },
     sections: [
       {
-        kind: 'cards',
-        eyebrow: 'Why people ask',
-        title: 'Common reasons for a second opinion.',
+        kind: 'doctors',
+        id: 'reasons',
+        title: 'Common reasons for a second opinion',
         intro: 'Wanting another look is reasonable. It is not a judgment on the clinicians you have already seen.',
         columns: 4,
         items: [
@@ -599,11 +603,21 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         ],
       },
       {
-        kind: 'checklist',
+        kind: 'stepList',
+        title: 'How a second opinion review runs',
+        steps: [
+          { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call us.' },
+          { title: 'Eligibility call', copy: 'We review the diagnosis so far, the records you have, medications, and insurance.' },
+          { title: 'Specialist review visit', copy: 'About an hour by video. The specialist goes through your history and records with you and a loved one.' },
+          { title: 'Added testing, only if useful', copy: 'If the specialist recommends new labs or imaging, you complete them locally, then review results at a follow-up.' },
+        ],
+      },
+      {
+        kind: 'fitList',
         id: 'records',
         eyebrow: 'Records checklist',
-        title: 'What to gather before the eligibility call.',
-        intro: 'You do not need everything on this list. Bring what you have; the intake team follows up on anything the specialist still needs.',
+        title: 'What to gather before the eligibility call',
+        copy: 'You do not need everything on this list. Bring what you have; the intake team follows up on anything the specialist still needs.',
         items: [
           'The diagnosis, who made it, and visit notes if you have them',
           'Memory or cognitive test results',
@@ -614,24 +628,10 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         ],
         note: 'Please do not email records or health details. The team will explain how to share them after you get in touch.',
       },
-      {
-        kind: 'steps',
-        eyebrow: 'How it works',
-        title: 'How a second opinion review runs.',
-        steps: [
-          { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call us.' },
-          { title: 'Eligibility call', copy: 'We review the diagnosis so far, the records you have, medications, and insurance.' },
-          { title: 'Specialist review visit', copy: 'About an hour by video. The specialist goes through your history and records with you and a loved one.' },
-          { title: 'Added testing, only if useful', copy: 'If the specialist recommends new labs or imaging, you complete them locally, then review results at a follow-up.' },
-        ],
-      },
-      {
-        kind: 'callout',
-        tone: 'note',
-        title: 'A second opinion does not promise a different answer.',
-        copy: 'The goal is an accurate, well-explained answer. The review may confirm an earlier diagnosis, refine it, or recommend more testing. Our specialists work alongside your existing doctors as needed.',
-      },
+      { kind: 'faq' },
+      { kind: 'typeform', id: 'not-sure', title: 'Not sure if we can help?' },
     ],
+    practiceFacts: false,
     faqTitle: 'Second opinion questions.',
     faqs: [
       ['Will a second opinion change my diagnosis?', 'It might confirm it, refine it, or recommend more testing first. We cannot promise a different result, and the aim is an accurate one.'],
@@ -646,25 +646,24 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
 
   'dementia-test-online': {
     slug: 'dementia-test-online',
-    funnel: 'onlineScreening',
-    ctaLabel: 'See open visit times',
+    funnel: 'evaluationForm',
+    ctaLabel: 'Get an answer now',
+    secondaryLink: { label: 'Or book a specialist now', location: 'hero_book' },
     reassurance: heroReassurance,
     eyebrow: 'Not an online quiz',
     h1: 'Skip the online dementia test',
     subhead: 'This is a video visit with a board-certified neurologist, not a quiz. They review symptoms and history and explain, in plain language, what comes next.',
     lede: 'You leave with a plan: what testing may help, what else could explain the changes, and how to move forward. No quiz, no score, and no diagnosis on this page. Medicare accepted, no referral needed.',
-    heroSecondary: { label: 'Screening vs. evaluation vs. diagnosis', href: '#three-steps' },
     facts: {
       title: 'There is no quiz on this page',
       items: [...trustFacts, 'Local Doctor does not currently offer an online screening tool'],
     },
     sections: [
       {
-        kind: 'cards',
+        kind: 'doctors',
         id: 'three-steps',
-        eyebrow: 'Three different things',
-        title: 'Screening, evaluation, and diagnosis are not the same.',
-        intro: 'Search results often use "dementia test" for all three. Knowing the difference helps you decide what you actually need.',
+        title: 'Screening, evaluation, and diagnosis are not the same',
+        intro: 'Search results often use "dementia test" for all three. Knowing the difference helps you decide what you actually need. Local Doctor does not currently offer an online screening tool.',
         columns: 3,
         items: [
           { label: 'Screening', title: 'Flags a possible concern', copy: 'Short questions or brief tasks. A screen can suggest that a closer look is worthwhile, but it cannot tell you whether you have dementia. Sleep, stress, mood, hearing, vision, and language can all affect the result.' },
@@ -672,55 +671,13 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
           { label: 'Diagnosis', title: "A clinician's conclusion", copy: 'Reached by a clinician after an appropriate evaluation and any testing it calls for. A diagnosis does not come from a website, a quiz score, or an intake form.' },
         ],
       },
-      {
-        kind: 'split',
-        eyebrow: 'Online quizzes',
-        title: 'What an online quiz can and cannot do.',
-        columns: [
-          {
-            title: 'It can',
-            items: [
-              'Help you put your concerns into words',
-              'Prompt a conversation with family or a doctor',
-            ],
-          },
-          {
-            title: 'It cannot',
-            items: [
-              "Tell you whether you have dementia or Alzheimer's",
-              'Rule out a problem because the score looks normal',
-              'Find other causes of memory change, like medications, sleep, or mood',
-              'Replace an evaluation by a clinician',
-            ],
-          },
-        ],
-      },
-      {
-        kind: 'cards',
-        eyebrow: 'Worth raising with a clinician',
-        title: 'Examples people often bring to an evaluation.',
-        intro: 'This is not a self-test. If changes like these worry you or your family, a clinician is the right person to talk to.',
-        columns: 4,
-        items: [
-          { title: 'Memory that disrupts daily life', copy: 'Forgetting recent events, appointments, or conversations more than before.' },
-          { title: 'Words and conversations', copy: 'Trouble finding words or following along in a conversation.' },
-          { title: 'Misplacing things', copy: 'Putting items in unusual places and being unable to retrace steps.' },
-          { title: 'What others notice', copy: 'Changes that family, friends, or coworkers have pointed out.' },
-        ],
-      },
+      { kind: 'meetDoctor', title: 'What a clinician evaluation looks like' },
+      { kind: 'fit', eyebrow: 'Who is a good fit' },
       emergencyCallout,
-      {
-        kind: 'steps',
-        eyebrow: "If you want a clinician's view",
-        title: 'How to book a clinician visit instead.',
-        steps: [
-          { title: 'Pick a visit time', copy: 'Choose an open time on our calendar. Booking is not a test and does not produce a score.' },
-          { title: 'Eligibility call', copy: 'A team member calls to talk through your concerns, history, medications, and insurance.' },
-          { title: 'Video evaluation', copy: 'About an hour with a neurology specialist, with a loved one if you like.' },
-          { title: 'Testing only if ordered', copy: 'Any labs or imaging happen locally, followed by a visit to review results.' },
-        ],
-      },
+      { kind: 'faq' },
+      { kind: 'typeform', id: 'not-sure', title: 'Not sure if this care is right for you?' },
     ],
+    practiceFacts: false,
     faqTitle: 'Online dementia test questions.',
     faqs: [
       ['Can I take a dementia screening on this site?', 'No. Local Doctor does not currently offer an online screening tool. You can book a video visit with a clinician instead.'],
@@ -758,76 +715,56 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
   'alzheimers-blood-test': {
     slug: 'alzheimers-blood-test',
     funnel: 'evaluationForm',
-    ctaLabel: 'Request the blood test',
-    secondaryLink: { label: 'See open visit times', location: 'visit_times' },
+    ctaLabel: 'Get an answer now',
+    heroBullets: [
+      'Local Doctor offers the pTau217 blood test',
+      'Request it before a visit, no need to see the neurologist first',
+      'A board-certified neurologist reviews the results with you by video',
+      "A blood test alone does not diagnose Alzheimer's",
+    ],
+    secondaryLink: { label: 'Or book a specialist now', location: 'hero_book' },
     reassurance: heroReassurance,
     eyebrow: "Alzheimer's blood test",
     h1: "Get an Alzheimer's blood test, reviewed by a neurologist",
     subhead: 'Request the pTau217 blood test before a visit. A board-certified neurologist reviews the results with you.',
     lede: "Local Doctor offers the pTau217 blood test. It measures a protein linked to Alzheimer's changes in the brain. You can request it before a visit, and it does not require seeing the neurologist first. A blood test alone does not diagnose Alzheimer's.",
-    heroSecondary: { label: 'How the blood test request works', href: '#how-it-works' },
     facts: {
       title: 'How this works',
       items: [...trustFacts, 'pTau217 blood test', 'Request it before a visit'],
     },
     sections: [
       {
-        kind: 'cards',
-        eyebrow: 'What people search for',
-        title: 'A blood test for Alzheimer\'s.',
-        intro: 'People look this up in different words: blood test for Alzheimer\'s, Alzheimer\'s blood test, pTau217 blood test, Alzheimer\'s test, test for Alzheimer\'s, or dementia test. Local Doctor offers the pTau217 blood test.',
+        kind: 'doctors',
+        title: "A blood test for Alzheimer's",
+        intro: "People look this up in different words: blood test for Alzheimer's, Alzheimer's blood test, pTau217 blood test, Alzheimer's test, test for Alzheimer's, or dementia test. Local Doctor offers the pTau217 blood test.",
         columns: 2,
         items: [
-          {
-            title: 'Blood test for Alzheimer\'s',
-            copy: 'Local Doctor offers the pTau217 blood test. It measures a protein linked to Alzheimer\'s changes in the brain.',
-          },
-          {
-            title: 'Is there a blood test for Alzheimer\'s?',
-            copy: 'Yes. You can request the pTau217 blood test before a visit. It does not require seeing the neurologist first.',
-          },
-          {
-            title: 'pTau217 blood test',
-            copy: 'pTau217 is the blood test Local Doctor offers. Results are reviewed with a neurologist.',
-          },
-          {
-            title: 'Alzheimer\'s test, or a dementia test',
-            copy: 'If you are looking for an Alzheimer\'s test, a test for Alzheimer\'s, or a dementia test, this is the pTau217 blood test. A blood test alone does not diagnose Alzheimer\'s.',
-          },
+          { title: "Blood test for Alzheimer's", copy: "Local Doctor offers the pTau217 blood test. It measures a protein linked to Alzheimer's changes in the brain." },
+          { title: "Is there a blood test for Alzheimer's?", copy: 'Yes. You can request the pTau217 blood test before a visit. It does not require seeing the neurologist first.' },
+          { title: 'pTau217 blood test', copy: 'pTau217 is the blood test Local Doctor offers. Results are reviewed with a neurologist.' },
+          { title: "Alzheimer's test, or a dementia test", copy: "If you are looking for an Alzheimer's test, a test for Alzheimer's, or a dementia test, this is the pTau217 blood test. A blood test alone does not diagnose Alzheimer's." },
+        ],
+      },
+      {
+        kind: 'stepList',
+        id: 'how-it-works',
+        title: 'From a request to a review with a neurologist',
+        steps: [
+          { title: 'Request the blood test', copy: 'You can request the pTau217 blood test before a visit. It does not require seeing the neurologist first.' },
+          { title: 'What the test measures', copy: "The pTau217 blood test measures a protein linked to Alzheimer's changes in the brain." },
+          { title: 'Results reviewed with a neurologist', copy: "A board-certified neurologist reviews the results with you by video. A blood test alone does not diagnose Alzheimer's." },
         ],
       },
       {
         kind: 'callout',
         tone: 'note',
-        title: 'A blood test alone does not diagnose Alzheimer\'s.',
-        copy: 'The pTau217 blood test measures a protein linked to Alzheimer\'s changes in the brain. Results are reviewed with a neurologist. The result is not, by itself, a diagnosis.',
+        title: "A blood test alone does not diagnose Alzheimer's.",
+        copy: "The pTau217 blood test measures a protein linked to Alzheimer's changes in the brain. Results are reviewed with a neurologist. The result is not, by itself, a diagnosis.",
       },
-      {
-        kind: 'steps',
-        id: 'how-it-works',
-        eyebrow: 'How it works',
-        title: 'From a request to a review with a neurologist.',
-        steps: [
-          {
-            title: 'Request the blood test',
-            copy: 'You can request the pTau217 blood test before a visit. It does not require seeing the neurologist first.',
-          },
-          {
-            title: 'What the test measures',
-            copy: 'The pTau217 blood test measures a protein linked to Alzheimer\'s changes in the brain.',
-          },
-          {
-            title: 'Results reviewed with a neurologist',
-            copy: 'A board-certified neurologist reviews the results with you by video. A blood test alone does not diagnose Alzheimer\'s.',
-          },
-        ],
-      },
-      {
-        kind: 'midCta',
-        title: 'Request the pTau217 blood test.',
-        copy: 'You can request it before a visit. It does not require seeing the neurologist first.',
-      },
+      { kind: 'faq' },
+      { kind: 'typeform', id: 'not-sure', title: 'Not sure if this care is right for you?' },
     ],
+    practiceFacts: false,
     faqTitle: "Alzheimer's blood test questions.",
     faqs: [
       [
@@ -863,31 +800,40 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     h1: "Dementia or Alzheimer's second opinion",
     subhead: 'A board-certified neurologist reviews your records, past tests, and history with you by video, and explains what comes next.',
     lede: 'A second look may confirm the first answer, refine it, or suggest more testing. Medicare accepted, no referral needed.',
-    heroSecondary: { label: 'See what to bring', href: '#records' },
     facts: {
       title: 'A focused second look',
       items: [...trustFacts],
     },
     sections: [
       {
-        kind: 'cards',
-        eyebrow: 'Why families ask',
-        title: 'Good reasons to want another look.',
+        kind: 'doctors',
+        id: 'reasons',
+        title: 'Good reasons to want another look',
         intro: 'Asking for a second opinion is common and reasonable. It is not a judgment on the doctors you have already seen.',
         columns: 4,
         items: [
-          { title: 'The diagnosis came fast', copy: 'A label was given after a short visit, with little explanation of how it was reached.' },
-          { title: 'Testing felt incomplete', copy: 'Some tests were not done, or the results did not seem to settle the question.' },
-          { title: 'Things have changed', copy: 'Symptoms have shifted since the first evaluation and you want a fresh review.' },
-          { title: 'You want to know the options', copy: 'You want a specialist to explain what the diagnosis means for testing, care, and planning.' },
+          { title: 'Little explanation', copy: 'The diagnosis came without much detail on what it means or what to do next.' },
+          { title: 'Unclear or partial testing', copy: 'Some tests were not done, or the results did not seem to settle the question.' },
+          { title: 'Symptoms have changed', copy: 'Things have shifted since the first evaluation and you want a fresh look.' },
+          { title: 'Questions about options', copy: 'You want to know whether newer testing or treatment options apply to you.' },
         ],
       },
       {
-        kind: 'checklist',
+        kind: 'stepList',
+        title: 'How the second opinion visit runs',
+        steps: [
+          { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call the number on this page.' },
+          { title: 'We call you first', copy: 'We go over the diagnosis so far, the records you have, medications, and insurance.' },
+          { title: 'Video visit with the neurologist', copy: 'About an hour. The neurologist goes through your history and records with you and a family member, if you like.' },
+          { title: 'More testing only if useful', copy: 'If new labs or imaging would help, you complete them at local sites, then review results at a follow-up visit.' },
+        ],
+      },
+      {
+        kind: 'fitList',
         id: 'records',
         eyebrow: 'What to bring',
-        title: 'Records that help a second opinion.',
-        intro: 'You do not need everything on this list. Bring what you have. The team follows up on anything the neurologist still needs.',
+        title: 'Records that help a second opinion',
+        copy: 'You do not need everything on this list. Bring what you have. The team follows up on anything the neurologist still needs.',
         items: [
           'The diagnosis, who made it, and visit notes if you have them',
           'Memory or cognitive test results',
@@ -898,25 +844,10 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         ],
         note: 'Please do not email records or health details. The team explains how to share them after you get in touch.',
       },
-      {
-        kind: 'steps',
-        eyebrow: 'How it works',
-        title: 'How the second opinion visit runs.',
-        steps: [
-          { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call the number on this page.' },
-          { title: 'We call you first', copy: 'We go over the diagnosis so far, the records you have, medications, and insurance.' },
-          { title: 'Video visit with the neurologist', copy: 'About an hour. The neurologist goes through your history and records with you and a family member, if you like.' },
-          { title: 'More testing only if useful', copy: 'If new labs or imaging would help, you complete them at local sites, then review results at a follow-up visit.' },
-        ],
-      },
-      {
-        kind: 'callout',
-        tone: 'note',
-        title: 'A second opinion does not promise a different answer.',
-        copy: 'The aim is an accurate, well explained answer. The review may confirm the earlier diagnosis, refine it, or recommend more testing first. We work alongside your existing doctors, and you keep seeing them.',
-      },
-      { kind: 'midCta', title: 'Get a second look from a neurologist.', copy: 'Pick a visit time or call our team. Have your records nearby for the call before the visit.' },
+      { kind: 'faq' },
+      { kind: 'typeform', id: 'not-sure', title: 'Not sure if we can help?' },
     ],
+    practiceFacts: false,
     faqTitle: 'Second opinion questions.',
     faqs: [
       ['Will a second opinion change the diagnosis?', 'It might confirm it, refine it, or recommend more testing first. We cannot promise a different result. The aim is an accurate one.'],
@@ -932,25 +863,23 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
 
   'how-is-dementia-diagnosed': {
     slug: 'how-is-dementia-diagnosed',
-    funnel: 'evaluation',
-    ctaLabel: 'See open visit times',
+    funnel: 'evaluationForm',
+    ctaLabel: 'Get an answer now',
+    secondaryLink: { label: 'Or book a specialist now', location: 'hero_book' },
     reassurance: heroReassurance,
     eyebrow: 'Dementia and Alzheimer\'s diagnosis',
     h1: "How is dementia or Alzheimer's diagnosed?",
     subhead: 'There is no single test. A clinician reviews symptoms and history, and orders tests only when they help. You can start with a neurologist by video.',
     lede: 'Wondering "how do I know if I have dementia?" The first step is a visit with a specialist. Medicare accepted, no referral needed.',
-    heroSecondary: { label: 'See the steps doctors use', href: '#how-diagnosed' },
     facts: {
       title: 'Start with a specialist',
       items: [...trustFacts],
     },
     sections: [
       {
-        kind: 'steps',
+        kind: 'stepList',
         id: 'how-diagnosed',
-        eyebrow: 'How doctors diagnose it',
-        title: 'The usual steps to a diagnosis.',
-        intro: 'Doctors do not diagnose dementia or Alzheimer\'s from one score. They put several kinds of information together, and the order depends on the person.',
+        title: 'The usual steps to a diagnosis',
         steps: [
           { title: 'History and symptoms', copy: 'What changed, when it started, how it has progressed, and what family members have noticed at home.' },
           { title: 'Memory and thinking tests', copy: 'Short structured tests of memory, attention, language, and problem solving, given by a clinician.' },
@@ -959,9 +888,10 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         ],
       },
       {
-        kind: 'cards',
-        eyebrow: 'Common questions',
-        title: 'What people search, answered plainly.',
+        kind: 'doctors',
+        id: 'common-questions',
+        title: 'What people search, answered plainly',
+        intro: "Doctors do not diagnose dementia or Alzheimer's from one score. They put several kinds of information together, and the order depends on the person.",
         columns: 2,
         items: [
           { title: 'How do I know if I have dementia?', copy: 'Only a clinician can tell you, after an evaluation. Signs worth a visit include memory changes that affect daily life, getting lost in familiar places, or trouble with bills and appointments.' },
@@ -970,31 +900,11 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
           { title: 'Is it always dementia?', copy: 'No. Sleep problems, medication side effects, mood, vitamin levels, and other treatable conditions can affect memory. Part of the evaluation is looking for those.' },
         ],
       },
-      {
-        kind: 'split',
-        eyebrow: 'Video and local',
-        title: 'What happens at home, and what happens near you.',
-        columns: [
-          {
-            title: 'From home, by video',
-            items: [
-              'A call with our team about history and insurance',
-              'Your visit with the neurologist, about an hour',
-              'A follow-up visit to go over results and next steps',
-            ],
-          },
-          {
-            title: 'In person, near you',
-            items: [
-              'Blood work at a local Quest or LabCorp, if ordered',
-              'MRI or other imaging at a local imaging center, if ordered',
-            ],
-          },
-        ],
-      },
       emergencyCallout,
-      { kind: 'midCta', title: 'Start with a neurologist, from home.', copy: 'Choose a visit time. Our team calls to review your history and insurance before the visit.' },
+      { kind: 'faq' },
+      { kind: 'typeform', id: 'not-sure', title: 'Not sure if this care is right for you?' },
     ],
+    practiceFacts: false,
     faqTitle: 'Diagnosis questions.',
     faqs: [
       ['Does booking a visit mean I will be diagnosed with dementia?', 'No. An evaluation may point to a different cause, recommend more testing, or find that no further workup is needed.'],
@@ -1016,17 +926,15 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     h1: "See a neurologist for dementia or Alzheimer's, by video",
     subhead: 'A board-certified neurologist reviews memory changes, history, and past results with you and your family from home, and explains what comes next.',
     lede: 'You leave with a plan: what testing may help, what else could explain the changes, and how to move forward. Medicare accepted, no referral needed.',
-    heroSecondary: { label: 'What the neurologist does', href: '#what-neurologist-does' },
     facts: {
       title: 'A neurologist, from home',
       items: [...trustFacts],
     },
     sections: [
       {
-        kind: 'cards',
+        kind: 'doctors',
         id: 'what-neurologist-does',
-        eyebrow: 'Why a neurologist',
-        title: 'What a dementia neurologist looks at.',
+        title: 'What a dementia neurologist looks at',
         intro: 'A neurologist is a doctor who specializes in the brain and nervous system. For memory concerns, the visit works through the full story, not just a score.',
         columns: 4,
         items: [
@@ -1037,9 +945,8 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         ],
       },
       {
-        kind: 'steps',
-        eyebrow: 'How it works',
-        title: 'How to see the neurologist.',
+        kind: 'stepList',
+        title: 'How to see the neurologist',
         steps: [
           { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call the number on this page.' },
           { title: 'We call you first', copy: 'We go over concerns, history, medications, and insurance before the visit.' },
@@ -1047,20 +954,11 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
           { title: 'Local testing only if ordered', copy: 'If the plan includes labs or imaging, you go to sites near you, then review results at a follow-up visit.' },
         ],
       },
-      {
-        kind: 'checklist',
-        eyebrow: 'Before the visit',
-        title: 'What to have ready.',
-        items: [...prepareChecklist],
-      },
-      {
-        kind: 'callout',
-        tone: 'note',
-        title: 'We work with your other doctors.',
-        copy: 'Seeing our neurologist does not replace your primary care doctor or other specialists. We can share what we find with them.',
-      },
-      { kind: 'midCta', title: 'See a neurologist from home.', copy: 'Choose a time that works for you. Our team calls to review your history and insurance before the visit.' },
+      { kind: 'fit', eyebrow: 'Who is a good fit' },
+      { kind: 'faq' },
+      { kind: 'typeform', id: 'not-sure', title: 'Not sure if this care is right for you?' },
     ],
+    practiceFacts: false,
     faqTitle: 'Neurologist questions.',
     faqs: [
       ['What kind of doctor diagnoses dementia?', 'A primary care doctor may start the process. A neurologist often confirms the diagnosis, looks for other causes, and explains the options.'],

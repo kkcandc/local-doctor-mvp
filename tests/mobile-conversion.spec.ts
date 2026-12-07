@@ -254,8 +254,20 @@ for (const [name, use] of [['desktop', desktop], ['mobile', mobile]] as const) {
 
     // The evaluation pages have no steps CTA: their steps section is the service page one. The memory pages
     // (memory-specialist-*, memory-doctor-near-me) swap the booking steps for "Meet your new memory doctor", the same
-    // steps section, so they have no steps CTA either.
-    const memoryLayoutSlugs: string[] = ['memory-specialist-maryland', 'memory-specialist-virginia', 'memory-doctor-near-me', 'alzheimers-doctor-maryland', 'alzheimers-doctor-virginia']
+    // steps section, so they have no steps CTA either. The six older ads pages moved to the same layout.
+    const memoryLayoutSlugs: string[] = [
+      'memory-specialist-maryland',
+      'memory-specialist-virginia',
+      'memory-doctor-near-me',
+      'alzheimers-doctor-maryland',
+      'alzheimers-doctor-virginia',
+      'dementia-neurologist',
+      'alzheimers-second-opinion',
+      'dementia-second-opinion',
+      'dementia-test-online',
+      'alzheimers-blood-test',
+      'how-is-dementia-diagnosed',
+    ]
     for (const slug of landingSlugs.filter((landing) => !isEvaluationLandingSlug(landing) && !memoryLayoutSlugs.includes(landing))) {
       test(`/${slug} steps CTAs use the page label and destination`, async ({ page }) => {
           await page.goto(`/${slug}${clickQuery}`)
