@@ -119,7 +119,7 @@ Each of the 12 services has its own page at `/services/<slug>`: the visits `memo
 - Hydration rules: the first render in the browser must match the HTML. Anything that depends on the visitor's URL or screen (query params, `matchMedia`) uses the hooks in `src/hydration.ts`, which return the build-time value during hydration and the real one right after. Do not read `window` while rendering.
 - A CTA tapped before the app hydrates still carries `gclid` / `utm_*` to `/get-started` and `/evaluation` (`src/earlyClicks.ts`).
 - Code splitting: the Typeform page (`src/EvaluationPage.tsx`), the legal documents (`src/legal/LegalPages.tsx`), and `posthog-js` load in their own chunks (`src/routePages.ts`, `src/analytics/posthog.ts`). The prerendered HTML links a route's chunk and CSS so it loads in parallel.
-- Tests: `npm run test:prerender` builds, serves `dist` the way Vercel does (`scripts/serve-dist.mjs`), and runs the whole suite plus `tests-prerender/` against it. `npm run test:e2e` still runs against the dev server.
+- Tests: `npm run test:e2e` builds, serves `dist` the way Vercel does (`scripts/serve-dist.mjs`), and runs the whole suite plus `tests-prerender/` against it (`npm run test:prerender` is an alias). Pages load about twice as fast as on the dev server. `npm run test:e2e:dev` runs `tests/` against the Vite dev server with hot reload, which is handy while editing one spec. Set `PW_PORT` if another checkout already uses port 5175, and `PW_WORKERS` (a number or `50%`) to change the worker count.
 
 ## Prototype Boundaries
 
@@ -203,7 +203,7 @@ What it does:
 - Uses memory-only persistence: no cookies or localStorage, so every page load is a new anonymous visitor. There is no `identify()` call.
 - Sends one custom event, `eligibility_check_started`, with `source_path` and the button's `cta_location` (never anything the visitor typed) when a visitor clicks a call-to-action button (`trackCtaClick` in `src/App.tsx`). The Calendly booking and phone-click events stay in the Google Ads code only. PostHog autocapture records `tel:` link clicks.
 
-Tests: `tests/posthog.spec.ts`. The Playwright dev server points PostHog at `/__posthog` on itself (`playwright.config.ts`), so test runs never reach a real project. The browser tests mask `navigator.webdriver` and the headless client hints because posthog-js ignores bots.
+Tests: `tests/posthog.spec.ts`. The Playwright test server points PostHog at `/__posthog` on itself (`playwright.config.ts`), so test runs never reach a real project. The browser tests mask `navigator.webdriver` and the headless client hints because posthog-js ignores bots.
 
 ## Chatbot
 
