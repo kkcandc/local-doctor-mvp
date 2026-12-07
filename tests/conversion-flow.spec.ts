@@ -186,7 +186,7 @@ test.describe('/evaluation', () => {
     await expect(page).toHaveTitle('Start your evaluation | Local Doctor')
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
 
-    const iframe = page.locator('.evaluation-form-widget iframe')
+    const iframe = page.locator('[data-tf-live] iframe')
     await expect(iframe).toHaveCount(1)
     const src = new URL((await iframe.getAttribute('src')) ?? '')
     expect(`${src.origin}${src.pathname}`).toBe(`https://form.typeform.com/to/${EVALUATION_FORM_ID}`)
@@ -214,7 +214,7 @@ test.describe('/evaluation', () => {
     const requestBodies: string[] = []
     page.on('request', (request) => requestBodies.push(`${request.url()} ${request.postData() ?? ''}`))
     await page.goto(`/evaluation${query}`)
-    await expect(page.locator('.evaluation-form-widget iframe')).toHaveCount(1)
+    await expect(page.locator('[data-tf-live] iframe')).toHaveCount(1)
     await expect.poll(() => page.frames().some((frame) => frame.url().startsWith('https://form.typeform.com/'))).toBe(true)
 
     await sendFromForm(page, 'form-started')
@@ -229,7 +229,7 @@ test.describe('/evaluation', () => {
     // The page replaces the Typeform widget on submit, so a second form-submit cannot be posted
     // from the iframe. The tracker still sends evaluation_submitted only once per session.
     await expect.poll(async () => ga(await events(page), 'evaluation_submitted').length).toBe(1)
-    await expect(page.locator('.evaluation-form-widget iframe')).toHaveCount(0)
+    await expect(page.locator('[data-tf-live] iframe')).toHaveCount(0)
 
     const sent = await events(page)
     expect(conversions(sent)).toEqual([
@@ -251,7 +251,7 @@ test.describe('/evaluation', () => {
   test('after submit, every visitor gets a call follow-up, a visit-time button, and the phone number', async ({ page }) => {
     await stubTypeform(page)
     await page.goto(`/evaluation${query}`)
-    await expect(page.locator('.evaluation-form-widget iframe')).toHaveCount(1)
+    await expect(page.locator('[data-tf-live] iframe')).toHaveCount(1)
     await expect.poll(() => page.frames().some((frame) => frame.url().startsWith('https://form.typeform.com/'))).toBe(true)
 
     await sendFromForm(page, 'form-submit')
@@ -259,7 +259,7 @@ test.describe('/evaluation', () => {
     await expect(page.locator('.evaluation-trust')).toHaveText(
       'We received your information and will follow up by phone. You can also pick a visit time now, or call or text us.',
     )
-    await expect(page.locator('.evaluation-form-widget iframe')).toHaveCount(0)
+    await expect(page.locator('[data-tf-live] iframe')).toHaveCount(0)
     const body = await page.locator('.evaluation-page').innerText()
     expect(body).not.toMatch(/condition is stable|there may be changes occurring/i)
     const book = page.locator('[data-cta-location="evaluation_submitted"]')

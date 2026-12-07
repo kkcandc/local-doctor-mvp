@@ -194,7 +194,7 @@ test('prerendered /evaluation mounts the Typeform with the hidden fields and fir
   await page.goto('/evaluation?gclid=TEST_GCLID&utm_campaign=camp')
   await waitForHydration(page)
 
-  const iframe = page.locator('.evaluation-form-widget iframe')
+  const iframe = page.locator('[data-tf-live] iframe')
   await expect(iframe).toHaveCount(1)
   const fragment = new URLSearchParams(new URL((await iframe.getAttribute('src')) ?? '').hash.replace(/^#/, ''))
   expect(fragment.get('gclid')).toBe('TEST_GCLID')

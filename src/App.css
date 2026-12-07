@@ -2158,22 +2158,6 @@ a.blog-card {
   padding-top: var(--space-24);
 }
 
-.evaluation-form-frame {
-  width: 100%;
-  max-width: 880px;
-  margin-inline: auto;
-}
-
-.evaluation-form-widget {
-  width: 100%;
-  height: clamp(572px, 85.8vh, 836px);
-}
-
-.evaluation-form-widget iframe {
-  max-width: none;
-  border: 0;
-}
-
 .evaluation-alt {
   display: grid;
   gap: var(--space-12);
@@ -2277,10 +2261,6 @@ a.blog-card {
   .start-page .booking-trust {
     margin-bottom: var(--space-8);
     font-size: 0.9375rem;
-  }
-
-  .evaluation-form-widget {
-    height: clamp(572px, 88svh, 792px);
   }
 }
 
