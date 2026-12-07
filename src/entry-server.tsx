@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { prerender } from 'react-dom/static'
 import App from './App'
 import { pageHead } from './pageHead'
-import { lazyPageFor, preloadAllPages } from './routePages'
+import { lazyPageFor, preloadAllPages, preloadSlugPages } from './routePages'
 import { prerenderLocations } from './prerenderRoutes'
 import { pathFor } from './routes'
 
@@ -21,6 +21,7 @@ export type PrerenderedPage = {
 
 export async function prerenderAll(): Promise<PrerenderedPage[]> {
   await preloadAllPages()
+  await preloadSlugPages()
   const pages: PrerenderedPage[] = []
   for (const location of prerenderLocations()) {
     const path = pathFor(location)
@@ -30,7 +31,7 @@ export async function prerenderAll(): Promise<PrerenderedPage[]> {
       </StrictMode>,
     )
     const html = await new Response(prelude).text()
-    pages.push({ path, head: pageHead(location), html, lazySource: lazyPageFor(location.route)?.source })
+    pages.push({ path, head: pageHead(location), html, lazySource: lazyPageFor(location.route, location.slug)?.source })
   }
   return pages
 }

@@ -4,6 +4,7 @@ import { CALENDLY_DEFAULT_HEIGHT_PX, calendlyEmbedUrl } from '../src/calendlyUrl
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { resolveBookingUrl } from '../src/landing/destinations'
 import { landingPages } from '../src/landing/landingContent'
+import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { landingSlugs, type LandingSlug } from '../src/landing/landingMeta'
 
 const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
@@ -32,7 +33,10 @@ const stickyCases: StickyCase[] = [
     label: landingPages[slug].ctaLabel,
     href: landingHref(slug),
     tel: slug.endsWith('-virginia') ? VIRGINIA_TEL : MARYLAND_TEL,
-    stops: ['.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.landing-closing', '.footer'],
+    stops:
+      isEvaluationLandingSlug(slug)
+        ? ['.memory-eval .me-hero-actions', '.memory-eval .me-form-section', '.footer']
+        : ['.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.landing-closing', '.footer'],
   })),
 ]
 
@@ -248,7 +252,8 @@ for (const [name, use] of [['desktop', desktop], ['mobile', mobile]] as const) {
   test.describe(`${name} section CTAs and copy`, () => {
     test.use(use)
 
-    for (const slug of landingSlugs) {
+    // The evaluation pages have no steps CTA: their steps section is the service page one.
+    for (const slug of landingSlugs.filter((landing) => !isEvaluationLandingSlug(landing))) {
       test(`/${slug} steps CTAs use the page label and destination`, async ({ page }) => {
           await page.goto(`/${slug}${clickQuery}`)
         const stepsCtas = page.locator('.landing-section-cta [data-cta-location="steps"]')
@@ -282,7 +287,7 @@ test('evaluation pages describe the evaluation form, not the Get Started intake'
   for (const slug of ['dementia-evaluation', 'alzheimers-evaluation', 'memory-evaluation'] as const) {
     const page = landingPages[slug]
     expect(page.funnel).toBe('evaluationForm')
-    expect(page.ctaLabel).toBe('Start your evaluation')
+    expect(page.ctaLabel).toBe('Start evaluation')
     expect(page).not.toHaveProperty('ctaContext')
     expect(page.heroSecondary).toEqual({ label: 'How the evaluation works', href: '#how-it-works' })
     expect(page.sections.some((section) => section.kind === 'steps' && section.id === 'how-it-works')).toBe(true)
@@ -420,8 +425,14 @@ test('evaluation landing CTAs append allow-listed params and drop contact detail
   const search = '?gclid=TEST123&gbraid=GB1&wbraid=WB1&utm_source=google&utm_medium=cpc&utm_campaign=test&utm_id=id9&email=jane@example.com&phone=2403765730'
   for (const slug of ['dementia-evaluation', 'alzheimers-evaluation', 'memory-evaluation']) {
     await page.goto(`/${slug}${search}`)
-    const hrefs = await page.locator('[data-cta-location]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href') ?? ''))
-    expect(hrefs.length).toBeGreaterThanOrEqual(2)
+    await expect(page.locator('[data-cta-location="hero"]')).toBeVisible()
+    const links = await page.locator('[data-cta-location]').evaluateAll((nodes) =>
+      nodes.map((node) => ({ href: node.getAttribute('href') ?? '', location: node.getAttribute('data-cta-location') ?? '' })),
+    )
+    // These pages also have 'Or book a specialist now', which goes to /get-started.
+    expect(links.filter((link) => link.location === 'hero_book').every(() => isEvaluationLandingSlug(slug))).toBe(true)
+    const hrefs = links.filter((link) => link.location !== 'hero_book').map((link) => link.href)
+    expect(hrefs.length).toBeGreaterThanOrEqual(isEvaluationLandingSlug(slug) ? 1 : 2)
     for (const href of hrefs) {
       const url = new URL(href, 'https://trylocaldoctor.com')
       expect(url.pathname).toBe('/evaluation')
@@ -436,7 +447,7 @@ test('evaluation landing CTAs append allow-listed params and drop contact detail
       expect(href).not.toContain('jane')
       expect(href).not.toContain('2403765730')
     }
-    const label = landingPages[slug].ctaLabel
+    const label = isEvaluationLandingSlug(slug) ? 'Get an answer now' : landingPages[slug].ctaLabel
     await expect(page.locator('[data-cta-location="hero"]')).toHaveText(label)
   }
 })

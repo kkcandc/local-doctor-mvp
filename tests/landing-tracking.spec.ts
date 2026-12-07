@@ -10,6 +10,7 @@ import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfi
 import { googleTagHtml } from '../src/analytics/googleAdsConfig'
 import { landingHtml } from '../src/landing/landingHtml'
 import { landingPages } from '../src/landing/landingContent'
+import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { isMemoryRedesignSlug, landingSlugs } from '../src/landing/landingMeta'
 import { redesignHero } from '../src/landing/redesignHero'
 
@@ -187,19 +188,24 @@ for (const route of trackedRoutes) {
         ),
       ).toBe(true)
     } else {
-      const landing = page.locator(`.landing-page[data-landing="${route}"]`)
+      // The evaluation pages have their own layout and hero button label (MemoryEvaluationLanding.tsx).
+      const ownLayout = route !== 'get-started' && isEvaluationLandingSlug(route)
+      const landing = page.locator(ownLayout ? '.memory-eval' : `.landing-page[data-landing="${route}"]`)
       await expect(landing).toBeVisible()
-      const redesigned = isMemoryRedesignSlug(route)
-      await expect(landing.locator('.landing-reassurance')).toHaveText(
-        redesigned
-          ? redesignHero.ctaNote
-          : (route.endsWith('-virginia') ? 'Care from a clinician licensed in Virginia.' : 'Board-certified neurologist.') + ' We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.',
-      )
-      await expect(landing).toContainText(/no referral needed/i)
+      if (!ownLayout) {
+        const redesigned = isMemoryRedesignSlug(route)
+        await expect(landing.locator('.landing-reassurance')).toHaveText(
+          redesigned
+            ? redesignHero.ctaNote
+            : (route.endsWith('-virginia') ? 'Care from a clinician licensed in Virginia.' : 'Board-certified neurologist.') + ' We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.',
+        )
+        await expect(landing).toContainText(/no referral needed/i)
+      }
 
       const hero = landing.locator('[data-cta-location="hero"]')
       const targetPath = landingPages[route].funnel === 'evaluationForm' ? '/evaluation' : '/get-started'
-      const ctaParams = { page_path: `/${route}`, cta_location: 'hero', cta_label: redesigned ? redesignHero.ctaLabel : landingPages[route].ctaLabel, cta_destination: targetPath }
+      const heroLabel = ownLayout ? 'Get an answer now' : isMemoryRedesignSlug(route) ? redesignHero.ctaLabel : landingPages[route].ctaLabel
+      const ctaParams = { page_path: `/${route}`, cta_location: 'hero', cta_label: heroLabel, cta_destination: targetPath }
 
       await expect(hero).toHaveAttribute('href', new RegExp(`^${targetPath}\\?.*gclid=test_gclid_123`))
       await hero.click()
