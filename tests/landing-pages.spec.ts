@@ -166,12 +166,51 @@ test('sitemap.xml and robots.txt are served as real files', async ({ request }) 
   expect(robotsBody).not.toContain('<html')
 })
 
-test('memory specialist page points visitors to the open visit times', () => {
-  const page = landingPages['memory-specialist-maryland']
-  const steps = page.sections.find((section) => section.kind === 'steps')
-  const mid = page.sections.find((section) => section.kind === 'midCta')
-  expect(steps && steps.kind === 'steps' ? steps.title : '').toBe('Booking a virtual memory visit.')
-  expect(mid && mid.kind === 'midCta' ? mid.title : '').toBe('Book a visit with a memory specialist.')
+const MEMORY_PAGES = [
+  { slug: 'memory-specialist-maryland', meetTitle: 'Meet your new memory specialist' },
+  { slug: 'memory-specialist-virginia', meetTitle: 'Meet your new memory specialist' },
+  { slug: 'memory-doctor-near-me', meetTitle: 'Meet your new memory doctor' },
+] as const
+const SIGNS = [
+  'Trouble finding the right words',
+  'Occasional mistakes with managing finances or household bills',
+  'Forgetting appointments for upcoming events',
+  'Trouble recalling the day of the week or place',
+  'Misplacing important items like keys or phone',
+]
+const MEMORY_FAQ_QUESTIONS = [
+  'What kind of specialist will I see?',
+  'Is a virtual visit needed?',
+  'How does the virtual visit take place?',
+  'Can a family member join the visit?',
+  'Will insurance cover this?',
+]
+const TYPEFORM_ID = '01M64J1XGXT19BH7GGWPKJ243K'
+const VIRGINIA_CAMPAIGN = '24533466183'
+
+test('the memory pages use the signs, meet, fit, FAQ, and Typeform sections after the hero', () => {
+  for (const { slug, meetTitle } of MEMORY_PAGES) {
+    const page = landingPages[slug]
+    expect(page.sections.map((section) => section.kind), slug).toEqual(['signs', 'meetDoctor', 'fit', 'faq', 'typeform'])
+    expect(page.practiceFacts, slug).toBe(false)
+    const [signs, meet, fit, , typeform] = page.sections
+    expect(signs.kind === 'signs' ? signs.title : '', slug).toBe('What are signs of memory & thinking issues')
+    expect(meet.kind === 'meetDoctor' ? meet.title : '', slug).toBe(meetTitle)
+    expect(fit.kind === 'fit' ? fit.eyebrow : '', slug).toBe('Who is a good fit')
+    expect(typeform.kind === 'typeform' ? typeform.title : '', slug).toBe('Not sure if this care is right for you?')
+    expect(page.faqs.map(([question]) => question), slug).toEqual(MEMORY_FAQ_QUESTIONS)
+    expect(JSON.stringify(page), slug).not.toMatch(DASHES)
+  }
+  // Virginia never claims a board-certified neurologist or a ranking. The state-neutral page keeps the
+  // Maryland wording and swaps to the Virginia wording for Virginia visitors.
+  const [, vaAnswer] = landingPages['memory-specialist-virginia'].faqs[0]
+  expect(vaAnswer).toContain('clinician licensed in Virginia')
+  expect(vaAnswer).not.toMatch(/board-certified|top 2%/)
+  const [, mdAnswer] = landingPages['memory-specialist-maryland'].faqs[0]
+  expect(mdAnswer).toContain('board-certified neurology doctor')
+  const [, nearMeAnswer, nearMeVaAnswer] = landingPages['memory-doctor-near-me'].faqs[0]
+  expect(nearMeAnswer).toContain('board-certified neurology doctor')
+  expect(nearMeVaAnswer).toBe(vaAnswer)
 })
 
 test('no landing page mentions the request form', () => {
@@ -551,8 +590,11 @@ for (const viewport of viewports) {
         expect(pillColors.border).toBe('rgb(22, 101, 52)')
         if (isVirginia) expect((await landing.locator('.landing-hero-redesign').innerText()).toLowerCase()).not.toContain('board-certified')
 
-        // No small all-caps eyebrow above any section heading, including the FAQ and the practice facts.
-        await expect(landing.locator('.eyebrow')).toHaveCount(0)
+        // No small all-caps eyebrow above any section heading, including the FAQ and the practice facts. The one
+        // exception is the memory pages' "Who is a good fit" label, which the page copy asks for.
+        const hasFit = landingPages[slug].sections.some((section) => section.kind === 'fit')
+        if (hasFit) await expect(landing.locator('.eyebrow')).toHaveText(['Who is a good fit'])
+        else await expect(landing.locator('.eyebrow')).toHaveCount(0)
       })
     }
 
@@ -686,5 +728,120 @@ test.describe('ad-matched headlines (?h=)', () => {
     const faq = landingPages['dementia-evaluation'].faqs.find(([question]) => question === 'How do I get tested for dementia?')
     expect(faq?.[1]).toContain("Testing starts with a neurologist's evaluation.")
     expect(faq?.[1]).toContain('Quest or LabCorp near you')
+  })
+})
+
+// The memory pages share their sections with /memory-evaluation (src/landing/MemoryEvaluationLanding.tsx), so the
+// carousel mechanics are covered in memory-evaluation-landing.spec.ts. These tests cover the three landing pages.
+// The memory pages share their sections with /memory-evaluation (src/landing/MemoryEvaluationLanding.tsx), so the
+// carousel mechanics are covered in memory-evaluation-landing.spec.ts. These tests cover the three landing pages.
+for (const viewport of viewports) {
+  test.describe(`memory pages sections on ${viewport.name}`, () => {
+    test.use(viewport.use)
+
+    for (const { slug, meetTitle } of MEMORY_PAGES) {
+      test(`/${slug} shows the new sections in order`, async ({ page }) => {
+        await page.goto(`/${slug}`)
+        const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
+        // The hero's call-back form has its own h2 but is not a direct child. Then the five sections, then the closing panel.
+        const headings = await landing.locator(':scope > section h2').evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ''))
+        expect(headings.slice(0, 5)).toEqual([
+          'What are signs of memory & thinking issues',
+          meetTitle,
+          'Is a cognitive evaluation right for you?',
+          landingPages[slug].faqTitle,
+          'Not sure if this care is right for you?',
+        ])
+        await expect(landing.locator('.me-signs-section .section-intro p')).toContainText('A full evaluation by our specialists will get you tailored guidance')
+        await expect(landing.locator('#steps .eyebrow')).toHaveCount(0)
+        await expect(landing.locator('#steps .sp-steps li')).toHaveCount(4)
+        await expect(landing.locator('.sp-split .eyebrow')).toHaveText('Who is a good fit')
+        await expect(landing.locator('.sp-fit-card li')).toHaveCount(5)
+        // The about-us practice facts block and the mid-page band are not part of these pages.
+        await expect(landing.getByText('Who you will see, and who we are.')).toHaveCount(0)
+        await expect(landing.locator('.landing-mid-cta')).toHaveCount(0)
+        await expect(landing.locator('.landing-closing')).toBeVisible()
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect(overflow).toBeLessThanOrEqual(0)
+      })
+
+      test(`/${slug} FAQ starts collapsed with no FAQ label`, async ({ page }) => {
+        await page.goto(`/${slug}`)
+        const faq = page.locator('.me-faq')
+        await expect(faq).toHaveCount(1)
+        await expect(faq.locator('.eyebrow')).toHaveCount(0)
+        await expect(faq.locator('.faq-accordion article')).toHaveCount(5)
+        await expect(faq.locator('button[aria-expanded="true"]')).toHaveCount(0)
+        await expect(faq.locator('.faq-accordion article p')).toHaveCount(0)
+        await faq.getByRole('button', { name: 'Will insurance cover this?' }).click()
+        await expect(faq.locator('article.open p')).toContainText('one free evaluation per person')
+        await faq.getByRole('button', { name: 'Is a virtual visit needed?' }).click()
+        await expect(faq.locator('article.open')).toHaveCount(1)
+        await expect(faq.locator('article.open p')).toContainText('review symptoms, history, medications')
+        // Less room above and below than the signs section.
+        const compact = await faq.evaluate((node) => parseFloat(getComputedStyle(node).paddingTop))
+        const usual = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.me-signs-section')!).paddingTop))
+        expect(compact).toBeLessThan(usual)
+      })
+
+      test(`/${slug} has the Typeform embed with the call-or-text line`, async ({ page }) => {
+        await page.goto(`/${slug}`)
+        const section = page.locator('.me-form-section')
+        // The form loads when the section is about to scroll into view, not with the page.
+        await expect(section.locator('[data-tf-live]')).toHaveCount(0)
+        await section.scrollIntoViewIfNeeded()
+        await expect(section.getByRole('heading', { level: 2 })).toHaveText('Not sure if this care is right for you?')
+        const expectedPhone = clinicPhoneForSlug(slug)
+        const line = section.locator('.section-intro p')
+        await expect(line).toHaveText(`Call or text us now at ${expectedPhone.display} or fill out the form below and we will let you know if you're a good fit.`)
+        await expect(line.locator('a')).toHaveAttribute('href', expectedPhone.tel)
+        await expect(section.locator(`[data-tf-live="${TYPEFORM_ID}"]`)).toHaveCount(1)
+        await expect(page.locator('script[src="//embed.typeform.com/next/embed.js"]')).toHaveCount(1)
+      })
+
+      test(`/${slug} signs cards: four in view on a wide screen, rows of two on a phone`, async ({ page }) => {
+        await page.goto(`/${slug}`)
+        const cards = page.locator('.me-sign:not(.me-sign-repeat)')
+        await expect(cards).toHaveCount(5)
+        for (const [index, text] of SIGNS.entries()) await expect(cards.nth(index)).toContainText(text)
+        if (viewport.name === 'desktop') {
+          const inView = await page.locator('.me-sign').evaluateAll((els) => {
+            const frame = document.querySelector('.me-signs-viewport')!.getBoundingClientRect()
+            return els.filter((el) => {
+              const box = el.getBoundingClientRect()
+              return box.left >= frame.left - 2 && box.right <= frame.right + 2
+            }).length
+          })
+          expect(inView).toBe(4)
+          await expect(page.locator('.me-signs-controls')).toBeVisible()
+        } else {
+          const lefts = await cards.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)))
+          expect(new Set(lefts).size).toBe(2)
+          await expect(page.locator('.me-signs-controls')).toBeHidden()
+        }
+      })
+    }
+  })
+}
+
+test.describe('memory pages Virginia wording', () => {
+  test('the Virginia page never says board-certified in its FAQ', async ({ page }) => {
+    await page.goto('/memory-specialist-virginia')
+    const faq = page.locator('.me-faq')
+    for (const button of await faq.locator('.faq-accordion button').all()) {
+      await button.click()
+      await expect(faq.locator('article.open p')).not.toContainText(/board-certified|top 2%/)
+    }
+    await faq.getByRole('button', { name: 'What kind of specialist will I see?' }).click()
+    await expect(faq.locator('article.open p')).toHaveText('You would see a clinician licensed in Virginia who specializes in memory and thinking changes.')
+  })
+
+  test('the near-me page shows Maryland wording, and Virginia wording to Virginia visitors', async ({ page }) => {
+    await page.goto('/memory-doctor-near-me')
+    await page.locator('.me-faq').getByRole('button', { name: 'What kind of specialist will I see?' }).click()
+    await expect(page.locator('.me-faq article.open p')).toContainText('board-certified neurology doctor')
+    await page.goto(`/memory-doctor-near-me?utm_campaign=${VIRGINIA_CAMPAIGN}`)
+    await page.locator('.me-faq').getByRole('button', { name: 'What kind of specialist will I see?' }).click()
+    await expect(page.locator('.me-faq article.open p')).toHaveText('You would see a clinician licensed in Virginia who specializes in memory and thinking changes.')
   })
 })

@@ -42,7 +42,7 @@ export function StepsSection({ steps, toneClass }: { steps: ServicePageContent['
     <section className={`section ${toneClass}`} id="steps">
       <div className="sp-column">
         <div className="section-intro">
-          <p className="eyebrow">{steps.eyebrow}</p>
+          {steps.eyebrow && <p className="eyebrow">{steps.eyebrow}</p>}
           <h2>{steps.title}</h2>
         </div>
         <ol className="sp-steps">

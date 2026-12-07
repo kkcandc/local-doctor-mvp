@@ -132,7 +132,8 @@ for (const slug of slugs) {
 }
 
 test('the other landing pages keep the minimal header and the shared layout', async ({ page }) => {
-  for (const path of ['/alzheimers-doctor-maryland', '/alzheimers-second-opinion']) {
+  // The memory and Alzheimer's doctor pages moved to the main-site layout, so they are not in this list.
+  for (const path of ['/dementia-test-online', '/alzheimers-second-opinion']) {
     await page.goto(path)
     await expect(page.locator('.site-header-minimal')).toHaveCount(1)
     await expect(page.locator('.landing-hero')).toHaveCount(1)

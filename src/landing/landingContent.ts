@@ -16,9 +16,21 @@ import type { LandingSlug } from './landingMeta'
 export type LandingCard = { title: string; copy: string; label?: string }
 export type LandingStep = { title: string; copy: string }
 export type LandingColumn = { title: string; items: string[]; ctaLocation?: string; ctaContext?: string }
-export type LandingFaq = [question: string, answer: string]
+// vaAnswer is shown instead of answer to Virginia visitors, for state-neutral pages (memory-doctor-near-me).
+export type LandingFaq = [question: string, answer: string, vaAnswer?: string]
 
 export type LandingSection =
+  // Memory pages: the signs cards from SignsCarousel.tsx (a roulette on desktop, small cards in rows of 2 on a phone).
+  | { kind: 'signs'; id?: string; title: string; intro: string }
+  // Memory pages: the cognitive evaluation service page's "What to expect" steps under a new title.
+  | { kind: 'meetDoctor'; title: string }
+  // Memory pages: the cognitive evaluation service page's "Who it is for" card under a new eyebrow.
+  | { kind: 'fit'; eyebrow: string }
+  // Memory pages: a centered heading, the phone line, and the Typeform embed (TypeformEmbed.tsx).
+  | { kind: 'typeform'; id?: string; title: string }
+  // Memory pages: the page's short FAQ (page.faqs) placed here, every question closed, no "FAQ" label (FaqSection).
+  // Pages without this section get the usual FAQ after their sections.
+  | { kind: 'faq'; id?: string }
   | { kind: 'cards'; id?: string; eyebrow: string; title: string; intro?: string; items: LandingCard[]; columns?: 2 | 3 | 4 }
   | { kind: 'steps'; id?: string; eyebrow: string; title: string; intro?: string; steps: LandingStep[] }
   | { kind: 'checklist'; id?: string; eyebrow: string; title: string; intro?: string; items: string[]; note?: string }
@@ -44,6 +56,8 @@ export type LandingPageContent = {
   sections: LandingSection[]
   faqTitle: string
   faqs: LandingFaq[]
+  // False drops the "Who you will see" practice facts block on this page.
+  practiceFacts?: boolean
   closing: { title: string; copy: string }
   related: LandingSlug[]
 }
@@ -126,6 +140,55 @@ const prepareChecklist = [
   'Recent test results or visit notes, if you have them',
   'The questions you and your family want to ask',
 ]
+
+// The memory pages (memory-specialist-maryland, memory-specialist-virginia, memory-doctor-near-me) share one
+// layout under the hero, built from the /memory-evaluation sections (the signs cards are in SignsCarousel.tsx):
+// signs of memory and thinking issues, who you will meet, who is a good fit, a short FAQ, and a "not sure"
+// Typeform. Everything below the hero is the same on all three except these words.
+const memorySigns = {
+  title: 'What are signs of memory & thinking issues',
+  intro:
+    'You may dismiss minor memory and thinking issues at first. These changes could become more common and progress over time and could be due to many reasons. A full evaluation by our specialists will get you tailored guidance on what is best for you.',
+}
+
+function memorySections(meetTitle: string): LandingSection[] {
+  return [
+    { kind: 'signs', id: 'signs', ...memorySigns },
+    { kind: 'meetDoctor', title: meetTitle },
+    { kind: 'fit', eyebrow: 'Who is a good fit' },
+    { kind: 'faq' },
+    { kind: 'typeform', id: 'not-sure', title: 'Not sure if this care is right for you?' },
+  ]
+}
+
+const memoryFaqs = {
+  visit: [
+    'Is a virtual visit needed?',
+    'Yes, you need to speak with doctor on a virtual visit to review symptoms, history, medications, and any prior results to explain what they mean and what to do next.',
+  ],
+  how: [
+    'How does the virtual visit take place?',
+    "To join the virtual visit we will provide you with a video link that you will click at the time of the visit from a laptop or mobile phone of your choice. The link will then provide step by step instructions on what exactly to do to join the visit. Don't worry, we have a human from our care team on stand by at all times to help ensure it goes smoothly.",
+  ],
+  family: [
+    'Can a family member join the visit?',
+    'Yes, and we prefer it for the first visit. Family members and caregivers can add details you might not think to mention, and hear the plan for themselves.',
+  ],
+  insurance: [
+    'Will insurance cover this?',
+    'We will be providing one free evaluation per person, so insurance would not be billed or needed for that visit. Any testing that is needed outside of that visit could go through your insurance, but that transaction would be directly between you and the labwork or imaging center you choose (Local Doctor would not be involved in that transaction).',
+  ],
+} satisfies Record<string, LandingFaq>
+
+const specialistAnswer =
+  'You would see a board-certified neurology doctor who specializes in memory and thinking changes. We boast some of the top doctors in the country, all of whom are rigorously vetted and in the top 2% of their field.'
+// Virginia: the neurologist named on the site is licensed in Maryland, so no board-certified or ranking claim.
+const specialistAnswerVa = 'You would see a clinician licensed in Virginia who specializes in memory and thinking changes.'
+
+const memoryFaqsMd: LandingFaq[] = [['What kind of specialist will I see?', specialistAnswer], memoryFaqs.visit, memoryFaqs.how, memoryFaqs.family, memoryFaqs.insurance]
+const memoryFaqsVa: LandingFaq[] = [['What kind of specialist will I see?', specialistAnswerVa], memoryFaqs.visit, memoryFaqs.how, memoryFaqs.family, memoryFaqs.insurance]
+// State-neutral page: Maryland wording, with the Virginia wording shown to Virginia visitors.
+const memoryFaqsNearMe: LandingFaq[] = [['What kind of specialist will I see?', specialistAnswer, specialistAnswerVa], memoryFaqs.visit, memoryFaqs.how, memoryFaqs.family, memoryFaqs.insurance]
 
 export const landingPages: Record<LandingSlug, LandingPageContent> = {
   'dementia-evaluation': {
@@ -461,68 +524,10 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
       title: 'Near you, honestly',
       items: [...mdTrustFacts],
     },
-    sections: [
-      {
-        kind: 'split',
-        eyebrow: 'Online and nearby',
-        title: 'What happens by video, and what happens near you.',
-        columns: [
-          {
-            title: 'By phone or video',
-            items: [
-              'The eligibility call with our team',
-              'Your visit with the neurology specialist, about an hour',
-              'Your follow-up visit to review results and options',
-            ],
-          },
-          {
-            title: 'In person, near you',
-            items: [
-              'Blood work at a local Quest or LabCorp location, if ordered',
-              'MRI or other imaging at a local imaging center, if ordered',
-              'Treatment at a local site, only if it is appropriate and you choose it',
-            ],
-          },
-        ],
-      },
-      {
-        kind: 'cards',
-        eyebrow: 'Getting ready for a video visit',
-        title: 'A few things make the visit go smoothly.',
-        columns: 4,
-        items: [
-          { title: 'A device with video and audio', copy: 'A phone, tablet, or computer with a working camera and microphone.' },
-          { title: 'A strong connection', copy: 'Reliable Wi-Fi or data service so the video stays clear.' },
-          { title: 'A private, quiet room', copy: 'Somewhere you can talk openly without being overheard.' },
-          { title: 'Someone you trust', copy: 'A family member or care partner, if you would like one to join.' },
-        ],
-      },
-      {
-        kind: 'callout',
-        tone: 'note',
-        title: 'Looking for memory care housing or a day program?',
-        copy: 'Local Doctor is a medical evaluation service, not a memory-care community, assisted living facility, or adult day program. If day-to-day care is what your family needs, the team can suggest other resources when appropriate.',
-      },
-      {
-        kind: 'steps',
-        eyebrow: 'How to start',
-        title: 'Booking a virtual memory visit.',
-        steps: [
-          { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call us.' },
-          { title: 'Eligibility call', copy: 'Our team calls to review concerns, history, medications, and insurance before the visit.' },
-          { title: 'Join your video visit', copy: 'You get a confirmation and reminders with the link to join.' },
-        ],
-      },
-      { kind: 'midCta', title: 'Book a visit with a memory specialist.', copy: 'Pick an open time on our calendar. Our team calls to review your history and insurance before the visit.' },
-    ],
+    sections: memorySections('Meet your new memory specialist'),
+    practiceFacts: false,
     faqTitle: 'Memory specialist questions.',
-    faqs: [
-      ['Is there a Local Doctor office near me?', 'No. Local Doctor is a virtual practice. Your specialist visit happens by video from home, and only ordered tests take place in person at sites near you.'],
-      ['What kind of specialist will I see?', 'A board-certified neurologist licensed in Maryland. The clinicians who may see patients are listed on our Contact page.'],
-      ['Do I have to travel for tests?', 'Only if tests are ordered. Labs and imaging are scheduled at local sites, such as a Quest or LabCorp location or an imaging center near you.'],
-      ['Can I call instead of booking online?', 'Yes. Call or text our team at the number on this page and we will take it from there.'],
-      ['Do you accept insurance?', 'The team verifies your insurance during the eligibility call, before the visit, so you know where you stand.'],
-    ],
+    faqs: memoryFaqsMd,
     closing: { title: 'See a memory specialist without leaving home.', copy: 'Book a virtual visit, or call our team with questions first.' },
     related: ['memory-doctor-near-me', 'alzheimers-doctor-maryland', 'memory-evaluation', 'dementia-evaluation'],
   },
@@ -621,68 +626,10 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
       title: 'Near you, honestly',
       items: [...vaTrustFacts],
     },
-    sections: [
-      {
-        kind: 'split',
-        eyebrow: 'Online and nearby',
-        title: 'What happens by video, and what happens near you.',
-        columns: [
-          {
-            title: 'By phone or video',
-            items: [
-              'The eligibility call with our team',
-              'Your visit with the neurology specialist, about an hour',
-              'Your follow-up visit to review results and options',
-            ],
-          },
-          {
-            title: 'In person, near you',
-            items: [
-              'Blood work at a local Quest or LabCorp location, if ordered',
-              'MRI or other imaging at a local imaging center, if ordered',
-              'Treatment at a local site, only if it is appropriate and you choose it',
-            ],
-          },
-        ],
-      },
-      {
-        kind: 'cards',
-        eyebrow: 'Getting ready for a video visit',
-        title: 'A few things make the visit go smoothly.',
-        columns: 4,
-        items: [
-          { title: 'A device with video and audio', copy: 'A phone, tablet, or computer with a working camera and microphone.' },
-          { title: 'A strong connection', copy: 'Reliable Wi-Fi or data service so the video stays clear.' },
-          { title: 'A private, quiet room', copy: 'Somewhere you can talk openly without being overheard.' },
-          { title: 'Someone you trust', copy: 'A family member or care partner, if you would like one to join.' },
-        ],
-      },
-      {
-        kind: 'callout',
-        tone: 'note',
-        title: 'Looking for memory care housing or a day program?',
-        copy: 'Local Doctor is a medical evaluation service, not a memory-care community, assisted living facility, or adult day program. If day-to-day care is what your family needs, the team can suggest other resources when appropriate.',
-      },
-      {
-        kind: 'steps',
-        eyebrow: 'How to start',
-        title: 'Booking a virtual memory visit.',
-        steps: [
-          { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call us.' },
-          { title: 'Eligibility call', copy: 'Our team calls to review concerns, history, medications, and insurance before the visit.' },
-          { title: 'Join your video visit', copy: 'You get a confirmation and reminders with the link to join.' },
-        ],
-      },
-      { kind: 'midCta', title: 'Book a visit with a memory specialist.', copy: 'Pick an open time on our calendar. Our team calls to review your history and insurance before the visit.' },
-    ],
+    sections: memorySections('Meet your new memory specialist'),
+    practiceFacts: false,
     faqTitle: 'Memory specialist questions.',
-    faqs: [
-      ['Is there a Local Doctor office near me?', 'No. Local Doctor is a virtual practice. Your specialist visit happens by video from home, and only ordered tests take place in person at sites near you.'],
-      ['What kind of specialist will I see?', 'A clinician licensed in Virginia. The clinicians who may see patients are listed on our Contact page.'],
-      ['Do I have to travel for tests?', 'Only if tests are ordered. Labs and imaging are scheduled at local sites, such as a Quest or LabCorp location or an imaging center near you.'],
-      ['Can I call instead of booking online?', 'Yes. Call or text our team at the number on this page and we will take it from there.'],
-      ['Do you accept insurance?', 'The team verifies your insurance during the eligibility call, before the visit, so you know where you stand.'],
-    ],
+    faqs: memoryFaqsVa,
     closing: { title: 'See a memory specialist without leaving home.', copy: 'Book a virtual visit, or call our team with questions first.' },
     related: ['memory-doctor-near-me', 'alzheimers-doctor-virginia', 'memory-evaluation', 'dementia-evaluation'],
   },
@@ -860,77 +807,15 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     h1: 'See a memory doctor from home',
     subhead: 'Need a memory doctor near me in Maryland or Virginia? The visit comes to you by video. A board-certified neurologist reviews symptoms and history and explains what comes next.',
     lede: 'You leave with a plan: what testing to do at sites near you, what options may fit, and how to move forward. Medicare accepted, no referral needed.',
-    heroSecondary: { label: 'What near you means here', href: '#what-near-you-means' },
+    heroSecondary: { label: 'Signs of memory and thinking changes', href: '#signs' },
     facts: {
       title: 'Near you, from home',
       items: [...trustFacts],
     },
-    sections: [
-      {
-        kind: 'cards',
-        id: 'what-near-you-means',
-        eyebrow: 'Why people search near me',
-        title: 'Convenient means the visit comes to you.',
-        intro: 'Near me is about not having to travel for the appointment. For this visit, you stay home. You need to be located in Maryland or Virginia during the video visit, because the clinician must be licensed in the state where the patient is.',
-        columns: 2,
-        items: [
-          { title: 'Memory doctor near me', copy: 'A neurology clinician reviews memory changes with you by video. You do not drive to an office for that visit.' },
-          { title: 'Dementia doctor near me', copy: 'The same virtual visit covers dementia concerns, your history, and what testing, if any, should come next.' },
-          { title: "Alzheimer's doctor near me", copy: "Questions about Alzheimer's start with a specialist visit by video. Further testing is ordered only when the clinician thinks it will help." },
-          { title: 'Neurologist for memory near me', copy: 'You meet a neurology clinician licensed in your state (Maryland or Virginia). Local Doctor does not run a walk-in clinic in your city.' },
-        ],
-      },
-      {
-        kind: 'split',
-        eyebrow: 'Video and local',
-        title: 'What happens at home, and what happens near you.',
-        columns: [
-          {
-            title: 'From home, by video',
-            items: [
-              'The eligibility call with our team',
-              'Your visit with the neurology specialist, about an hour',
-              'Your follow-up visit to review results and options',
-            ],
-          },
-          {
-            title: 'In person, near you',
-            items: [
-              'Blood work at a local Quest or LabCorp location, if ordered',
-              'MRI or other imaging at a local imaging center, if ordered',
-              'Treatment at a local site, only if it is appropriate and you choose it',
-            ],
-          },
-        ],
-      },
-      {
-        kind: 'callout',
-        tone: 'note',
-        title: 'This is a medical visit, not a clinic you can walk into.',
-        copy: 'Local Doctor does not have a local office, and it is not a memory-care community or day program. The doctor sees you online from home. If day-to-day care is what your family needs, the team can suggest other resources when appropriate.',
-      },
-      {
-        kind: 'steps',
-        eyebrow: 'How to start',
-        title: 'See a memory doctor without leaving home.',
-        steps: [
-          { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call the number on this page.' },
-          { title: 'Eligibility call', copy: 'We review concerns, history, medications, and insurance, and confirm whether a visit fits.' },
-          { title: 'Video visit from home', copy: 'About an hour with a neurology specialist. A family member or care partner is welcome to join.' },
-          { title: 'Local testing only if ordered', copy: 'If the plan includes labs or imaging, you schedule those at sites near you, then review results at a follow-up.' },
-        ],
-      },
-      { kind: 'midCta', title: 'See a memory doctor from home.', copy: 'Choose a time that works for you. Our team calls to review your history and insurance before the visit.' },
-    ],
+    sections: memorySections('Meet your new memory doctor'),
+    practiceFacts: false,
     faqTitle: 'Memory doctor near you questions.',
-    faqs: [
-      ['Is there a memory doctor office near me?', 'No. Local Doctor is a virtual practice. Your specialist visit happens by video from home. Only ordered tests take place in person, at labs or imaging centers near you.'],
-      ['Which states do you serve?', 'You need to be located in Maryland or Virginia during the visit, because the clinician must be licensed in the state where the patient is. Virtual visits are not available in other states at this time.'],
-      ['Will I have to drive at all?', 'Not for the visit with the specialist. If labs or imaging are ordered, those appointments are at local sites, such as a Quest or LabCorp location or an imaging center near you.'],
-      ['What kind of doctor will I see?', 'In Maryland, a board-certified neurologist licensed in Maryland. In Virginia, a clinician licensed in Virginia. The clinicians who may see patients are listed on our Contact page.'],
-      ['Do I need a referral?', 'No referral is needed. Pick a visit time or call our team, and we review eligibility and insurance with you before the visit.'],
-      ['Can a family member join?', 'Yes. A spouse, adult child, or other loved one can book the visit and join the video visit with the patient.'],
-    ],
+    faqs: memoryFaqsNearMe,
     closing: { title: 'See a memory doctor without leaving home.', copy: 'Pick an open visit time or call our team. We confirm eligibility and insurance with you before the visit.' },
     related: ['memory-specialist-maryland', 'alzheimers-doctor-maryland', 'memory-evaluation'],
   },

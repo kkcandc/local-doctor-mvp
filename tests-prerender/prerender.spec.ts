@@ -246,7 +246,7 @@ test.describe('before JavaScript runs', () => {
   test('a landing page shows its hero, sections, and FAQ', async ({ page }) => {
     await page.goto('/memory-doctor-near-me')
     await expect(page.locator('.landing-hero h1, .landing-hero-redesign h1')).toBeVisible()
-    await expect(page.locator('.landing-faq')).toBeVisible()
+    await expect(page.locator('.me-faq')).toBeVisible()
     await expect(page.locator('footer')).toBeVisible()
   })
 })

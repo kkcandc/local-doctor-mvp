@@ -36,7 +36,7 @@ const stickyCases: StickyCase[] = [
     stops:
       isEvaluationLandingSlug(slug)
         ? ['.memory-eval .me-hero-actions', '.memory-eval .me-form-section', '.footer']
-        : ['.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.landing-closing', '.footer'],
+        : ['.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.me-form-section', '.landing-closing', '.footer'],
   })),
 ]
 
@@ -252,8 +252,11 @@ for (const [name, use] of [['desktop', desktop], ['mobile', mobile]] as const) {
   test.describe(`${name} section CTAs and copy`, () => {
     test.use(use)
 
-    // The evaluation pages have no steps CTA: their steps section is the service page one.
-    for (const slug of landingSlugs.filter((landing) => !isEvaluationLandingSlug(landing))) {
+    // The evaluation pages have no steps CTA: their steps section is the service page one. The memory pages
+    // (memory-specialist-*, memory-doctor-near-me) swap the booking steps for "Meet your new memory doctor", the same
+    // steps section, so they have no steps CTA either.
+    const memoryLayoutSlugs: string[] = ['memory-specialist-maryland', 'memory-specialist-virginia', 'memory-doctor-near-me']
+    for (const slug of landingSlugs.filter((landing) => !isEvaluationLandingSlug(landing) && !memoryLayoutSlugs.includes(landing))) {
       test(`/${slug} steps CTAs use the page label and destination`, async ({ page }) => {
           await page.goto(`/${slug}${clickQuery}`)
         const stepsCtas = page.locator('.landing-section-cta [data-cta-location="steps"]')

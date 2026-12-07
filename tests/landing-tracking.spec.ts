@@ -199,7 +199,7 @@ for (const route of trackedRoutes) {
             ? redesignHero.ctaNote
             : (route.endsWith('-virginia') ? 'Care from a clinician licensed in Virginia.' : 'Board-certified neurologist.') + ' We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.',
         )
-        await expect(landing).toContainText(/no referral needed/i)
+        await expect(landing).toContainText(redesigned ? /referral needed/i : /no referral needed/i)
       }
 
       const hero = landing.locator('[data-cta-location="hero"]')

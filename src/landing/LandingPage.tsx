@@ -8,7 +8,12 @@ import { useLocationSearch } from '../hydration'
 import { StickyCta } from '../StickyCta'
 import { CallbackForm } from '../callback/CallbackForm'
 import { useAdCopy, useStateWords } from './useAdHeadline'
+import { clientState } from './adHeadlines'
 import { StateWords } from './StateWords'
+import { SignsCarousel } from './SignsCarousel'
+import { TypeformBox } from './TypeformEmbed'
+import { FaqSection, FitSection, StepsSection } from '../services/sections'
+import { cognitiveEvaluationFit, cognitiveEvaluationSteps } from '../services/cognitiveEvaluationSections'
 import { stateFromSlug, type ClinicState } from '../clinicPhones'
 import { adCopyConfig, stateWords } from './adHeadlines'
 import { PracticeFacts } from './PracticeFacts'
@@ -22,6 +27,8 @@ import {
   type LandingSection,
 } from './landingContent'
 import { isMemoryRedesignSlug, type LandingSlug } from './landingMeta'
+import '../services/servicePage.css'
+import './memoryEvaluation.css'
 import './landing.css'
 import { redesignHero } from './redesignHero'
 
@@ -176,6 +183,9 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
   const search = useLocationSearch()
   const destination = resolveDestination(landingDestinations[page.funnel])
   const { tones, next: faqTone } = sectionTones(page.sections)
+  const showFacts = showPracticeFacts && page.practiceFacts !== false
+  // The memory pages place their own short FAQ among the sections, so the usual one after them is skipped.
+  const hasFaqSection = page.sections.some((section) => section.kind === 'faq')
   const redesigned = isMemoryRedesignSlug(slug)
   const cta = (location: string, variant?: 'primary' | 'secondary' | 'accent', describedBy?: string, label = page.ctaLabel) => (
     <GetStartedLink
@@ -217,6 +227,64 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
             <p id={`${midId}-copy`}>{section.copy}</p>
           </div>
           {cta('mid_page', 'accent', `${midId}-title ${midId}-copy`)}
+        </section>
+      )
+    }
+
+    // The memory pages (signs, meetDoctor, fit, faq, typeform) use the same sections as /memory-evaluation
+    // (src/services/sections.tsx, SignsCarousel.tsx, TypeformEmbed.tsx), with the same words and styles.
+    if (section.kind === 'signs') {
+      return (
+        <section className={`section ${tone} me-signs-section`} key={key} id={section.id}>
+          <div className="sp-wide">
+            <div className="section-intro me-centered">
+              <h2>{section.title}</h2>
+              <p>{section.intro}</p>
+            </div>
+            <SignsCarousel />
+          </div>
+        </section>
+      )
+    }
+
+    if (section.kind === 'meetDoctor') {
+      return <StepsSection key={key} steps={{ ...cognitiveEvaluationSteps, eyebrow: '', title: section.title }} toneClass={tone} />
+    }
+
+    if (section.kind === 'fit') {
+      return <FitSection key={key} fit={{ ...cognitiveEvaluationFit, eyebrow: section.eyebrow }} toneClass={tone} />
+    }
+
+    if (section.kind === 'faq') {
+      // The Virginia wording shows only to Virginia visitors. Answers are on the page only after a tap, so this cannot mismatch the prerender.
+      const faqs = page.faqs.map(([question, answer, vaAnswer]) => ({ question, answer: [clientState(slug) === 'VA' && vaAnswer ? vaAnswer : answer] }))
+      return (
+        <FaqSection
+          key={key}
+          idPrefix={slug}
+          faqs={faqs}
+          toneClass={tone}
+          richText={(parts) => parts.map((part) => (typeof part === 'string' ? part : part.text))}
+          initialOpen={-1}
+          eyebrow=""
+          title={page.faqTitle}
+          className="me-faq"
+        />
+      )
+    }
+
+    if (section.kind === 'typeform') {
+      return (
+        <section className={`section ${tone} me-form-section`} key={key} id={section.id}>
+          <div className="sp-wide">
+            <div className="section-intro me-centered">
+              <h2>{section.title}</h2>
+              <p>
+                Call or text us now at <a href={phone.href}>{phone.display}</a> or fill out the form below and we will let you know if you&apos;re a good fit.
+              </p>
+            </div>
+            <TypeformBox />
+          </div>
         </section>
       )
     }
@@ -378,9 +446,9 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
 
       {page.sections.map(renderSection)}
 
-      {showPracticeFacts && <PracticeFacts slug={slug} tone={faqTone} onOpenPath={onOpenPath} />}
+      {showFacts && <PracticeFacts slug={slug} tone={faqTone} onOpenPath={onOpenPath} />}
 
-      <LandingFaqSection title={page.faqTitle} faqs={page.faqs} showEyebrow={!redesigned} tone={showPracticeFacts ? (faqTone === 'white' ? 'ivory' : 'white') : faqTone} />
+      {!hasFaqSection && <LandingFaqSection title={page.faqTitle} faqs={page.faqs} showEyebrow={!redesigned} tone={showFacts ? (faqTone === 'white' ? 'ivory' : 'white') : faqTone} />}
 
       <section className="conversion-panel landing-closing">
         <div>
@@ -423,7 +491,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
         href={destinationHref(destination, search)}
         describedBy={`${slug}-reassurance`}
         anchorSelector={`.landing-page[data-landing="${slug}"] ${redesigned ? '.landing-hero-buttons' : '.landing-hero-form'}`}
-        stopSelectors={['.landing-hero-actions', '.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.landing-closing', '.footer']}
+        stopSelectors={['.landing-hero-actions', '.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.me-form-section', '.landing-closing', '.footer']}
         onClick={(event) => {
           if (destination.kind === 'external') {
             onTrackCta('sticky_mobile', page.ctaLabel)
