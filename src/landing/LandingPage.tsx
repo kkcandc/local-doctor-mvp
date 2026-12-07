@@ -29,11 +29,11 @@ import {
   type LandingPageContent,
   type LandingSection,
 } from './landingContent'
-import { isMemoryRedesignSlug, type LandingSlug } from './landingMeta'
+import { isCompactHeroSlug, isMemoryRedesignSlug, type LandingSlug } from './landingMeta'
 import '../services/servicePage.css'
 import './memoryEvaluation.css'
 import './landing.css'
-import { redesignHero } from './redesignHero'
+import { heroCtaLabel, redesignHero } from './redesignHero'
 
 function destinationHref(destination: CtaDestination, search: string) {
   if (destination.kind === 'evaluation') return pathWithAdsParams(evaluationPath, search)
@@ -190,6 +190,9 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
   // The memory pages place their own short FAQ among the sections, so the usual one after them is skipped.
   const hasFaqSection = page.sections.some((section) => section.kind === 'faq' || section.kind === 'alzFaq')
   const redesigned = isMemoryRedesignSlug(slug)
+  const compact = isCompactHeroSlug(slug)
+  // The evaluation-form pages lead with "Get an answer now" and offer booking as a text link, not the appointments note.
+  const evaluationHero = redesigned && page.funnel === 'evaluationForm'
   const cta = (location: string, variant?: 'primary' | 'secondary' | 'accent', describedBy?: string, label = page.ctaLabel) => (
     <GetStartedLink
       destination={destination}
@@ -286,9 +289,10 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
               <h2>{section.title}</h2>
               <p>{section.intro}</p>
             </div>
-            <div className="landing-cards cols-3">
+            <div className={`landing-cards cols-${section.columns ?? 3}`}>
               {section.items.map((card) => (
                 <article key={card.title}>
+                  {card.label && <span className="landing-card-label">{card.label}</span>}
                   <h3>{card.title}</h3>
                   <p>{card.copy}</p>
                 </article>
@@ -297,6 +301,15 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
           </div>
         </section>
       )
+    }
+
+    if (section.kind === 'stepList') {
+      return <StepsSection key={key} steps={{ eyebrow: '', title: section.title, items: section.steps }} toneClass={tone} />
+    }
+
+    if (section.kind === 'fitList') {
+      const { eyebrow, title, copy, items, note } = section
+      return <FitSection key={key} fit={{ eyebrow, title, copy, items, note }} toneClass={tone} />
     }
 
     if (section.kind === 'alzSteps') {
@@ -429,7 +442,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
   return (
     <div className="landing-page" data-landing={slug} data-hero={redesigned ? 'redesign' : undefined}>
       {redesigned ? (
-        <section className="landing-hero-redesign">
+        <section className={`landing-hero-redesign${compact ? ' landing-hero-compact' : ''}`}>
           <img
             className="landing-hero-photo"
             src="/assets/hero-home-family.webp"
@@ -442,12 +455,24 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
           <div className="landing-hero-content">
             <h1 data-ad-h1="" data-ad-state={pageState}>{h1}</h1>
             <p className="landing-subhead" {...(adSubhead ? { 'data-ad-subhead': '' } : { 'data-ad-words': '' })}>{subhead}</p>
-            <CheckItems items={redesignHero.bullets} className="landing-hero-bullets" />
+            <CheckItems items={page.heroBullets ?? redesignHero.bullets} className="landing-hero-bullets" slug={slug} stateWords={Boolean(page.heroBullets)} />
             <div className="landing-hero-actions">
               <div className="landing-hero-buttons">
-                {cta('hero', 'primary', `${slug}-reassurance`, redesignHero.ctaLabel)}
-                <p className="landing-reassurance landing-appointments" id={`${slug}-reassurance`}>{redesignHero.ctaNote}</p>
+                {cta('hero', 'primary', evaluationHero ? undefined : `${slug}-reassurance`, heroCtaLabel(page))}
+                {!evaluationHero && <p className="landing-reassurance landing-appointments" id={`${slug}-reassurance`}>{redesignHero.ctaNote}</p>}
                 <PhoneLink slug={slug} />
+                {page.secondaryLink && (
+                  <div className="landing-hero-book">
+                    <GetStartedLink
+                      destination={{ kind: 'intake' }}
+                      location={page.secondaryLink.location}
+                      label={page.secondaryLink.label}
+                      onStart={onStart}
+                      onTrackCta={onTrackCta}
+                      variant="text"
+                    />
+                  </div>
+                )}
               </div>
             </div>
             <ul className="landing-trust-pills" aria-label="Why people choose Local Doctor">
@@ -552,7 +577,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
         chatbotGutter={chatbotGutter}
         label={page.ctaLabel}
         href={destinationHref(destination, search)}
-        describedBy={`${slug}-reassurance`}
+        describedBy={evaluationHero ? undefined : `${slug}-reassurance`}
         anchorSelector={`.landing-page[data-landing="${slug}"] ${redesigned ? '.landing-hero-buttons' : '.landing-hero-form'}`}
         stopSelectors={['.landing-hero-actions', '.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.me-form-section', '.landing-closing', '.footer']}
         onClick={(event) => {

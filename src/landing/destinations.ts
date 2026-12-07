@@ -2,10 +2,11 @@
   Where each landing page's primary button goes.
 
   Most funnels use the /get-started scheduler (the Calendly embed). evaluationForm is the
-  exception: /dementia-evaluation, /alzheimers-evaluation, /memory-evaluation and
-  /alzheimers-blood-test send their primary buttons to /evaluation, which embeds the evaluation
-  Typeform on this site so its start and submit can be measured (src/EvaluationPage.tsx).
-  /alzheimers-blood-test also has a secondary "See open visit times" link to /get-started.
+  exception: /dementia-evaluation, /alzheimers-evaluation, /memory-evaluation,
+  /alzheimers-blood-test, /dementia-test-online and /how-is-dementia-diagnosed send their primary
+  buttons to /evaluation, which embeds the evaluation Typeform on this site so its start and submit
+  can be measured (src/EvaluationPage.tsx). The last three also have an "Or book a specialist now"
+  link to /get-started.
   To point another funnel at an external form, change its entry below to
   { kind: 'external', href: 'https://...' }. To move a single page, give it its own
   funnel key rather than flipping a shared one.
@@ -13,7 +14,8 @@
   Constraints:
   - An external form cannot be measured. Prefer the on-site /evaluation page.
   - /dementia-test-online states that no online screening tool is offered. Revise
-    that copy in landingContent.ts before pointing onlineScreening at a screener.
+    that copy in landingContent.ts before pointing it at a screener. The onlineScreening funnel is
+    kept for that but no page uses it now.
   - Only https URLs on an allowed host are accepted for external forms; anything else
     falls back to the scheduler so a typo can never produce a dead or off-site button.
 */
