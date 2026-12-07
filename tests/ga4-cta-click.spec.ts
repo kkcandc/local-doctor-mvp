@@ -1,4 +1,6 @@
-import { expect, test } from './fixtures'
+// Uses the real gtag.js on purpose: it asserts on the g/collect request that script builds, so it
+// must not use the gtag-stubbing test from ./fixtures.
+import { expect, test } from '@playwright/test'
 import { DEFAULT_GOOGLE_ADS_LEAD_LABEL, DEFAULT_GOOGLE_ADS_PHONE_LABEL } from '../src/analytics/googleAdsConfig'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { landingPages } from '../src/landing/landingContent'
