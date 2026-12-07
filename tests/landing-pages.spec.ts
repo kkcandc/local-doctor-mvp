@@ -1,6 +1,7 @@
 import { gunzipSync } from 'node:zlib'
 import { mkdirSync } from 'node:fs'
-import { expect, test, type Locator, type Page, type Request } from '@playwright/test'
+import { expect, test } from './fixtures'
+import type { Locator, Page, Request } from '@playwright/test'
 import { isAllowedExternalHref, landingDestinations, resolveDestination } from '../src/landing/destinations'
 import { landingPages } from '../src/landing/landingContent'
 import { landingHtml } from '../src/landing/landingHtml'

@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '../tests/fixtures'
+import type { Page } from '@playwright/test'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { EVALUATION_FORM_ID } from '../src/evaluationForm'
 import { landingMeta, landingSlugs } from '../src/landing/landingMeta'

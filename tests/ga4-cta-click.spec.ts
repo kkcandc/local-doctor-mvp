@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { DEFAULT_GOOGLE_ADS_LEAD_LABEL, DEFAULT_GOOGLE_ADS_PHONE_LABEL } from '../src/analytics/googleAdsConfig'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { landingPages } from '../src/landing/landingContent'
