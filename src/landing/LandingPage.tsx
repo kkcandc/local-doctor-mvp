@@ -14,6 +14,9 @@ import { SignsCarousel } from './SignsCarousel'
 import { TypeformBox } from './TypeformEmbed'
 import { FaqSection, FitSection, StepsSection } from '../services/sections'
 import { cognitiveEvaluationFit, cognitiveEvaluationSteps } from '../services/cognitiveEvaluationSections'
+import { alzheimersEvaluationFit, alzheimersEvaluationSteps } from '../services/alzheimersEvaluationSections'
+import { contentForState } from '../services/stateCopy'
+import { evaluationFaqs } from './evaluationLandingContent'
 import { stateFromSlug, type ClinicState } from '../clinicPhones'
 import { adCopyConfig, stateWords } from './adHeadlines'
 import { PracticeFacts } from './PracticeFacts'
@@ -185,7 +188,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
   const { tones, next: faqTone } = sectionTones(page.sections)
   const showFacts = showPracticeFacts && page.practiceFacts !== false
   // The memory pages place their own short FAQ among the sections, so the usual one after them is skipped.
-  const hasFaqSection = page.sections.some((section) => section.kind === 'faq')
+  const hasFaqSection = page.sections.some((section) => section.kind === 'faq' || section.kind === 'alzFaq')
   const redesigned = isMemoryRedesignSlug(slug)
   const cta = (location: string, variant?: 'primary' | 'secondary' | 'accent', describedBy?: string, label = page.ctaLabel) => (
     <GetStartedLink
@@ -273,6 +276,65 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
       )
     }
 
+    // The Alzheimer's doctor pages: the Alzheimer's evaluation service page's steps, fit card, and FAQs, with
+    // Virginia wording on the Virginia page ("neurologist" becomes "clinician", see stateCopy.ts).
+    if (section.kind === 'doctors') {
+      return (
+        <section className={`section ${tone} me-doctors-section`} key={key} id={section.id}>
+          <div className="sp-wide">
+            <div className="section-intro me-centered">
+              <h2>{section.title}</h2>
+              <p>{section.intro}</p>
+            </div>
+            <div className="landing-cards cols-3">
+              {section.items.map((card) => (
+                <article key={card.title}>
+                  <h3>{card.title}</h3>
+                  <p>{card.copy}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    if (section.kind === 'alzSteps') {
+      const steps = contentForState({ ...alzheimersEvaluationSteps, eyebrow: '', title: section.title }, pageState ?? 'MD')
+      return <StepsSection key={key} steps={steps} toneClass={tone} />
+    }
+
+    if (section.kind === 'alzFit') {
+      const fit = contentForState({ ...alzheimersEvaluationFit, eyebrow: section.eyebrow }, pageState ?? 'MD')
+      return <FitSection key={key} fit={fit} toneClass={tone} />
+    }
+
+    if (section.kind === 'alzFaq') {
+      return (
+        <FaqSection
+          key={key}
+          idPrefix={slug}
+          faqs={evaluationFaqs['alzheimers-evaluation']}
+          toneClass={tone}
+          richText={(parts) =>
+            parts.map((part, partIndex) =>
+              typeof part === 'string' ? (
+                part
+              ) : (
+                <InternalLink key={`${part.slug}-${partIndex}`} path={`/services/${part.slug}`} onOpenPath={onOpenPath}>
+                  {part.text}
+                </InternalLink>
+              ),
+            )
+          }
+          initialOpen={-1}
+          eyebrow=""
+          title="Frequently asked questions"
+          className="me-faq"
+        />
+      )
+    }
+
     if (section.kind === 'typeform') {
       return (
         <section className={`section ${tone} me-form-section`} key={key} id={section.id}>
@@ -280,7 +342,15 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
             <div className="section-intro me-centered">
               <h2>{section.title}</h2>
               <p>
-                Call or text us now at <a href={phone.href}>{phone.display}</a> or fill out the form below and we will let you know if you&apos;re a good fit.
+                {section.phoneLine === 'quick' ? (
+                  <>
+                    Call or text us at <a href={phone.href}>{phone.display}</a> or fill out the form below and we will let you know quickly and transparently.
+                  </>
+                ) : (
+                  <>
+                    Call or text us now at <a href={phone.href}>{phone.display}</a> or fill out the form below and we will let you know if you&apos;re a good fit.
+                  </>
+                )}
               </p>
             </div>
             <TypeformBox />

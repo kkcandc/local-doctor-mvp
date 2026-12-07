@@ -27,7 +27,15 @@ export type LandingSection =
   // Memory pages: the cognitive evaluation service page's "Who it is for" card under a new eyebrow.
   | { kind: 'fit'; eyebrow: string }
   // Memory pages: a centered heading, the phone line, and the Typeform embed (TypeformEmbed.tsx).
-  | { kind: 'typeform'; id?: string; title: string }
+  | { kind: 'typeform'; id?: string; title: string; phoneLine?: 'quick' }
+  // Alzheimer's doctor pages: who you will meet, as trust cards under a centered title.
+  | { kind: 'doctors'; id?: string; title: string; intro: string; items: LandingCard[] }
+  // Alzheimer's doctor pages: the Alzheimer's evaluation service page's "What to expect" steps under a new title.
+  | { kind: 'alzSteps'; title: string }
+  // Alzheimer's doctor pages: that page's "Who it is for" card under a new eyebrow.
+  | { kind: 'alzFit'; eyebrow: string }
+  // Alzheimer's doctor pages: the Alzheimer's evaluation FAQs (evaluationLandingContent.ts), every question closed.
+  | { kind: 'alzFaq'; id?: string }
   // Memory pages: the page's short FAQ (page.faqs) placed here, every question closed, no "FAQ" label (FaqSection).
   // Pages without this section get the usual FAQ after their sections.
   | { kind: 'faq'; id?: string }
@@ -189,6 +197,50 @@ const memoryFaqsMd: LandingFaq[] = [['What kind of specialist will I see?', spec
 const memoryFaqsVa: LandingFaq[] = [['What kind of specialist will I see?', specialistAnswerVa], memoryFaqs.visit, memoryFaqs.how, memoryFaqs.family, memoryFaqs.insurance]
 // State-neutral page: Maryland wording, with the Virginia wording shown to Virginia visitors.
 const memoryFaqsNearMe: LandingFaq[] = [['What kind of specialist will I see?', specialistAnswer, specialistAnswerVa], memoryFaqs.visit, memoryFaqs.how, memoryFaqs.family, memoryFaqs.insurance]
+
+// The Alzheimer's doctor pages (alzheimers-doctor-maryland, alzheimers-doctor-virginia) share one layout under the
+// hero: who you will meet, the evaluation steps, who is a good fit, a short FAQ, and a "not sure" Typeform. Only the
+// doctor cards differ by state. Virginia never says "board-certified", "neurologist", or a ranking
+// (see stateCopy.ts: the neurologist named on the site is licensed in Maryland only).
+const alzheimersDoctorItems: Record<'MD' | 'VA', LandingCard[]> = {
+  MD: [
+    { title: 'Specialists, not generalists', copy: "Board-certified neurology specialists who focus on memory, thinking changes, and Alzheimer's." },
+    { title: 'Rigorously vetted', copy: 'All of our doctors are rigorously vetted and in the top 2% of their field.' },
+    { title: 'Licensed where you are', copy: 'Your doctor is licensed in Maryland, the state where you are during the visit.' },
+    { title: 'Time to explain', copy: 'You leave knowing what the doctor found, what testing may help, and what to do next.' },
+    { title: 'Family welcome', copy: 'A spouse, adult child, or care partner can join the video visit.' },
+    { title: 'One free evaluation', copy: 'Your first evaluation is free, with no obligations. Trusted by over 3,000 people just like you.' },
+  ],
+  VA: [
+    { title: 'Specialists, not generalists', copy: "Clinicians who focus on memory, thinking changes, and Alzheimer's." },
+    { title: 'Licensed where you are', copy: 'Your clinician is licensed in Virginia, the state where you are during the visit.' },
+    { title: 'Time to explain', copy: 'You leave knowing what the clinician found, what testing may help, and what to do next.' },
+    { title: 'Family welcome', copy: 'A spouse, adult child, or care partner can join the video visit.' },
+    { title: 'Alongside your doctors', copy: 'Our team works with your primary care doctor and other providers, and does not replace them.' },
+    { title: 'One free evaluation', copy: 'Your first evaluation is free, with no obligations.' },
+  ],
+}
+
+function alzheimersDoctorSections(state: 'MD' | 'VA'): LandingSection[] {
+  return [
+    {
+      kind: 'doctors',
+      id: 'doctors',
+      title: "Meet the best Alzheimer's doctors in the country",
+      intro: `Your evaluation is with ${state === 'MD' ? 'a specialist' : 'a clinician'} who sees memory and thinking changes every day, and who will take the time to explain what is going on.`,
+      items: alzheimersDoctorItems[state],
+    },
+    { kind: 'alzSteps', title: 'As easy as it gets' },
+    { kind: 'alzFit', eyebrow: 'Who is a good fit' },
+    { kind: 'alzFaq' },
+    {
+      kind: 'typeform',
+      id: 'not-sure',
+      title: 'Not sure if we can help?',
+      phoneLine: 'quick',
+    },
+  ]
+}
 
 export const landingPages: Record<LandingSlug, LandingPageContent> = {
   'dementia-evaluation': {
@@ -439,74 +491,16 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     h1: "Talk to an Alzheimer's doctor in Maryland",
     subhead: 'A board-certified neurologist meets you by video from home, reviews what you are seeing, and explains in plain language what comes next.',
     lede: 'You leave with a plan: what testing may help, what treatment options may exist, and how to move forward. Medicare accepted, no referral needed.',
-    heroSecondary: { label: 'How virtual visits work', href: '#how-virtual-visits-work' },
+    heroSecondary: { label: 'Who you will meet', href: '#doctors' },
     facts: {
       title: 'Serving Maryland, virtually',
       items: [...mdTrustFacts],
     },
-    sections: [
-      {
-        kind: 'cards',
-        id: 'how-virtual-visits-work',
-        eyebrow: 'How virtual visits work',
-        title: 'What "serving Maryland" means here.',
-        columns: 4,
-        items: [
-          { title: 'Virtual, not a local office', copy: 'Local Doctor does not run walk-in clinics in Maryland cities. Specialist visits happen by live video.' },
-          { title: 'Licensed where you are', copy: 'The clinician must be licensed in the state where you are during the visit, so you need to be in Maryland for it.' },
-          { title: 'Testing close to home', copy: 'If labs or imaging are ordered, you schedule them at a local lab such as Quest or LabCorp, or a local imaging center.' },
-          { title: 'Alongside your doctors', copy: 'Our specialists do not replace your primary care doctor or other providers, and work with them as needed.' },
-        ],
-      },
-      {
-        kind: 'providers',
-        eyebrow: 'Who you will meet',
-        title: 'A board-certified neurologist licensed in Maryland.',
-        copy: 'The clinicians who may see patients are listed by name, specialty, and state license on our Contact page, together with the company that operates Local Doctor.',
-      },
-      {
-        kind: 'split',
-        eyebrow: 'Is this the right fit?',
-        title: 'Who this pathway is built for.',
-        columns: [
-          {
-            title: 'Often a good fit',
-            items: [
-              'Memory or thinking changes that need a specialist look',
-              "A diagnosis of mild cognitive impairment, dementia, or Alzheimer's you want reviewed",
-              'Questions about whether further testing or treatment options apply',
-            ],
-          },
-          {
-            title: 'Other care may fit better',
-            items: [
-              'Sudden or emergency symptoms: call 911',
-              'Day-to-day caregiving or medication management as the main need',
-              'Moderate or severe dementia as the primary concern',
-            ],
-          },
-        ],
-      },
-      {
-        kind: 'steps',
-        eyebrow: 'Getting started',
-        title: 'Four steps, mostly from home.',
-        steps: [
-          { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call us.' },
-          { title: 'Eligibility call', copy: 'Our team calls to verify your insurance and review your history before the visit.' },
-          { title: 'Video visit', copy: 'About an hour with the specialist. A loved one is welcome to join.' },
-          { title: 'Local testing and follow-up', copy: 'Any ordered tests happen at local sites, then a follow-up visit covers results and options.' },
-        ],
-      },
-    ],
-    faqTitle: 'Questions about seeing a doctor through Local Doctor.',
-    faqs: [
-      ['Is Local Doctor a clinic I can visit in person?', 'No. Local Doctor is a virtual practice. Visits are by video. Only labs, imaging, and any treatment that is appropriate happen in person, at local sites.'],
-      ['Which parts of Maryland do you serve?', 'Virtual visits are available when the patient is located in Maryland at the time of the visit. Lab and imaging appointments, if needed, are scheduled at sites near you.'],
-      ['When are visits offered?', 'The scheduling calendar shows the open visit times. Pick one that works for you, and our team calls to review your history and insurance before the visit.'],
-      ['Do you take my insurance?', 'The team verifies your insurance during the eligibility call and walks through your coverage before the visit.'],
-      ['Will this replace my neurologist or primary care doctor?', 'No. Think of our team as an extension of your current doctors. Your existing provider relationships stay in place.'],
-    ],
+    sections: alzheimersDoctorSections('MD'),
+    practiceFacts: false,
+    // The FAQs shown are the Alzheimer's evaluation ones (alzFaq section), so this list is unused.
+    faqTitle: 'Frequently asked questions',
+    faqs: [],
     closing: { title: 'Talk with a specialist serving Maryland.', copy: 'Pick an open visit time or call our team. We confirm eligibility and insurance with you before the visit.' },
     related: ['memory-specialist-maryland', 'memory-doctor-near-me', 'alzheimers-evaluation', 'alzheimers-second-opinion'],
   },
@@ -541,74 +535,16 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     h1: "Talk to an Alzheimer's doctor in Virginia",
     subhead: 'A clinician licensed in Virginia meets you by video from home, reviews what you are seeing, and explains in plain language what comes next.',
     lede: 'You leave with a plan: what testing may help, what treatment options may exist, and how to move forward. Medicare accepted, no referral needed.',
-    heroSecondary: { label: 'How virtual visits work', href: '#how-virtual-visits-work' },
+    heroSecondary: { label: 'Who you will meet', href: '#doctors' },
     facts: {
       title: 'Serving Virginia, virtually',
       items: [...vaTrustFacts],
     },
-    sections: [
-      {
-        kind: 'cards',
-        id: 'how-virtual-visits-work',
-        eyebrow: 'How virtual visits work',
-        title: 'What "serving Virginia" means here.',
-        columns: 4,
-        items: [
-          { title: 'Virtual, not a local office', copy: 'Local Doctor does not run walk-in clinics in Virginia cities. Specialist visits happen by live video.' },
-          { title: 'Licensed where you are', copy: 'The clinician must be licensed in the state where you are during the visit, so you need to be in Virginia for it.' },
-          { title: 'Testing close to home', copy: 'If labs or imaging are ordered, you schedule them at a local lab such as Quest or LabCorp, or a local imaging center.' },
-          { title: 'Alongside your doctors', copy: 'Our specialists do not replace your primary care doctor or other providers, and work with them as needed.' },
-        ],
-      },
-      {
-        kind: 'providers',
-        eyebrow: 'Who you will meet',
-        title: 'A clinician licensed in Virginia.',
-        copy: 'The clinicians who may see patients are listed by name, specialty, and state license on our Contact page, together with the company that operates Local Doctor.',
-      },
-      {
-        kind: 'split',
-        eyebrow: 'Is this the right fit?',
-        title: 'Who this pathway is built for.',
-        columns: [
-          {
-            title: 'Often a good fit',
-            items: [
-              'Memory or thinking changes that need a specialist look',
-              "A diagnosis of mild cognitive impairment, dementia, or Alzheimer's you want reviewed",
-              'Questions about whether further testing or treatment options apply',
-            ],
-          },
-          {
-            title: 'Other care may fit better',
-            items: [
-              'Sudden or emergency symptoms: call 911',
-              'Day-to-day caregiving or medication management as the main need',
-              'Moderate or severe dementia as the primary concern',
-            ],
-          },
-        ],
-      },
-      {
-        kind: 'steps',
-        eyebrow: 'Getting started',
-        title: 'Four steps, mostly from home.',
-        steps: [
-          { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call us.' },
-          { title: 'Eligibility call', copy: 'Our team calls to verify your insurance and review your history before the visit.' },
-          { title: 'Video visit', copy: 'About an hour with the specialist. A loved one is welcome to join.' },
-          { title: 'Local testing and follow-up', copy: 'Any ordered tests happen at local sites, then a follow-up visit covers results and options.' },
-        ],
-      },
-    ],
-    faqTitle: 'Questions about seeing a doctor through Local Doctor.',
-    faqs: [
-      ['Is Local Doctor a clinic I can visit in person?', 'No. Local Doctor is a virtual practice. Visits are by video. Only labs, imaging, and any treatment that is appropriate happen in person, at local sites.'],
-      ['Which parts of Virginia do you serve?', 'Virtual visits are available when the patient is located in Virginia at the time of the visit. Lab and imaging appointments, if needed, are scheduled at sites near you.'],
-      ['When are visits offered?', 'The scheduling calendar shows the open visit times. Pick one that works for you, and our team calls to review your history and insurance before the visit.'],
-      ['Do you take my insurance?', 'The team verifies your insurance during the eligibility call and walks through your coverage before the visit.'],
-      ['Will this replace my neurologist or primary care doctor?', 'No. Think of our team as an extension of your current doctors. Your existing provider relationships stay in place.'],
-    ],
+    sections: alzheimersDoctorSections('VA'),
+    practiceFacts: false,
+    // The FAQs shown are the Alzheimer's evaluation ones (alzFaq section), so this list is unused.
+    faqTitle: 'Frequently asked questions',
+    faqs: [],
     closing: { title: 'Talk with a specialist serving Virginia.', copy: 'Pick an open visit time or call our team. We confirm eligibility and insurance with you before the visit.' },
     related: ['memory-specialist-virginia', 'memory-doctor-near-me', 'alzheimers-evaluation', 'alzheimers-second-opinion'],
   },
