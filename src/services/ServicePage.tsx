@@ -1,18 +1,14 @@
-import { useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
   BadgeCheck,
   CheckCircle2,
-  ChevronDown,
   CircleDollarSign,
   ExternalLink,
-  FlaskConical,
   House,
   ReceiptText,
   ShieldAlert,
-  Syringe,
   Video,
 } from 'lucide-react'
 import { pathWithAdsParams } from '../analytics/googleAdsConfig'
@@ -21,9 +17,10 @@ import { useLocationSearch } from '../hydration'
 import { intakePath } from '../landing/destinations'
 import { CallbackForm, callbackFormId } from '../callback/CallbackForm'
 import { StickyCta } from '../StickyCta'
-import { serviceByName, serviceBySlug, type ServiceType } from './servicesData'
+import { serviceByName, serviceBySlug } from './servicesData'
 import { contentForState } from './stateCopy'
 import { availabilityLine, bookingHash, bookLabel, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
+import { FaqSection, FitSection, MoreCareSection, StepsSection, type Tone } from './serviceSections'
 import './servicePage.css'
 
 /*
@@ -36,8 +33,6 @@ import './servicePage.css'
   service_more_care, and sticky_mobile for the phone bar.
 */
 
-type Tone = 'ivory' | 'sunken' | 'deep'
-
 type ServicePageProps = {
   slug: ServicePageSlug
   // Records the click and moves to /get-started (App.tsx navigate), scrolling to the section whose
@@ -46,8 +41,6 @@ type ServicePageProps = {
   // Opens another page on this site, such as /services or a sibling service page.
   onOpenPath: (path: string) => void
 }
-
-const typeIcons: Record<ServiceType, typeof Video> = { Visit: Video, Test: FlaskConical, Treatment: Syringe }
 
 // The green labels at the bottom of every service page's hero, in this order, each with a small white icon.
 // The second one follows the visitor's state: Virginia visitors never see "board certified".
@@ -84,7 +77,6 @@ function capitalize(text: string) {
 export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
   const service = serviceBySlug(slug)
   const search = useLocationSearch()
-  const [openFaq, setOpenFaq] = useState(0)
   const phone = useClinicPhone()
   const content = contentForState(servicePages[slug], phone.state)
   const trustPills = trustPillsFor(phone.state)
@@ -208,27 +200,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </section>
       )}
 
-      <section className={`section sp-${tones.steps}`} id="steps">
-        <div className="sp-column">
-          <div className="section-intro">
-            <p className="eyebrow">{content.steps.eyebrow}</p>
-            <h2>{content.steps.title}</h2>
-          </div>
-          <ol className="sp-steps">
-            {content.steps.items.map((item, index) => (
-              <li key={item.title}>
-                <span className="sp-step-number" aria-hidden="true">
-                  {index + 1}
-                </span>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.copy}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <StepsSection steps={content.steps} tone={tones.steps} />
 
       {details && (
         <section className={`section sp-${tones.details}`}>
@@ -283,26 +255,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </div>
       </section>
 
-      <section className={`section sp-${tones.fit}`}>
-        <div className="sp-split">
-          <div className="section-intro">
-            <p className="eyebrow">{content.fit.eyebrow}</p>
-            <h2>{content.fit.title}</h2>
-            <p>{content.fit.copy}</p>
-          </div>
-          <div>
-            <ul className="sp-fit-card">
-              {content.fit.items.map((item) => (
-                <li key={item}>
-                  <CheckCircle2 size={22} aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="sp-note">{content.fit.note}</p>
-          </div>
-        </div>
-      </section>
+      <FitSection fit={content.fit} tone={tones.fit} />
 
       {safety && (
         <section className={`section sp-${tones.safety}`}>
@@ -333,32 +286,17 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </section>
       )}
 
-      <section className={`section sp-faq sp-${tones.faq}`}>
-        <div className="sp-column">
-          <div className="section-intro">
-            <p className="eyebrow">FAQ</p>
-            <h2>Frequently asked questions</h2>
-          </div>
-          <div className="faq-accordion">
-            {content.faqs.map((faq, index) => {
-              const open = openFaq === index
-              const id = `${slug}-faq-${index}`
-              return (
-                <article className={open ? 'open' : ''} key={faq.question}>
-                  <button type="button" onClick={() => setOpenFaq(open ? -1 : index)} aria-expanded={open} aria-controls={id}>
-                    <span>{faq.question}</span>
-                    <ChevronDown size={18} aria-hidden="true" />
-                  </button>
-                  {open && <p id={id}>{richText(faq.answer)}</p>}
-                </article>
-              )
-            })}
-          </div>
+      <FaqSection
+        faqs={content.faqs}
+        idPrefix={slug}
+        tone={tones.faq}
+        richText={richText}
+        footer={
           <p className="sp-note">
             More questions? <a {...pageLink('/faq')}>Browse the full FAQ</a>
           </p>
-        </div>
-      </section>
+        }
+      />
 
       <section className={`section sp-${tones.help}`}>
         <div className="sp-help">
@@ -382,37 +320,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </div>
       </section>
 
-      <section className={`section sp-more sp-${tones.more}`}>
-        <div className="sp-wide">
-          <div className="sp-more-head">
-            <h2>More care</h2>
-            <a className="text-link" {...pageLink('/services')}>
-              Explore all <ArrowRight size={16} aria-hidden="true" />
-            </a>
-          </div>
-          <ul className="sp-more-row">
-            {moreCare.map((other) => {
-              const Icon = typeIcons[other.type]
-              // A card opens the service's own page once it has one, and the booking page until then.
-              const link = other.slug ? pageLink(`/services/${other.slug}`) : startLink('service_more_care', bookLabel)
-              return (
-                <li key={other.name}>
-                  <a className="sp-more-card" {...link}>
-                    <span className="sp-icon sp-icon-small" data-type={other.type} aria-hidden="true">
-                      <Icon size={24} />
-                    </span>
-                    <span className="sp-more-type">{other.type}</span>
-                    <span className="sp-more-name">{other.name}</span>
-                    <span className="sp-more-action">
-                      {other.slug ? 'Learn more' : bookLabel} <ArrowRight size={16} aria-hidden="true" />
-                    </span>
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </section>
+      <MoreCareSection services={moreCare} tone={tones.more} pageLink={pageLink} startLink={startLink} />
 
       <StickyCta
         label="Request a call back"

@@ -17,8 +17,8 @@ test('CTA click sends cta_click with its destination to GA4 g/collect and never 
     hits.push(hitText(url, request.postData()))
   })
 
-  await page.goto('/dementia-evaluation')
-  const hero = page.locator('.landing-page[data-landing="dementia-evaluation"] [data-cta-location="hero"]')
+  await page.goto('/memory-evaluation')
+  const hero = page.locator('.landing-page[data-landing="memory-evaluation"] [data-cta-location="hero"]')
   await expect(hero).toBeVisible()
   await hero.click()
   await expect(page).toHaveURL(/\/evaluation/)
@@ -31,8 +31,8 @@ test('CTA click sends cta_click with its destination to GA4 g/collect and never 
 
   const gaHit = hits.find((hit) => hit.includes('/g/collect') && hit.includes(`tid=${gaId}`) && hit.includes('en=cta_click')) ?? ''
   expect(gaHit).toContain('ep.cta_location=hero')
-  expect(gaHit).toContain('dp=/dementia-evaluation')
-  expect(gaHit).toContain(`ep.cta_label=${landingPages['dementia-evaluation'].ctaLabel}`)
+  expect(gaHit).toContain('dp=/memory-evaluation')
+  expect(gaHit).toContain(`ep.cta_label=${landingPages['memory-evaluation'].ctaLabel}`)
   expect(gaHit).not.toContain(DEFAULT_GOOGLE_ADS_LEAD_LABEL)
   expect(gaHit).not.toContain(DEFAULT_GOOGLE_ADS_PHONE_LABEL)
   expect(gaHit).toContain('ep.cta_destination=/evaluation')

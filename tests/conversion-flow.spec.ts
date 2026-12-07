@@ -3,6 +3,7 @@ import { DEFAULT_GOOGLE_ADS_ID } from '../src/analytics/googleAdsConfig'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { ENGAGED_VISIT_MS } from '../src/analytics/tracking'
 import { EVALUATION_FORM_ID } from '../src/evaluationForm'
+import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { landingPages } from '../src/landing/landingContent'
 import { landingSlugs } from '../src/landing/landingMeta'
 
@@ -10,7 +11,8 @@ const adsId = DEFAULT_GOOGLE_ADS_ID
 const gaId = DEFAULT_GA_MEASUREMENT_ID
 const query =
   '?gclid=TEST_GCLID&gbraid=TEST_GB&wbraid=TEST_WB&utm_source=google&utm_medium=cpc&utm_campaign=camp&utm_term=memory&utm_content=ad1&email=jane@example.com&phone=2403765730'
-const evaluationSlugs = landingSlugs.filter((slug) => landingPages[slug].funnel === 'evaluationForm')
+// /dementia-evaluation and /alzheimers-evaluation have their own layout (tests/evaluation-landing.spec.ts).
+const evaluationSlugs = landingSlugs.filter((slug) => landingPages[slug].funnel === 'evaluationForm' && !isEvaluationLandingSlug(slug))
 const bookingSlugs = landingSlugs.filter((slug) => landingPages[slug].funnel !== 'evaluationForm')
 
 type Entry = { name: string; params: Record<string, unknown> }

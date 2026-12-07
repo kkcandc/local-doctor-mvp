@@ -1,0 +1,315 @@
+/*
+  The redesigned /dementia-evaluation and /alzheimers-evaluation pages (EvaluationLandingPage.tsx).
+  The hero reuses the home hero classes (.hero, .hero-image, .hero-overlay) from App.css; the
+  sections below the hero reuse servicePage.css. Only what is new lives here. Tokens only.
+*/
+
+/* Hero */
+
+.el-hero {
+  --el-hero-pad: clamp(28px, 4vw, 56px);
+  padding-block: var(--el-hero-pad);
+}
+
+.el-hero-content {
+  display: grid;
+  gap: var(--space-32);
+}
+
+.el-hero .el-hero-copy {
+  max-width: 660px;
+}
+
+.el-hero h1 {
+  font-size: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem);
+  text-wrap: balance;
+}
+
+.hero-copy > p.el-subhead {
+  max-width: 62ch;
+  margin-top: var(--space-16);
+  color: var(--text-heading);
+  font-size: var(--text-lead);
+}
+
+.el-bullets {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-24) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.el-bullets li {
+  display: flex;
+  gap: var(--space-12);
+  align-items: flex-start;
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+}
+
+.el-bullets svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--status-success);
+}
+
+.el-hero-actions {
+  display: grid;
+  gap: var(--space-8);
+  justify-items: start;
+  margin-top: var(--space-32);
+}
+
+.el-hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  align-items: center;
+}
+
+.el-hero-buttons .primary {
+  min-height: 56px;
+  padding-inline: var(--space-32);
+  font-size: 1.0625rem;
+}
+
+.el-phone svg {
+  flex: 0 0 auto;
+}
+
+.el-book-link {
+  margin-top: var(--space-4);
+}
+
+/* Trust pills: green text and outline, a white wash behind them so they read over the photo. */
+
+.el-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.el-pills li {
+  display: inline-flex;
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-8) var(--space-16);
+  color: var(--status-success);
+  background: rgb(255 255 255 / 0.72);
+  border: 1.5px solid var(--status-success);
+  border-radius: 999px;
+  font-size: var(--text-control);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+
+.el-pills svg {
+  flex: 0 0 auto;
+}
+
+/*
+  On a desktop the photo sits in the right part of the hero and fades into the light blue on its
+  left edge, so the four people are right of the copy. Below that it is the home hero: full width
+  behind the text, biased to the right.
+*/
+.el-hero .el-hero-image {
+  object-position: 62% 30%;
+}
+
+@media (min-width: 981px) {
+  .el-hero {
+    background: var(--surface-sunken);
+  }
+
+  .el-hero .el-hero-image {
+    inset: 0 0 0 auto;
+    width: 70%;
+    object-position: 50% 30%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 38%);
+    mask-image: linear-gradient(to right, transparent 0, #000 38%);
+  }
+}
+
+/* Signs */
+
+.el-centered {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.el-centered p:not(.eyebrow) {
+  margin-inline: auto;
+}
+
+.el-signs .section-intro,
+.el-not-sure .section-intro {
+  margin-bottom: var(--space-32);
+}
+
+.el-signs h2,
+.el-not-sure h2 {
+  color: var(--text-heading);
+  text-wrap: balance;
+}
+
+.el-carousel {
+  --el-gap: var(--space-16);
+  display: grid;
+  gap: var(--space-16);
+}
+
+.el-carousel-window {
+  overflow: hidden;
+  padding: var(--space-4);
+  margin: calc(var(--space-4) * -1);
+}
+
+.el-track {
+  display: flex;
+  gap: var(--el-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateX(calc(var(--el-index, 0) * -1 * (25% + var(--el-gap) / 4)));
+}
+
+.el-track[data-animate='true'] {
+  transition: transform 600ms var(--ease);
+}
+
+.el-sign {
+  display: flex;
+  flex: 0 0 calc((100% - 3 * var(--el-gap)) / 4);
+  flex-direction: column;
+  gap: var(--space-12);
+  min-height: 150px;
+  padding: var(--space-24);
+  color: var(--text-heading);
+  background: var(--surface-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-subtle);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.el-sign-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  color: var(--color-primary);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-card);
+}
+
+.el-carousel-controls {
+  display: flex;
+  gap: var(--space-12);
+  justify-content: center;
+}
+
+.el-carousel-controls button {
+  display: grid;
+  width: var(--target-min);
+  height: var(--target-min);
+  place-items: center;
+  color: var(--color-primary);
+  background: var(--surface-card);
+  border: 1.5px solid var(--border-control);
+  border-radius: 50%;
+}
+
+.el-carousel-controls button:hover {
+  background: var(--surface-sunken);
+}
+
+/* Phones: every card, two to a row, no movement. */
+@media (max-width: 680px) {
+  .el-carousel-window {
+    overflow: visible;
+  }
+
+  .el-track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
+    transform: none;
+  }
+
+  .el-sign {
+    min-height: 0;
+    padding: var(--space-16);
+    font-size: 0.9375rem;
+  }
+
+  .el-sign[data-copy] {
+    display: none;
+  }
+
+  .el-carousel-controls {
+    display: none;
+  }
+}
+
+/* FAQ: shorter than the service pages' (less padding above and below the text). */
+
+.section.el-faq {
+  padding-block: calc(var(--section-pad) * 0.55);
+}
+
+.el-faq .section-intro {
+  margin-bottom: var(--space-16);
+}
+
+.el-faq .faq-accordion button {
+  min-height: 52px;
+  padding-block: var(--space-12);
+}
+
+.el-faq .faq-accordion article p {
+  margin-bottom: var(--space-16);
+}
+
+/* Not sure */
+
+.el-not-sure-copy {
+  max-width: 62ch;
+  margin: var(--space-16) auto 0;
+  color: var(--text-secondary);
+  font-size: var(--text-lead);
+}
+
+.el-not-sure-copy a {
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.el-typeform {
+  min-height: 360px;
+  margin-top: var(--space-32);
+  text-align: left;
+}
+
+@media (max-width: 680px) {
+  .el-hero-buttons {
+    width: 100%;
+  }
+
+  .el-hero-buttons .primary,
+  .el-hero-buttons .secondary {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-track[data-animate='true'] {
+    transition: none;
+  }
+}

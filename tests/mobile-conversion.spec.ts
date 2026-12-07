@@ -3,6 +3,7 @@ import { DEFAULT_GOOGLE_ADS_ID } from '../src/analytics/googleAdsConfig'
 import { CALENDLY_DEFAULT_HEIGHT_PX, calendlyEmbedUrl } from '../src/calendlyUrl'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { resolveBookingUrl } from '../src/landing/destinations'
+import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { landingPages } from '../src/landing/landingContent'
 import { landingSlugs, type LandingSlug } from '../src/landing/landingMeta'
 
@@ -26,7 +27,7 @@ function landingHref(slug: LandingSlug) {
 
 const stickyCases: StickyCase[] = [
   { path: '/', label: 'Get Started', href: `/get-started${clickQuery}`, stops: ['.conversion-panel', '.footer'] },
-  ...landingSlugs.map((slug) => ({
+  ...landingSlugs.filter((slug) => !isEvaluationLandingSlug(slug)).map((slug) => ({
     path: `/${slug}`,
     label: landingPages[slug].ctaLabel,
     href: landingHref(slug),
@@ -122,7 +123,7 @@ test.describe('mobile sticky Get Started', () => {
     expect(events.filter((event) => event.name === 'conversion').map((event) => event.params.send_to)).toEqual([CTA_CLICK_SEND_TO])
   })
 
-  for (const slug of ['alzheimers-doctor-maryland', 'dementia-evaluation'] as const) {
+  for (const slug of ['alzheimers-doctor-maryland', 'memory-evaluation'] as const) {
     test(`/${slug} sticky click dispatches exactly one GA4 cta_click and one Ads conversion`, async ({ page }) => {
       await page.goto(`/${slug}${clickQuery}`)
       await page.evaluate(() => window.scrollTo({ top: 2300, behavior: 'instant' }))
@@ -139,7 +140,7 @@ test.describe('mobile sticky Get Started', () => {
         page_path: `/${slug}`,
         cta_location: 'sticky_mobile',
         cta_label: landingPages[slug].ctaLabel,
-        cta_destination: slug === 'dementia-evaluation' ? '/evaluation' : '/get-started',
+        cta_destination: slug === 'memory-evaluation' ? '/evaluation' : '/get-started',
       })
       expect(Object.keys(clicks[0].params).sort()).toEqual(['cta_destination', 'cta_label', 'cta_location', 'page_path', 'send_to'])
       expect(events.filter((event) => event.name === 'conversion').map((event) => event.params.send_to)).toEqual([CTA_CLICK_SEND_TO])
@@ -247,7 +248,7 @@ for (const [name, use] of [['desktop', desktop], ['mobile', mobile]] as const) {
   test.describe(`${name} section CTAs and copy`, () => {
     test.use(use)
 
-    for (const slug of landingSlugs) {
+    for (const slug of landingSlugs.filter((entry) => !isEvaluationLandingSlug(entry))) {
       test(`/${slug} steps CTAs use the page label and destination`, async ({ page }) => {
           await page.goto(`/${slug}${clickQuery}`)
         const stepsCtas = page.locator('.landing-section-cta [data-cta-location="steps"]')
@@ -417,7 +418,7 @@ test('mobile embed keeps click ids, shows calendar content, and ignores a collap
 
 test('evaluation landing CTAs append allow-listed params and drop contact details', async ({ page }) => {
   const search = '?gclid=TEST123&gbraid=GB1&wbraid=WB1&utm_source=google&utm_medium=cpc&utm_campaign=test&utm_id=id9&email=jane@example.com&phone=2403765730'
-  for (const slug of ['dementia-evaluation', 'alzheimers-evaluation', 'memory-evaluation']) {
+  for (const slug of ['memory-evaluation']) {
     await page.goto(`/${slug}${search}`)
     const hrefs = await page.locator('[data-cta-location]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href') ?? ''))
     expect(hrefs.length).toBeGreaterThanOrEqual(2)

@@ -8,6 +8,7 @@ import {
 } from '../src/analytics/googleAdsConfig'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { googleTagHtml } from '../src/analytics/googleAdsConfig'
+import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { landingHtml } from '../src/landing/landingHtml'
 import { landingPages } from '../src/landing/landingContent'
 import { landingSlugs } from '../src/landing/landingMeta'
@@ -17,7 +18,8 @@ const gaId = DEFAULT_GA_MEASUREMENT_ID
 const leadSendTo = `${adsId}/${DEFAULT_GOOGLE_ADS_LEAD_LABEL}`
 const ctaSendTo = `${adsId}/A54CCNK03bUdEOuoosxE`
 const phoneSendTo = `${adsId}/${DEFAULT_GOOGLE_ADS_PHONE_LABEL}`
-const trackedRoutes = [...landingSlugs, 'get-started'] as const
+// /dementia-evaluation and /alzheimers-evaluation have their own layout (tests/evaluation-landing.spec.ts).
+const trackedRoutes = [...landingSlugs.filter((slug) => !isEvaluationLandingSlug(slug)), 'get-started'] as const
 const clickQuery = '?gclid=test_gclid_123&utm_source=google&utm_medium=cpc&email=jane@example.com'
 
 type GtagEntry = unknown[]
