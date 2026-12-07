@@ -2,7 +2,8 @@ import { mkdirSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { landingDestinations, resolveDestination } from '../src/landing/destinations'
 import { landingPages } from '../src/landing/landingContent'
-import { landingCanonical, landingMeta, landingSlugs } from '../src/landing/landingMeta'
+import { isMemoryRedesignSlug, landingCanonical, landingMeta, landingSlugs } from '../src/landing/landingMeta'
+import { redesignHero } from '../src/landing/redesignHero'
 
 const screenshotDir = process.env.SCREENSHOT_DIR
 
@@ -30,8 +31,10 @@ for (const slug of landingSlugs) {
 
     const hero = page.locator('[data-cta-location="hero"]')
     const destination = resolveDestination(landingDestinations[landingPages[slug].funnel])
-    await expect(hero).toHaveText(landingPages[slug].ctaLabel)
-    await expect(page.locator('.landing-reassurance')).toHaveText(landingPages[slug].reassurance)
+    // The memory and Alzheimer's doctor pages use the main-site hero: Book now, with a note under it.
+    const redesigned = isMemoryRedesignSlug(slug)
+    await expect(hero).toHaveText(redesigned ? redesignHero.ctaLabel : landingPages[slug].ctaLabel)
+    await expect(page.locator('.landing-reassurance')).toHaveText(redesigned ? redesignHero.ctaNote : landingPages[slug].reassurance)
     if (destination.kind === 'external') {
       await expect(hero).toHaveAttribute('href', destination.href)
       await hero.click()

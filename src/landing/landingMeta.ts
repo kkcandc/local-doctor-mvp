@@ -107,6 +107,20 @@ export function isLandingSlug(value: string): value is LandingSlug {
   return (landingSlugs as readonly string[]).includes(value)
 }
 
+// Pages on the main-site layout: the standard top navigation, the home-style hero with a Book now button and
+// trust pills, and no all-caps eyebrow above section headings. Every other landing page keeps the ads layout.
+export const memoryRedesignSlugs = [
+  'memory-doctor-near-me',
+  'memory-specialist-virginia',
+  'memory-specialist-maryland',
+  'alzheimers-doctor-maryland',
+  'alzheimers-doctor-virginia',
+] as const satisfies readonly LandingSlug[]
+
+export function isMemoryRedesignSlug(value: string): boolean {
+  return (memoryRedesignSlugs as readonly string[]).includes(value)
+}
+
 export function landingCanonical(slug: LandingSlug): string {
   return `${siteOrigin}/${slug}`
 }

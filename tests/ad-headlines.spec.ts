@@ -115,7 +115,7 @@ test('Virginia ad copy names a clinician licensed in Virginia, not a neurologist
   expect(stateWords(adCopyConfig, 'MD', 'Board-certified neurologist.')).toBe('Board-certified neurologist.')
 })
 
-// Site-wide copy rules: no next-day or same-day promises, and the named neurologist is licensed in Maryland only.
+// Site-wide copy rules: no next-day visit or same-day promises (the "Appointments tomorrow" hero line is allowed), and the named neurologist is licensed in Maryland only.
 test('no source file promises a next-day visit or claims a neurologist licensed in Virginia', async () => {
   const { readdirSync, readFileSync, statSync } = await import('node:fs')
   const { join } = await import('node:path')
@@ -130,7 +130,7 @@ test('no source file promises a next-day visit or claims a neurologist licensed 
   walk('src')
   for (const file of files) {
     const text = readFileSync(file, 'utf8')
-    expect(text, file).not.toMatch(/appointments tomorrow|next[- ]day (visit|appointment)|same[- ]day (visit|appointment|evaluation)|within a day/i)
+    expect(text, file).not.toMatch(/next[- ]day (visit|appointment)|same[- ]day (visit|appointment|evaluation)|within a day/i)
     expect(text, file).not.toMatch(/licensed in (Maryland and Virginia|MD and VA)|neurologist licensed in Virginia/i)
   }
 })

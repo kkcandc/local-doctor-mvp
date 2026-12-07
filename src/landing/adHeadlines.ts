@@ -186,6 +186,7 @@ export const adCopyConfig: AdCopyConfig = {
   stateWords: {
     VA: [
       ['a neurologist for memory loss', 'a memory specialist'],
+      ['Board-certified clinicians', 'Clinicians licensed in Virginia'],
       ['Board-certified neurologist', 'Clinician licensed in Virginia'],
       ['A board-certified neurologist', 'A clinician licensed in Virginia'],
       ['a board-certified neurologist', 'a clinician licensed in Virginia'],

@@ -3,7 +3,7 @@ import { providerName, publicEmail } from '../compliancePages'
 import { isPageEnabled } from '../featureFlags'
 import { useClinicPhone } from '../useClinicPhone'
 import { acceptedPlans } from './landingContent'
-import type { LandingSlug } from './landingMeta'
+import { isMemoryRedesignSlug, type LandingSlug } from './landingMeta'
 
 /*
   "Who you will see" block on every intent landing page: the clinician, the practice, where the
@@ -102,7 +102,7 @@ export function PracticeFacts({
   return (
     <section className={`section ${tone} compact-section landing-section landing-practice`} aria-labelledby={`${slug}-practice`}>
       <div className="section-intro">
-        <p className="eyebrow">About Local Doctor</p>
+        {!isMemoryRedesignSlug(slug) && <p className="eyebrow">About Local Doctor</p>}
         <h2 id={`${slug}-practice`}>Who you will see, and who we are.</h2>
       </div>
       <div className="landing-cards cols-3">
