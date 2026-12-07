@@ -16,8 +16,11 @@ export default defineConfig({
       args: [
         // Google collection endpoints are blocked as well, so a test run never sends a hit or a
         // conversion to GA4 or Ads. gtag.js still loads from googletagmanager.com and builds its requests.
-        // The Typeform embed (form.typeform.com) is stubbed per test with page.route.
+        // The Typeform embed (form.typeform.com) is stubbed per test with page.route. The memory pages load
+        // Typeform's embed.js from embed.typeform.com when the "Not sure" section scrolls into view, so that
+        // host is blocked too.
         `--host-resolver-rules=${[
+          'embed.typeform.com',
           'forms.mylocalinfusion.com',
           'assets.calendly.com',
           'calendly.com',

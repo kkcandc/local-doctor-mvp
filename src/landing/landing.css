@@ -541,3 +541,215 @@
     min-height: 56px;
   }
 }
+
+/* Memory pages: signs of memory and thinking issues (SignsCarousel.tsx) */
+
+.landing-signs .section-intro {
+  max-width: 760px;
+}
+
+.signs {
+  --signs-per: 4;
+}
+
+.signs-viewport {
+  overflow: hidden;
+}
+
+.signs-track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: none;
+}
+
+.signs-track.is-next {
+  transform: translateX(calc(-100% / var(--signs-per)));
+  transition: transform 450ms var(--ease);
+}
+
+.signs-track.is-prev-start {
+  transform: translateX(calc(-100% / var(--signs-per)));
+}
+
+.signs-track.is-prev {
+  transform: translateX(0);
+  transition: transform 450ms var(--ease);
+}
+
+.signs-track li {
+  flex: 0 0 calc(100% / var(--signs-per));
+  min-width: 0;
+  padding: var(--space-8) var(--space-12);
+}
+
+.signs-track li:first-child {
+  padding-left: 0;
+}
+
+.signs-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  height: 100%;
+  padding: var(--space-24);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.signs-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--color-primary);
+  background: var(--surface-sunken);
+  border-radius: 50%;
+}
+
+.signs-card p {
+  margin: 0;
+  color: var(--text-heading);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+}
+
+.signs-controls {
+  display: flex;
+  gap: var(--space-8);
+  justify-content: center;
+  margin-top: var(--space-16);
+}
+
+.signs-controls button {
+  display: grid;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  place-items: center;
+  color: var(--color-primary);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.signs-controls button:hover {
+  border-color: var(--color-primary);
+}
+
+@media (max-width: 980px) {
+  .signs {
+    --signs-per: 3;
+  }
+}
+
+/* Phones: no motion. All five cards show, small, two to a row. */
+@media (max-width: 740px) {
+  .signs-viewport {
+    overflow: visible;
+  }
+
+  .signs-track,
+  .signs-track.is-next,
+  .signs-track.is-prev-start,
+  .signs-track.is-prev {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
+    transform: none;
+    transition: none;
+  }
+
+  .signs-track li,
+  .signs-track li:first-child {
+    padding: 0;
+  }
+
+  .signs-track li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - var(--space-12) / 2);
+  }
+
+  .signs-card {
+    gap: var(--space-8);
+    padding: var(--space-16);
+  }
+
+  .signs-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .landing-page .signs-card p.signs-text {
+    font-size: 1rem;
+  }
+
+  .signs-controls {
+    display: none;
+  }
+}
+
+/* Memory pages: short FAQ, less space above and below (LandingFaqSection compact) */
+
+.section.compact-section.landing-faq-compact {
+  padding-block: calc(var(--section-pad) * 0.4);
+}
+
+.landing-faq-compact .section-intro {
+  margin-bottom: var(--space-16);
+}
+
+/* Memory pages: "Not sure if this care is right for you?" with the Typeform embed (TypeformSection.tsx) */
+
+.landing-typeform {
+  text-align: center;
+}
+
+.landing-typeform-intro {
+  max-width: 720px;
+  margin: 0 auto var(--space-24);
+}
+
+.landing-typeform-intro h2 {
+  color: var(--text-heading);
+  text-wrap: balance;
+}
+
+.landing-typeform-intro p {
+  margin: var(--space-12) 0 0;
+  color: var(--text-secondary);
+}
+
+.landing-typeform-intro a {
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+/* The embed fills its box, so the box has a height, and the page does not jump when the form loads. */
+.landing-typeform-embed {
+  width: min(100%, 900px);
+  height: 560px;
+  margin: 0 auto;
+  overflow: hidden;
+  text-align: left;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.landing-typeform-embed > div {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 740px) {
+  .landing-typeform-embed {
+    height: 620px;
+  }
+}

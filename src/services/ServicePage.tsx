@@ -23,6 +23,7 @@ import { CallbackForm, callbackFormId } from '../callback/CallbackForm'
 import { StickyCta } from '../StickyCta'
 import { serviceByName, serviceBySlug, type ServiceType } from './servicesData'
 import { contentForState } from './stateCopy'
+import { FitSection, StepsSection } from './sections'
 import { availabilityLine, bookingHash, bookLabel, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
 import './servicePage.css'
 
@@ -208,27 +209,13 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </section>
       )}
 
-      <section className={`section sp-${tones.steps}`} id="steps">
-        <div className="sp-column">
-          <div className="section-intro">
-            <p className="eyebrow">{content.steps.eyebrow}</p>
-            <h2>{content.steps.title}</h2>
-          </div>
-          <ol className="sp-steps">
-            {content.steps.items.map((item, index) => (
-              <li key={item.title}>
-                <span className="sp-step-number" aria-hidden="true">
-                  {index + 1}
-                </span>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.copy}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <StepsSection
+        className={`section sp-${tones.steps}`}
+        id="steps"
+        eyebrow={content.steps.eyebrow}
+        title={content.steps.title}
+        items={content.steps.items}
+      />
 
       {details && (
         <section className={`section sp-${tones.details}`}>
@@ -283,26 +270,14 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </div>
       </section>
 
-      <section className={`section sp-${tones.fit}`}>
-        <div className="sp-split">
-          <div className="section-intro">
-            <p className="eyebrow">{content.fit.eyebrow}</p>
-            <h2>{content.fit.title}</h2>
-            <p>{content.fit.copy}</p>
-          </div>
-          <div>
-            <ul className="sp-fit-card">
-              {content.fit.items.map((item) => (
-                <li key={item}>
-                  <CheckCircle2 size={22} aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="sp-note">{content.fit.note}</p>
-          </div>
-        </div>
-      </section>
+      <FitSection
+        className={`section sp-${tones.fit}`}
+        eyebrow={content.fit.eyebrow}
+        title={content.fit.title}
+        copy={content.fit.copy}
+        items={content.fit.items}
+        note={content.fit.note}
+      />
 
       {safety && (
         <section className={`section sp-${tones.safety}`}>

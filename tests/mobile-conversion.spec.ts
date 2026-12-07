@@ -31,7 +31,7 @@ const stickyCases: StickyCase[] = [
     label: landingPages[slug].ctaLabel,
     href: landingHref(slug),
     tel: slug.endsWith('-virginia') ? VIRGINIA_TEL : MARYLAND_TEL,
-    stops: ['.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.landing-closing', '.footer'],
+    stops: ['.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.landing-typeform', '.landing-closing', '.footer'],
   })),
 ]
 
@@ -252,8 +252,11 @@ for (const [name, use] of [['desktop', desktop], ['mobile', mobile]] as const) {
           await page.goto(`/${slug}${clickQuery}`)
         const stepsCtas = page.locator('.landing-section-cta [data-cta-location="steps"]')
         const count = await stepsCtas.count()
-        expect(count).toBe(landingPages[slug].sections.filter((section) => section.kind === 'steps').length)
-        expect(count).toBeGreaterThan(0)
+        const stepsSections = landingPages[slug].sections.filter((section) => section.kind === 'steps').length
+        expect(count).toBe(stepsSections)
+        // The memory pages swap the booking steps for "Meet your new memory doctor" (no steps CTA).
+        if (stepsSections === 0) expect(landingPages[slug].sections.some((section) => section.kind === 'meetDoctor')).toBe(true)
+        else expect(count).toBeGreaterThan(0)
         for (let index = 0; index < count; index += 1) {
           const cta = stepsCtas.nth(index)
           await expect(cta).toHaveText(landingPages[slug].ctaLabel)
