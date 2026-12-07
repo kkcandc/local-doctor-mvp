@@ -40,7 +40,7 @@ import { isLandingSlug } from './landing/landingMeta'
 import { landingDestinations, resolveDestination } from './landing/destinations'
 import { LpPage } from './lp/LpPage'
 import { isLpVariant, servedLpVariant } from './lp/lpVariants'
-import { BlogList, BlogPostPage, EvaluationPage, PatientRightsPage, PrivacyPage, ServicePage, ServicesPage, TermsPage } from './routePages'
+import { BlogList, BlogPostPage, EvaluationPage, MemoryEvaluationLanding, PatientRightsPage, PrivacyPage, ServicePage, ServicesPage, TermsPage } from './routePages'
 import { initialLocation, pathFor, readLocation, routeEnabled, routePaths, type Route, type RouteLocation } from './routes'
 import { isServicePageSlug } from './services/serviceSlugs'
 import { StickyCta } from './StickyCta'
@@ -442,7 +442,15 @@ function App({ pathname }: { pathname?: string }) {
       {route === 'patientRights' && <PatientRightsPage />}
       {route === 'consent' && <ConsentPage />}
       {route === 'contact' && <ContactPage />}
-      {route === 'landing' && isLandingSlug(routeSlug) && (
+      {route === 'landing' && routeSlug === memoryEvaluationSlug && (
+        <MemoryEvaluationLanding
+          onStart={(target: CtaTarget, ctaLocation, ctaLabel) => navigate(target, '', ctaLocation, ctaLabel)}
+          onBook={(ctaLocation, ctaLabel, hash) => navigate('start', '', ctaLocation, ctaLabel, hash)}
+          onTrackCta={trackCtaClick}
+          onOpenPath={openPath}
+        />
+      )}
+      {route === 'landing' && routeSlug !== memoryEvaluationSlug && isLandingSlug(routeSlug) && (
         <LandingPage
           key={routeSlug}
           slug={routeSlug}
@@ -455,6 +463,9 @@ function App({ pathname }: { pathname?: string }) {
     </main>
   )
 }
+
+// The landing page with its own design and the full site menu (src/landing/MemoryEvaluationLanding.tsx).
+const memoryEvaluationSlug = 'memory-evaluation'
 
 function BrandLink({ variant = 'color', onNavigate }: { variant?: 'color' | 'reverse'; onNavigate: Navigate }) {
   const src = variant === 'reverse' ? '/assets/brand/local-doctor-logo-reverse.svg' : '/assets/brand/local-doctor-logo.svg'
@@ -509,7 +520,8 @@ function Header({
   const aboutActive = route === 'about' || route === 'blog' || route === 'blogPost' || route === 'faq'
   // Ads landing pages keep the header to the logo, the phone, and the page's own button, so the
   // page has one job. Google counts the links on a landing page; the footer still links out.
-  const minimal = route === 'landing'
+  // The memory evaluation page is the exception: it keeps the full site menu.
+  const minimal = route === 'landing' && routeSlug !== memoryEvaluationSlug
 
   return (
     <header className={minimal ? 'site-header site-header-minimal' : 'site-header'}>
