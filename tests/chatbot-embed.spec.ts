@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, test } from '@playwright/test'
 import { publicSitemapPaths } from '../src/siteMap'
 
 // The chatbot tag is added by src/chatbot.ts, not by index.html. It is never loaded on the

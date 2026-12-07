@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, test } from '@playwright/test'
 import { landingSlugs } from '../src/landing/landingMeta'
 
 const LIGHT_BLUE = 'rgb(140, 196, 245)'
