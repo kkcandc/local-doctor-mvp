@@ -592,7 +592,7 @@ for (const viewport of viewports) {
 
         // No small all-caps eyebrow above any section heading, including the FAQ and the practice facts. The one
         // exception is the memory pages' "Who is a good fit" label, which the page copy asks for.
-        const hasFit = landingPages[slug].sections.some((section) => section.kind === 'fit')
+        const hasFit = landingPages[slug].sections.some((section) => section.kind === 'fit' || section.kind === 'alzFit')
         if (hasFit) await expect(landing.locator('.eyebrow')).toHaveText(['Who is a good fit'])
         else await expect(landing.locator('.eyebrow')).toHaveCount(0)
       })
@@ -844,4 +844,51 @@ test.describe('memory pages Virginia wording', () => {
     await page.locator('.me-faq').getByRole('button', { name: 'What kind of specialist will I see?' }).click()
     await expect(page.locator('.me-faq article.open p')).toHaveText('You would see a clinician licensed in Virginia who specializes in memory and thinking changes.')
   })
+})
+
+const ALZ_DOCTOR_PAGES = ['alzheimers-doctor-maryland', 'alzheimers-doctor-virginia'] as const
+
+test.describe("Alzheimer's doctor pages sections", () => {
+  for (const slug of ALZ_DOCTOR_PAGES) {
+    test(`/${slug} shows the new sections in order`, async ({ page }) => {
+      await page.goto(`/${slug}`)
+      const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
+      const headings = await landing.locator(':scope > section h2').evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ''))
+      expect(headings.slice(0, 5)).toEqual([
+        "Meet the best Alzheimer's doctors in the country",
+        'As easy as it gets',
+        "Is an Alzheimer's evaluation right for you?",
+        'Frequently asked questions',
+        'Not sure if we can help?',
+      ])
+      await expect(landing.locator('#doctors .landing-cards article')).toHaveCount(6)
+      await expect(landing.locator('#steps .sp-steps li')).toHaveCount(4)
+      await expect(landing.locator('.sp-split .eyebrow')).toHaveText('Who is a good fit')
+      await expect(landing.getByText('Who you will see, and who we are.')).toHaveCount(0)
+      await expect(landing.locator('.landing-closing')).toBeVisible()
+      if (slug.endsWith('virginia')) {
+        for (const id of ['#doctors', '#steps']) await expect(landing.locator(id)).not.toContainText(/board-certified|neurologist|top 2%/i)
+      }
+    })
+
+    test(`/${slug} FAQ starts collapsed, has no FAQ label, and links the treatments`, async ({ page }) => {
+      await page.goto(`/${slug}`)
+      const faq = page.locator('.me-faq')
+      await expect(faq.locator('.eyebrow')).toHaveCount(0)
+      await expect(faq.locator('.faq-accordion article')).toHaveCount(7)
+      await expect(faq.locator('button[aria-expanded="true"]')).toHaveCount(0)
+      await faq.getByRole('button', { name: "What treatment options are there for Alzheimer's?" }).click()
+      await expect(faq.locator('article.open a[href="/services/leqembi"]')).toHaveCount(1)
+      await expect(faq.locator('article.open a[href="/services/kisunla"]')).toHaveCount(1)
+    })
+
+    test(`/${slug} has the Typeform with the call-or-text line`, async ({ page }) => {
+      await page.goto(`/${slug}`)
+      const section = page.locator('.me-form-section')
+      await section.scrollIntoViewIfNeeded()
+      const expectedPhone = clinicPhoneForSlug(slug)
+      await expect(section.locator('.section-intro p')).toHaveText(`Call/text us at ${expectedPhone.display} or fill out the form below and we can reach out to you to help you find out.`)
+      await expect(section.locator(`[data-tf-live="${TYPEFORM_ID}"]`)).toHaveCount(1)
+    })
+  }
 })
