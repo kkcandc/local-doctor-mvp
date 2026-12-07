@@ -18,13 +18,16 @@ import {
 } from '../services/sections'
 import { evaluationPath, intakePath, landingDestinations, resolveDestination } from './destinations'
 import { landingPages } from './landingContent'
+import { evaluationFaqs, isTopicEvaluationSlug, topicNotSureCopy, type EvaluationLandingSlug } from './evaluationLandingContent'
 import { GetStartedLink, type CtaTarget } from './LandingPage'
 import { SignsCarousel } from './SignsCarousel'
 import '../services/servicePage.css'
 import './memoryEvaluation.css'
 
 /*
-  The paid landing page at /memory-evaluation. It is a short page with one job, sending the visitor to the
+  The paid landing pages at /memory-evaluation, /dementia-evaluation, and /alzheimers-evaluation, which share this
+  design. The dementia and Alzheimer's pages differ only in their FAQ (evaluationLandingContent.ts), their More care
+  row (the dementia evaluation service page's), and the line under "not sure". It is a short page with one job, sending the visitor to the
   evaluation form (/evaluation): hero, signs of memory and thinking changes, what to expect, who it is for,
   FAQ, a "not sure" form, and more care. The steps, fit, FAQ, and more care sections are the same ones the
   /services/memory-evaluation page shows (src/services/sections.tsx), with the same words
@@ -111,6 +114,7 @@ function isPlainClick(event: MouseEvent) {
 }
 
 type MemoryEvaluationLandingProps = {
+  slug: EvaluationLandingSlug
   // Internal CTAs: record the click and move to /evaluation.
   onStart: (target: CtaTarget, ctaLocation: string, ctaLabel: string) => void
   // Records the click and opens the calendar section of /get-started.
@@ -119,13 +123,17 @@ type MemoryEvaluationLandingProps = {
   onOpenPath: (path: string) => void
 }
 
-export function MemoryEvaluationLanding({ onStart, onBook, onTrackCta, onOpenPath }: MemoryEvaluationLandingProps) {
-  const slug = 'memory-evaluation'
+export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onOpenPath }: MemoryEvaluationLandingProps) {
   const page = landingPages[slug]
   const phone = useClinicPhone(slug)
   const search = useLocationSearch()
   const [formRequested, formRef] = useNearViewport<HTMLDivElement>()
-  const content = contentForState(servicePages[slug], phone.state)
+  // Steps and fit are the memory evaluation service page's on all three pages. The dementia and Alzheimer's pages
+  // take the dementia evaluation page's More care row and their own FAQ.
+  const content = contentForState(servicePages['memory-evaluation'], phone.state)
+  const topic = isTopicEvaluationSlug(slug) ? slug : null
+  const moreCare = topic ? contentForState(servicePages['dementia-evaluation'], phone.state).moreCare : content.moreCare
+  const faqs = topic ? evaluationFaqs[topic] : content.faqs
   const destination = resolveDestination(landingDestinations[page.funnel])
   const evaluationHref = pathWithAdsParams(evaluationPath, search)
   const bookingHref = `${pathWithAdsParams(intakePath, search)}#${bookingHash}`
@@ -224,7 +232,7 @@ export function MemoryEvaluationLanding({ onStart, onBook, onTrackCta, onOpenPat
 
       <FaqSection
         idPrefix={slug}
-        faqs={content.faqs}
+        faqs={faqs}
         toneClass="sp-sunken"
         richText={richText}
         initialOpen={-1}
@@ -236,10 +244,18 @@ export function MemoryEvaluationLanding({ onStart, onBook, onTrackCta, onOpenPat
         <div className="sp-wide">
           <div className="section-intro me-centered">
             <h2>Not sure if this care is right for you?</h2>
-            <p>
-              Call/text us at <a href={phone.href}>{phone.display}</a> or fill out the form below and we can reach out to you to help you
-              find out.
-            </p>
+            {topic ? (
+              <p>
+                {topicNotSureCopy.beforePhone}
+                <a href={phone.href}>{phone.display}</a>
+                {topicNotSureCopy.afterPhone}
+              </p>
+            ) : (
+              <p>
+                Call/text us at <a href={phone.href}>{phone.display}</a> or fill out the form below and we can reach out to you to help you
+                find out.
+              </p>
+            )}
           </div>
           <div className="me-form" ref={formRef}>
             {formRequested ? <TypeformEmbed /> : <div className="me-form-widget" />}
@@ -247,7 +263,7 @@ export function MemoryEvaluationLanding({ onStart, onBook, onTrackCta, onOpenPat
         </div>
       </section>
 
-      <MoreCareSection names={content.moreCare} toneClass="sp-sunken" pageLink={pageLink} startLink={startLink} />
+      <MoreCareSection names={moreCare} toneClass="sp-sunken" pageLink={pageLink} startLink={startLink} />
 
       <StickyCta
         phone={phone}

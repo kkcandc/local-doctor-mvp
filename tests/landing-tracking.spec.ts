@@ -10,6 +10,7 @@ import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfi
 import { googleTagHtml } from '../src/analytics/googleAdsConfig'
 import { landingHtml } from '../src/landing/landingHtml'
 import { landingPages } from '../src/landing/landingContent'
+import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { landingSlugs } from '../src/landing/landingMeta'
 
 const adsId = DEFAULT_GOOGLE_ADS_ID
@@ -186,8 +187,8 @@ for (const route of trackedRoutes) {
         ),
       ).toBe(true)
     } else {
-      // /memory-evaluation has its own layout and hero button label (MemoryEvaluationLanding.tsx).
-      const ownLayout = route === 'memory-evaluation'
+      // The evaluation pages have their own layout and hero button label (MemoryEvaluationLanding.tsx).
+      const ownLayout = route !== 'get-started' && isEvaluationLandingSlug(route)
       const landing = page.locator(ownLayout ? '.memory-eval' : `.landing-page[data-landing="${route}"]`)
       await expect(landing).toBeVisible()
       if (!ownLayout) {

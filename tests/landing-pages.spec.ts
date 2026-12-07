@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { expect, test, type Locator, type Page, type Request } from '@playwright/test'
 import { isAllowedExternalHref, landingDestinations, resolveDestination } from '../src/landing/destinations'
 import { landingPages } from '../src/landing/landingContent'
+import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { landingHtml } from '../src/landing/landingHtml'
 import { landingCanonical, landingMeta, landingSlugs, siteOrigin, type LandingSlug } from '../src/landing/landingMeta'
 import { publicSitemapPaths, siteSitemapXml } from '../src/siteMap'
@@ -59,9 +60,9 @@ const SHARED_TRUST_FACTS = [
 const DASHES = /[\u2013\u2014]/
 
 const heroCtaLabels: Record<LandingSlug, string> = {
-  'dementia-evaluation': 'Start your evaluation',
-  'alzheimers-evaluation': 'Start your evaluation',
   // The header button. The hero button reads 'Get an answer now' (tests/memory-evaluation-landing.spec.ts).
+  'dementia-evaluation': 'Start evaluation',
+  'alzheimers-evaluation': 'Start evaluation',
   'memory-evaluation': 'Start evaluation',
   'alzheimers-doctor-maryland': 'See open visit times',
   'memory-specialist-maryland': 'See open visit times',
@@ -77,9 +78,10 @@ const heroCtaLabels: Record<LandingSlug, string> = {
 }
 const evaluationSlugs: LandingSlug[] = ['dementia-evaluation', 'alzheimers-evaluation', 'memory-evaluation']
 
-// /memory-evaluation has its own layout (no callback form, no reassurance line, its own hero button), so the
-// checks below that read the shared layout skip it. tests/memory-evaluation-landing.spec.ts covers it.
-const sharedLayoutSlugs = landingSlugs.filter((slug) => slug !== 'memory-evaluation')
+// /memory-evaluation, /dementia-evaluation, and /alzheimers-evaluation have their own layout (no callback form, no
+// reassurance line, their own hero button), so the checks below that read the shared layout skip them.
+// tests/memory-evaluation-landing.spec.ts covers them.
+const sharedLayoutSlugs = landingSlugs.filter((slug) => !isEvaluationLandingSlug(slug))
 
 const viewports = [
   { name: 'desktop', use: { viewport: { width: 1366, height: 900 } } },
@@ -227,15 +229,14 @@ test('alzheimers doctor and second opinion hero copy', () => {
   )
 })
 
-test('dementia evaluation hero uses the approved outcome copy', () => {
+test('dementia evaluation hero uses the approved copy', () => {
   const page = landingPages['dementia-evaluation']
-  expect(page.h1).toBe('Stop wondering. Talk to a dementia specialist.')
+  // Only the h1, subhead, and ctaLabel are read now (MemoryEvaluationLanding.tsx); the rest is left over.
+  expect(page.h1).toBe('Is it just aging, or something more?')
   expect(page.subhead).toBe(
-    "A board-certified neurologist reviews your loved one's symptoms and history by video and tells you, in plain language, what comes next.",
+    "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it.",
   )
-  expect(page.lede).toBe(
-    "If it's memory loss, you'll know. If it's something treatable, you'll know that too. Either way you leave with a plan: what testing to do, what treatment options exist, and how to move forward. Medicare accepted, no referral needed.",
-  )
+  expect(page.ctaLabel).toBe('Start evaluation')
 })
 
 const BLOOD_TEST_BANNED = /next-day|next day|\btoday\b|fast results|turnaround|lecanemab|donanemab|leqembi|kisunla|aducanumab|\$|\bprice\b|\bcost\b/i
@@ -471,7 +472,7 @@ for (const viewport of viewports) {
     test('the hero CTA opens its destination from each landing page', async ({ page }) => {
       for (const slug of landingSlugs) {
         await page.goto(`/${slug}`)
-        const heroLabel = slug === 'memory-evaluation' ? 'Get an answer now' : heroCtaLabels[slug]
+        const heroLabel = isEvaluationLandingSlug(slug) ? 'Get an answer now' : heroCtaLabels[slug]
         await expect(page.locator('[data-cta-location="hero"]')).toHaveText(heroLabel)
         await page.locator('[data-cta-location="hero"]').click()
         const destination = expectedDestination(slug)
@@ -480,7 +481,7 @@ for (const viewport of viewports) {
           await expect(page.locator('h1')).toHaveText('Start your evaluation')
           await page.goBack()
           await expect(page).toHaveURL(new RegExp(`/${slug}$`))
-          await expect(page.locator(slug === 'memory-evaluation' ? '.memory-eval' : `.landing-page[data-landing="${slug}"]`)).toBeVisible()
+          await expect(page.locator(isEvaluationLandingSlug(slug) ? '.memory-eval' : `.landing-page[data-landing="${slug}"]`)).toBeVisible()
           continue
         }
         await expect(page).toHaveURL(/\/get-started$/)
@@ -492,7 +493,7 @@ for (const viewport of viewports) {
     })
 
     test('ads landing pages hide the site menu and related pages but keep phone, FAQ, and legal links', async ({ page }) => {
-      await page.goto('/dementia-evaluation')
+      await page.goto('/alzheimers-doctor-maryland')
       await expect(page.locator('.landing-related')).toHaveCount(0)
       await expect(page.locator('.site-header .desktop-nav')).toHaveCount(0)
       await expect(page.locator('.site-header .menu-button')).toHaveCount(0)
@@ -604,12 +605,12 @@ test.describe('screenshots', () => {
 
 test.describe('ad-matched headlines (?h=)', () => {
   for (const [path, expected] of [
-    ['/dementia-evaluation?h=tested', 'Getting tested for dementia in Maryland'],
-    ['/dementia-evaluation?h=tested&utm_campaign=24533466183', 'Getting tested for dementia in Virginia'],
+    ['/dementia-test-online?h=tested', 'Getting tested for dementia in Maryland'],
+    ['/dementia-test-online?h=tested&utm_campaign=24533466183', 'Getting tested for dementia in Virginia'],
     ['/alzheimers-doctor-virginia?h=tested', "Getting tested for Alzheimer's in Virginia"],
     ['/memory-specialist-maryland?h=specialist', 'See a memory specialist in Maryland, by video'],
-    ['/dementia-evaluation?h=unknown', landingPages['dementia-evaluation'].h1],
-    ['/dementia-evaluation', landingPages['dementia-evaluation'].h1],
+    ['/dementia-test-online?h=unknown', landingPages['dementia-test-online'].h1],
+    ['/dementia-test-online', landingPages['dementia-test-online'].h1],
   ] as const) {
     test(`${path} shows "${expected}"`, async ({ page }) => {
       await page.goto(path)
