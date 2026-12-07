@@ -431,7 +431,7 @@ function App({ pathname }: { pathname?: string }) {
       {route === 'about' && <AboutPage onNavigate={navigate} />}
       {route === 'start' && <StartPage />}
       {route === 'evaluation' && (
-        <EvaluationPage onBookVisit={() => navigate('start', '', 'evaluation_secondary', seeVisitTimesLabel)} />
+        <EvaluationPage onBookVisit={(hash) => navigate('start', '', 'evaluation_secondary', seeVisitTimesLabel, hash)} />
       )}
       {route === 'faq' && <FaqPage onNavigate={navigate} />}
       {route === 'blog' && <BlogPage onNavigate={navigate} />}
