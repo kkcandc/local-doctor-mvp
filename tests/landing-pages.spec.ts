@@ -1,6 +1,7 @@
 import { gunzipSync } from 'node:zlib'
 import { mkdirSync } from 'node:fs'
-import { expect, test, type Locator, type Page, type Request } from '@playwright/test'
+import { expect, test } from './fixtures'
+import type { Locator, Page, Request } from '@playwright/test'
 import { isAllowedExternalHref, landingDestinations, resolveDestination } from '../src/landing/destinations'
 import { landingPages } from '../src/landing/landingContent'
 import { landingHtml } from '../src/landing/landingHtml'
@@ -61,7 +62,8 @@ const DASHES = /[\u2013\u2014]/
 const heroCtaLabels: Record<LandingSlug, string> = {
   'dementia-evaluation': 'Start your evaluation',
   'alzheimers-evaluation': 'Start your evaluation',
-  'memory-evaluation': 'Start your evaluation',
+  // The header button. The hero button reads 'Get an answer now' (tests/memory-evaluation-landing.spec.ts).
+  'memory-evaluation': 'Start evaluation',
   'alzheimers-doctor-maryland': 'See open visit times',
   'memory-specialist-maryland': 'See open visit times',
   'alzheimers-doctor-virginia': 'See open visit times',
@@ -75,6 +77,10 @@ const heroCtaLabels: Record<LandingSlug, string> = {
   'dementia-neurologist': 'See open visit times',
 }
 const evaluationSlugs: LandingSlug[] = ['dementia-evaluation', 'alzheimers-evaluation', 'memory-evaluation']
+
+// /memory-evaluation has its own layout (no callback form, no reassurance line, its own hero button), so the
+// checks below that read the shared layout skip it. tests/memory-evaluation-landing.spec.ts covers it.
+const sharedLayoutSlugs = landingSlugs.filter((slug) => slug !== 'memory-evaluation')
 
 const viewports = [
   { name: 'desktop', use: { viewport: { width: 1366, height: 900 } } },
@@ -185,7 +191,6 @@ test('the memory pages use the signs, meet, fit, FAQ, and Typeform sections afte
     expect(page.practiceFacts, slug).toBe(false)
     const [signs, meet, fit, , typeform] = page.sections
     expect(signs.kind === 'signs' ? signs.title : '', slug).toBe('What are signs of memory & thinking issues')
-    expect(signs.kind === 'signs' ? signs.items : [], slug).toEqual(SIGNS)
     expect(meet.kind === 'meetDoctor' ? meet.title : '', slug).toBe(meetTitle)
     expect(fit.kind === 'fit' ? fit.eyebrow : '', slug).toBe('Who is a good fit')
     expect(typeform.kind === 'typeform' ? typeform.title : '', slug).toBe('Not sure if this care is right for you?')
@@ -227,7 +232,7 @@ for (const width of [1280, 1440]) {
     test.use({ viewport: { width, height: 900 } })
 
     test('hero buttons stay 16px apart and closing pairs stay paired', async ({ page }) => {
-      for (const slug of landingSlugs) {
+      for (const slug of sharedLayoutSlugs) {
         await page.goto(`/${slug}`)
         const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
         const hero = await boxOf(landing.locator('[data-cta-location="hero"]'))
@@ -374,7 +379,7 @@ for (const viewport of viewports) {
   test.describe(`landing pages on ${viewport.name}`, () => {
     test.use(viewport.use)
 
-    for (const slug of landingSlugs) {
+    for (const slug of sharedLayoutSlugs) {
       test(`/${slug} renders, links correctly, and fits the screen`, async ({ page }) => {
         await page.goto(`/${slug}`)
         const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
@@ -506,7 +511,8 @@ for (const viewport of viewports) {
     test('the hero CTA opens its destination from each landing page', async ({ page }) => {
       for (const slug of landingSlugs) {
         await page.goto(`/${slug}`)
-        await expect(page.locator('[data-cta-location="hero"]')).toHaveText(heroCtaLabels[slug])
+        const heroLabel = slug === 'memory-evaluation' ? 'Get an answer now' : heroCtaLabels[slug]
+        await expect(page.locator('[data-cta-location="hero"]')).toHaveText(heroLabel)
         await page.locator('[data-cta-location="hero"]').click()
         const destination = expectedDestination(slug)
         if (destination.kind === 'evaluation') {
@@ -514,7 +520,7 @@ for (const viewport of viewports) {
           await expect(page.locator('h1')).toHaveText('Start your evaluation')
           await page.goBack()
           await expect(page).toHaveURL(new RegExp(`/${slug}$`))
-          await expect(page.locator(`.landing-page[data-landing="${slug}"]`)).toBeVisible()
+          await expect(page.locator(slug === 'memory-evaluation' ? '.memory-eval' : `.landing-page[data-landing="${slug}"]`)).toBeVisible()
           continue
         }
         await expect(page).toHaveURL(/\/get-started$/)
@@ -603,7 +609,7 @@ test.describe('CTA attribution', () => {
   test('a landing CTA reports the source page and button slot only', async ({ page }) => {
     const events = await recordEvents(page)
     await page.goto('/memory-evaluation')
-    const cta = page.locator('[data-cta-location="caregiver_path"]')
+    const cta = page.locator('.memory-eval [data-cta-location="hero"]')
     await expect(cta).toHaveAttribute('href', '/evaluation')
     // Stay on the page so the recorded events are not cut off by leaving for Typeform.
     // Navigation itself is covered by the hero CTA test above.
@@ -611,7 +617,7 @@ test.describe('CTA attribution', () => {
     await cta.click()
     await expect
       .poll(() => events.find((e) => e.event === 'eligibility_check_started')?.properties, { timeout: 20_000 })
-      .toMatchObject({ source_path: '/memory-evaluation', cta_location: 'caregiver_path' })
+      .toMatchObject({ source_path: '/memory-evaluation', cta_location: 'hero' })
   })
 })
 
@@ -658,17 +664,20 @@ test.describe('ad-matched headlines (?h=)', () => {
   })
 })
 
+// The memory pages share their sections with /memory-evaluation (src/landing/MemoryEvaluationLanding.tsx), so the
+// carousel mechanics are covered in memory-evaluation-landing.spec.ts. These tests cover the three landing pages.
+// The memory pages share their sections with /memory-evaluation (src/landing/MemoryEvaluationLanding.tsx), so the
+// carousel mechanics are covered in memory-evaluation-landing.spec.ts. These tests cover the three landing pages.
 for (const viewport of viewports) {
   test.describe(`memory pages sections on ${viewport.name}`, () => {
     test.use(viewport.use)
 
     for (const { slug, meetTitle } of MEMORY_PAGES) {
       test(`/${slug} shows the new sections in order`, async ({ page }) => {
-        await page.route('**/embed.typeform.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }))
         await page.goto(`/${slug}`)
         const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
+        // The hero's call-back form has its own h2 but is not a direct child. Then the five sections, then the closing panel.
         const headings = await landing.locator(':scope > section h2').evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ''))
-        // The hero's call-back form has its own h2 and sits outside these direct children. Then the five sections, then the closing panel.
         expect(headings.slice(0, 5)).toEqual([
           'What are signs of memory & thinking issues',
           meetTitle,
@@ -676,139 +685,82 @@ for (const viewport of viewports) {
           landingPages[slug].faqTitle,
           'Not sure if this care is right for you?',
         ])
-        await expect(landing.locator('.landing-signs .section-intro p')).toContainText('A full evaluation by our specialists will get you tailored guidance')
-        await expect(landing.locator('#meet-your-doctor .eyebrow')).toHaveText('What to expect')
-        await expect(landing.locator('#meet-your-doctor .sp-steps li')).toHaveCount(4)
-        await expect(landing.locator('#good-fit .eyebrow')).toHaveText('Who is a good fit')
-        await expect(landing.locator('#good-fit .sp-fit-card li')).toHaveCount(5)
+        await expect(landing.locator('.me-signs-section .section-intro p')).toContainText('A full evaluation by our specialists will get you tailored guidance')
+        await expect(landing.locator('#steps .eyebrow')).toHaveText('What to expect')
+        await expect(landing.locator('#steps .sp-steps li')).toHaveCount(4)
+        await expect(landing.locator('.sp-split .eyebrow')).toHaveText('Who is a good fit')
+        await expect(landing.locator('.sp-fit-card li')).toHaveCount(5)
         // The about-us practice facts block and the mid-page band are not part of these pages.
         await expect(landing.getByText('Who you will see, and who we are.')).toHaveCount(0)
         await expect(landing.locator('.landing-mid-cta')).toHaveCount(0)
         await expect(landing.locator('.landing-closing')).toBeVisible()
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect(overflow).toBeLessThanOrEqual(0)
       })
 
       test(`/${slug} FAQ starts collapsed with no FAQ label`, async ({ page }) => {
         await page.goto(`/${slug}`)
-        const faq = page.locator('.landing-faq')
+        const faq = page.locator('.me-faq')
         await expect(faq).toHaveCount(1)
         await expect(faq.locator('.eyebrow')).toHaveCount(0)
         await expect(faq.locator('.faq-accordion article')).toHaveCount(5)
-        await expect(faq.locator('.faq-accordion article.open')).toHaveCount(0)
+        await expect(faq.locator('button[aria-expanded="true"]')).toHaveCount(0)
         await expect(faq.locator('.faq-accordion article p')).toHaveCount(0)
         await faq.getByRole('button', { name: 'Will insurance cover this?' }).click()
         await expect(faq.locator('article.open p')).toContainText('one free evaluation per person')
         await faq.getByRole('button', { name: 'Is a virtual visit needed?' }).click()
         await expect(faq.locator('article.open')).toHaveCount(1)
         await expect(faq.locator('article.open p')).toContainText('review symptoms, history, medications')
-        // Tighter than the usual section padding.
+        // Less room above and below than the signs section.
         const compact = await faq.evaluate((node) => parseFloat(getComputedStyle(node).paddingTop))
-        const usual = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.landing-signs')!).paddingTop))
+        const usual = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.me-signs-section')!).paddingTop))
         expect(compact).toBeLessThan(usual)
       })
 
       test(`/${slug} has the Typeform embed with the call-or-text line`, async ({ page }) => {
-        await page.route('**/embed.typeform.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }))
         await page.goto(`/${slug}`)
-        const section = page.locator('.landing-typeform')
-        await expect(section.locator(`[data-tf-live="${TYPEFORM_ID}"]`)).toHaveCount(1)
-        await expect(section.locator('h2')).toHaveText('Not sure if this care is right for you?')
+        const section = page.locator('.me-form-section')
+        // The form loads when the section is about to scroll into view, not with the page.
+        await expect(section.locator('[data-tf-live]')).toHaveCount(0)
+        await section.scrollIntoViewIfNeeded()
+        await expect(section.getByRole('heading', { level: 2 })).toHaveText('Not sure if this care is right for you?')
         const expectedPhone = clinicPhoneForSlug(slug)
-        const line = section.locator('.landing-typeform-intro p')
+        const line = section.locator('.section-intro p')
         await expect(line).toHaveText(`Call or text us now at ${expectedPhone.display} or fill out the form below and we will let you know if you're a good fit.`)
         await expect(line.locator('a')).toHaveAttribute('href', expectedPhone.tel)
-        // embed.js loads once the section is near the screen.
-        await section.scrollIntoViewIfNeeded()
-        await expect(page.locator('script[data-local-doctor-typeform]')).toHaveCount(1)
-        await expect(page.locator('script[data-local-doctor-typeform]')).toHaveAttribute('src', 'https://embed.typeform.com/next/embed.js')
+        await expect(section.locator(`[data-tf-live="${TYPEFORM_ID}"]`)).toHaveCount(1)
+        await expect(page.locator('script[src="//embed.typeform.com/next/embed.js"]')).toHaveCount(1)
+      })
+
+      test(`/${slug} signs cards: four in view on a wide screen, rows of two on a phone`, async ({ page }) => {
+        await page.goto(`/${slug}`)
+        const cards = page.locator('.me-sign:not(.me-sign-repeat)')
+        await expect(cards).toHaveCount(5)
+        for (const [index, text] of SIGNS.entries()) await expect(cards.nth(index)).toContainText(text)
+        if (viewport.name === 'desktop') {
+          const inView = await page.locator('.me-sign').evaluateAll((els) => {
+            const frame = document.querySelector('.me-signs-viewport')!.getBoundingClientRect()
+            return els.filter((el) => {
+              const box = el.getBoundingClientRect()
+              return box.left >= frame.left - 2 && box.right <= frame.right + 2
+            }).length
+          })
+          expect(inView).toBe(4)
+          await expect(page.locator('.me-signs-controls')).toBeVisible()
+        } else {
+          const lefts = await cards.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)))
+          expect(new Set(lefts).size).toBe(2)
+          await expect(page.locator('.me-signs-controls')).toBeHidden()
+        }
       })
     }
-
-    test('the memory pages do not load Typeform before the section is near the screen', async ({ page }) => {
-      await page.route('**/embed.typeform.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }))
-      await page.goto('/memory-specialist-maryland')
-      await page.waitForLoadState('load')
-      await expect(page.locator('script[data-local-doctor-typeform]')).toHaveCount(0)
-    })
   })
 }
-
-test.describe('memory pages signs cards', () => {
-  test('desktop: four cards show and the row slides around when you press next', async ({ page }) => {
-    await page.setViewportSize({ width: 1366, height: 900 })
-    await page.goto('/memory-specialist-maryland')
-    const viewport = page.locator('.signs-viewport')
-    const cards = page.locator('.signs-card')
-    await expect(cards).toHaveCount(5)
-    async function visibleTexts() {
-      const frame = await boxOf(viewport)
-      const texts: string[] = []
-      for (const card of await cards.all()) {
-        const box = await card.boundingBox()
-        if (box && box.x >= frame.x - 1 && box.x + box.width <= frame.x + frame.width + 1) texts.push((await card.innerText()).trim())
-      }
-      return texts
-    }
-    expect(await visibleTexts()).toEqual(SIGNS.slice(0, 4))
-    // Pause so the timer cannot move the row under the test.
-    const track = page.locator('.signs-track')
-    await page.getByRole('button', { name: 'Pause the signs carousel' }).click()
-    await page.getByRole('button', { name: 'Next sign' }).click()
-    await expect(track).toHaveClass(/is-none/)
-    expect(await visibleTexts()).toEqual(SIGNS.slice(1, 5))
-    await page.getByRole('button', { name: 'Next sign' }).click()
-    await expect(track).toHaveClass(/is-none/)
-    expect(await visibleTexts()).toEqual([SIGNS[2], SIGNS[3], SIGNS[4], SIGNS[0]])
-    await page.getByRole('button', { name: 'Previous sign' }).click()
-    await expect(track).toHaveClass(/is-none/)
-    expect(await visibleTexts()).toEqual(SIGNS.slice(1, 5))
-  })
-
-  test('desktop: the row moves on its own', async ({ page }) => {
-    await page.setViewportSize({ width: 1366, height: 900 })
-    await page.goto('/memory-doctor-near-me')
-    const first = page.locator('.signs-track li').first()
-    await expect(first).toContainText(SIGNS[0])
-    await expect(first).toContainText(SIGNS[1], { timeout: 9000 })
-  })
-
-  test('visitors who prefer reduced motion get no automatic movement', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.setViewportSize({ width: 1366, height: 900 })
-    await page.goto('/memory-doctor-near-me')
-    await expect(page.locator('.signs-track li').first()).toContainText(SIGNS[0])
-    await page.waitForTimeout(5500)
-    await expect(page.locator('.signs-track li').first()).toContainText(SIGNS[0])
-  })
-
-  test('mobile: all five cards stack in rows of two, in order', async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
-    const page = await context.newPage()
-    await page.goto('/memory-specialist-virginia')
-    const cards = page.locator('.signs-card')
-    await expect(cards).toHaveCount(5)
-    await page.locator('.landing-signs').scrollIntoViewIfNeeded()
-    const boxes: Box[] = []
-    for (const card of await cards.all()) boxes.push(await boxOf(card))
-    for (const [index, text] of SIGNS.entries()) await expect(cards.nth(index)).toContainText(text)
-    expect(sameRow(boxes[0], boxes[1])).toBe(true)
-    expect(sameRow(boxes[2], boxes[3])).toBe(true)
-    expect(boxes[2].y).toBeGreaterThan(boxes[0].y + boxes[0].height - 1)
-    expect(Math.abs(boxes[0].x - boxes[2].x)).toBeLessThanOrEqual(1)
-    expect(boxes[4].y).toBeGreaterThan(boxes[2].y + boxes[2].height - 1)
-    await expect(page.locator('.signs-controls')).toBeHidden()
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    expect(overflow).toBeLessThanOrEqual(0)
-    // Phones never slide the row.
-    await page.waitForTimeout(5500)
-    await expect(cards.first()).toContainText(SIGNS[0])
-    await context.close()
-  })
-})
 
 test.describe('memory pages Virginia wording', () => {
   test('the Virginia page never says board-certified in its FAQ', async ({ page }) => {
     await page.goto('/memory-specialist-virginia')
-    const faq = page.locator('.landing-faq')
+    const faq = page.locator('.me-faq')
     for (const button of await faq.locator('.faq-accordion button').all()) {
       await button.click()
       await expect(faq.locator('article.open p')).not.toContainText(/board-certified|top 2%/)
@@ -819,10 +771,10 @@ test.describe('memory pages Virginia wording', () => {
 
   test('the near-me page shows Maryland wording, and Virginia wording to Virginia visitors', async ({ page }) => {
     await page.goto('/memory-doctor-near-me')
-    await page.locator('.landing-faq').getByRole('button', { name: 'What kind of specialist will I see?' }).click()
-    await expect(page.locator('.landing-faq article.open p')).toContainText('board-certified neurology doctor')
+    await page.locator('.me-faq').getByRole('button', { name: 'What kind of specialist will I see?' }).click()
+    await expect(page.locator('.me-faq article.open p')).toContainText('board-certified neurology doctor')
     await page.goto(`/memory-doctor-near-me?utm_campaign=${VIRGINIA_CAMPAIGN}`)
-    await page.locator('.landing-faq').getByRole('button', { name: 'What kind of specialist will I see?' }).click()
-    await expect(page.locator('.landing-faq article.open p')).toHaveText('You would see a clinician licensed in Virginia who specializes in memory and thinking changes.')
+    await page.locator('.me-faq').getByRole('button', { name: 'What kind of specialist will I see?' }).click()
+    await expect(page.locator('.me-faq article.open p')).toHaveText('You would see a clinician licensed in Virginia who specializes in memory and thinking changes.')
   })
 })

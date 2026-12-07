@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '../tests/fixtures'
+import type { Page } from '@playwright/test'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { EVALUATION_FORM_ID } from '../src/evaluationForm'
 import { landingMeta, landingSlugs } from '../src/landing/landingMeta'
@@ -246,7 +247,7 @@ test.describe('before JavaScript runs', () => {
   test('a landing page shows its hero, sections, and FAQ', async ({ page }) => {
     await page.goto('/memory-doctor-near-me')
     await expect(page.locator('.landing-hero h1')).toBeVisible()
-    await expect(page.locator('.landing-faq')).toBeVisible()
+    await expect(page.locator('.me-faq')).toBeVisible()
     await expect(page.locator('footer')).toBeVisible()
   })
 })

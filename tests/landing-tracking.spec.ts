@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from './fixtures'
+import type { Page } from '@playwright/test'
 import {
   DEFAULT_GOOGLE_ADS_ID,
   DEFAULT_GOOGLE_ADS_LEAD_LABEL,
@@ -186,14 +187,18 @@ for (const route of trackedRoutes) {
         ),
       ).toBe(true)
     } else {
-      const landing = page.locator(`.landing-page[data-landing="${route}"]`)
+      // /memory-evaluation has its own layout and hero button label (MemoryEvaluationLanding.tsx).
+      const ownLayout = route === 'memory-evaluation'
+      const landing = page.locator(ownLayout ? '.memory-eval' : `.landing-page[data-landing="${route}"]`)
       await expect(landing).toBeVisible()
-      await expect(landing.locator('.landing-reassurance')).toHaveText((route.endsWith('-virginia') ? 'Care from a clinician licensed in Virginia.' : 'Board-certified neurologist.') + ' We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.')
-      await expect(landing).toContainText(/no referral needed/i)
+      if (!ownLayout) {
+        await expect(landing.locator('.landing-reassurance')).toHaveText((route.endsWith('-virginia') ? 'Care from a clinician licensed in Virginia.' : 'Board-certified neurologist.') + ' We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.')
+        await expect(landing).toContainText(/no referral needed/i)
+      }
 
       const hero = landing.locator('[data-cta-location="hero"]')
       const targetPath = landingPages[route].funnel === 'evaluationForm' ? '/evaluation' : '/get-started'
-      const ctaParams = { page_path: `/${route}`, cta_location: 'hero', cta_label: landingPages[route].ctaLabel, cta_destination: targetPath }
+      const ctaParams = { page_path: `/${route}`, cta_location: 'hero', cta_label: ownLayout ? 'Get an answer now' : landingPages[route].ctaLabel, cta_destination: targetPath }
 
       await expect(hero).toHaveAttribute('href', new RegExp(`^${targetPath}\\?.*gclid=test_gclid_123`))
       await hero.click()

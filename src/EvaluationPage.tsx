@@ -40,13 +40,14 @@ function onQuestionChanged() {
   trackEvaluationStarted()
 }
 
-export function EvaluationPage({ onBookVisit }: { onBookVisit: () => void }) {
+export function EvaluationPage({ onBookVisit }: { onBookVisit: (hash?: string) => void }) {
   // The widget builds its iframe from the hidden fields when it mounts, so it waits for
   // hydration: the prerendered HTML has no query params to give it.
   const hydrated = useHydrated()
   const search = useLocationSearch()
   const hidden = useMemo(() => typeformHiddenFields(search), [search])
-  const bookingHref = pathWithAdsParams('/get-started', search)
+  // #book is the calendar section on /get-started (id in BookingSection, src/App.tsx).
+  const bookingHref = `${pathWithAdsParams('/get-started', search)}#book`
   const [submitted, setSubmitted] = useState(false)
   const phone = useClinicPhone()
 
@@ -58,7 +59,7 @@ export function EvaluationPage({ onBookVisit }: { onBookVisit: () => void }) {
   function openBooking(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
     event.preventDefault()
-    onBookVisit()
+    onBookVisit('book')
   }
 
   return (
@@ -104,6 +105,7 @@ export function EvaluationPage({ onBookVisit }: { onBookVisit: () => void }) {
                   hidden={hidden}
                   inlineOnMobile
                   autoFocus={false}
+                  hideHeaders
                   onStarted={onStarted}
                   onQuestionChanged={onQuestionChanged}
                   onSubmit={onSubmit}

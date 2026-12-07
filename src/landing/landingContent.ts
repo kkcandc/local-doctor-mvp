@@ -6,6 +6,10 @@ import type { LandingSlug } from './landingMeta'
   existing site copy or the compliance pages: no credentials, wait times,
   prices, outcome rates, or promises of diagnosis, eligibility, or medication.
   Keep screening, evaluation, and diagnosis as separate ideas.
+
+  Exception: 'memory-evaluation' has its own design (MemoryEvaluationLanding.tsx) with approved hero
+  claims ("Free", "top 2%", "over 3,000 people"). Only its h1, subhead, and ctaLabel are read by that
+  page and the head tags; the rest of its entry is left over from the old layout.
 */
 
 export type LandingCard = { title: string; copy: string; label?: string }
@@ -15,15 +19,15 @@ export type LandingColumn = { title: string; items: string[]; ctaLocation?: stri
 export type LandingFaq = [question: string, answer: string, vaAnswer?: string]
 
 export type LandingSection =
-  // Memory pages: a roulette of cards on desktop, small stacked cards in rows of 2 on mobile.
-  | { kind: 'signs'; id?: string; title: string; intro: string; items: string[] }
+  // Memory pages: the signs cards from SignsCarousel.tsx (a roulette on desktop, small cards in rows of 2 on a phone).
+  | { kind: 'signs'; id?: string; title: string; intro: string }
   // Memory pages: the cognitive evaluation service page's "What to expect" steps under a new title.
-  | { kind: 'meetDoctor'; id?: string; title: string }
+  | { kind: 'meetDoctor'; title: string }
   // Memory pages: the cognitive evaluation service page's "Who it is for" card under a new eyebrow.
-  | { kind: 'fit'; id?: string; eyebrow: string }
-  // Memory pages: a centered heading, the phone line, and the Typeform embed.
+  | { kind: 'fit'; eyebrow: string }
+  // Memory pages: a centered heading, the phone line, and the Typeform embed (TypeformEmbed.tsx).
   | { kind: 'typeform'; id?: string; title: string }
-  // Memory pages: the page's short FAQ (page.faqs) placed here, every question closed, no "FAQ" label.
+  // Memory pages: the page's short FAQ (page.faqs) placed here, every question closed, no "FAQ" label (FaqSection).
   // Pages without this section get the usual FAQ after their sections.
   | { kind: 'faq'; id?: string }
   | { kind: 'cards'; id?: string; eyebrow: string; title: string; intro?: string; items: LandingCard[]; columns?: 2 | 3 | 4 }
@@ -137,26 +141,20 @@ const prepareChecklist = [
 ]
 
 // The memory pages (memory-specialist-maryland, memory-specialist-virginia, memory-doctor-near-me) share one
-// layout under the hero: signs of memory and thinking issues, who you will meet, who is a good fit, a short
-// FAQ, and a "not sure" Typeform. Everything below the hero is the same on all three except these words.
+// layout under the hero, built from the /memory-evaluation sections (the signs cards are in SignsCarousel.tsx):
+// signs of memory and thinking issues, who you will meet, who is a good fit, a short FAQ, and a "not sure"
+// Typeform. Everything below the hero is the same on all three except these words.
 const memorySigns = {
   title: 'What are signs of memory & thinking issues',
   intro:
     'You may dismiss minor memory and thinking issues at first. These changes could become more common and progress over time and could be due to many reasons. A full evaluation by our specialists will get you tailored guidance on what is best for you.',
-  items: [
-    'Trouble finding the right words',
-    'Occasional mistakes with managing finances or household bills',
-    'Forgetting appointments for upcoming events',
-    'Trouble recalling the day of the week or place',
-    'Misplacing important items like keys or phone',
-  ],
 }
 
 function memorySections(meetTitle: string): LandingSection[] {
   return [
     { kind: 'signs', id: 'signs', ...memorySigns },
-    { kind: 'meetDoctor', id: 'meet-your-doctor', title: meetTitle },
-    { kind: 'fit', id: 'good-fit', eyebrow: 'Who is a good fit' },
+    { kind: 'meetDoctor', title: meetTitle },
+    { kind: 'fit', eyebrow: 'Who is a good fit' },
     { kind: 'faq' },
     { kind: 'typeform', id: 'not-sure', title: 'Not sure if this care is right for you?' },
   ]
@@ -337,11 +335,11 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
   'memory-evaluation': {
     slug: 'memory-evaluation',
     funnel: 'evaluationForm',
-    ctaLabel: 'Start your evaluation',
+    ctaLabel: 'Start evaluation',
     reassurance: heroReassurance,
     eyebrow: 'Memory evaluation',
-    h1: 'Memory changes? Get a memory evaluation',
-    subhead: 'A board-certified neurologist meets you or your loved one by video, reviews what has changed, and explains in plain language what comes next.',
+    h1: 'Is it just aging, or something more?',
+    subhead: "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it.",
     lede: 'You leave with a plan: what testing may help, what else can affect memory, and how to move forward. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'How the evaluation works', href: '#how-it-works' },
     facts: {

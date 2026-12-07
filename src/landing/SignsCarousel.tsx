@@ -1,152 +1,128 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { CalendarClock, ChevronLeft, ChevronRight, KeyRound, MapPin, MessageSquareText, Pause, Play, Wallet } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { CalendarClock, ChevronLeft, ChevronRight, KeyRound, MapPin, MessageCircle, Wallet } from 'lucide-react'
 
 /*
-  "Signs of memory and thinking issues" cards on the memory landing pages.
+  The "signs of memory and thinking issues" cards on /memory-evaluation.
 
-  Wide screens: a short roulette. Four cards show at once (three on a narrow desktop), the row
-  slides one card every few seconds and wraps around, and arrow buttons and a pause button give
-  the visitor control. It pauses while the pointer or keyboard focus is inside it, and it never
-  moves by itself for visitors who prefer reduced motion.
-
-  Phones: no motion. Every card is shown, small, in rows of two.
-
-  The first render is always the first four cards in order, so the prerendered HTML and the first
-  client render match. Everything that moves starts in an effect after hydration.
+  Desktop (981px and up): four cards are in view, and the row moves one card at a time, looping,
+  on a timer. The timer stops while the pointer or keyboard focus is inside, and never runs for
+  visitors who ask for reduced motion (they get the arrow buttons only). To loop without a jump,
+  the first four cards are repeated after the last one (aria-hidden), and when the row reaches the
+  repeat it snaps back to the start with no animation. Phone and tablet: a plain two column grid of
+  small cards, with no movement and no buttons (memoryEvaluation.css hides the repeats and the controls).
+  The server render is the same markup with the row at its start, so it hydrates cleanly.
 */
 
-const cardIcons: LucideIcon[] = [MessageSquareText, Wallet, CalendarClock, MapPin, KeyRound]
-const slideMs = 450
-const autoplayMs = 4500
+const VISIBLE = 4
+const STEP_MS = 500
+const AUTO_MS = 5000
 
-type Slide = 'none' | 'next' | 'prev-start' | 'prev'
+type Sign = { title: string; Icon: typeof KeyRound }
 
-export function SignsCarousel({ items }: { items: string[] }) {
-  const count = items.length
-  const [start, setStart] = useState(0)
-  const [slide, setSlideState] = useState<Slide>('none')
-  const [wide, setWide] = useState(false)
-  const [reduced, setReduced] = useState(false)
-  const [paused, setPaused] = useState(false)
-  const [holding, setHolding] = useState(false)
-  const slideRef = useRef<Slide>('none')
-  const reducedRef = useRef(false)
-  const timers = useRef<number[]>([])
+const memorySigns: Sign[] = [
+  { title: 'Trouble finding the right words', Icon: MessageCircle },
+  { title: 'Occasional mistakes with managing finances or household bills', Icon: Wallet },
+  { title: 'Forgetting appointments for upcoming events', Icon: CalendarClock },
+  { title: 'Trouble recalling the day of the week or place', Icon: MapPin },
+  { title: 'Misplacing important items like keys or phone', Icon: KeyRound },
+]
 
-  const setSlide = useCallback((next: Slide) => {
-    slideRef.current = next
-    setSlideState(next)
-  }, [])
-
-  const clearTimers = useCallback(() => {
-    timers.current.forEach((id) => window.clearTimeout(id))
-    timers.current = []
-  }, [])
-
-  useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 741px)')
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => {
-      setWide(desktop.matches)
-      setReduced(motion.matches)
-      reducedRef.current = motion.matches
-      // Phones show every card in order, so leaving the wide layout puts the row back at the start.
-      if (!desktop.matches) {
-        clearTimers()
-        setStart(0)
-        setSlide('none')
-      }
-    }
-    sync()
-    desktop.addEventListener('change', sync)
-    motion.addEventListener('change', sync)
-    return () => {
-      desktop.removeEventListener('change', sync)
-      motion.removeEventListener('change', sync)
-      clearTimers()
-    }
-  }, [clearTimers, setSlide])
-
-  const go = useCallback(
-    (direction: 1 | -1) => {
-      if (slideRef.current !== 'none' || count < 2) return
-      if (reducedRef.current) {
-        setStart((current) => (current + direction + count) % count)
-        return
-      }
-      if (direction === 1) {
-        setSlide('next')
-        timers.current.push(
-          window.setTimeout(() => {
-            setStart((current) => (current + 1) % count)
-            setSlide('none')
-          }, slideMs),
-        )
-        return
-      }
-      // Backwards: put the last card first, already shifted out of view, then slide it in.
-      setStart((current) => (current - 1 + count) % count)
-      setSlide('prev-start')
-      timers.current.push(
-        window.setTimeout(() => {
-          setSlide('prev')
-          timers.current.push(window.setTimeout(() => setSlide('none'), slideMs))
-        }, 30),
-      )
-    },
-    [count, setSlide],
+function SignCard({ sign, hidden = false }: { sign: Sign; hidden?: boolean }) {
+  const { title, Icon } = sign
+  return (
+    <li className={hidden ? 'me-sign me-sign-repeat' : 'me-sign'} aria-hidden={hidden || undefined}>
+      <span className="me-sign-icon" aria-hidden="true">
+        <Icon size={24} />
+      </span>
+      <span className="me-sign-title">{title}</span>
+    </li>
   )
+}
 
+export function SignsCarousel({ signs = memorySigns }: { signs?: Sign[] }) {
+  const count = signs.length
+  const [index, setIndex] = useState(0)
+  const [animate, setAnimate] = useState(true)
+  const [paused, setPaused] = useState(false)
+  const wrapBack = useRef(false)
+
+  // Reached the repeated cards: they look the same as the start, so jump back with no animation.
   useEffect(() => {
-    if (!wide || reduced || paused || holding || count < 2) return
-    const id = window.setInterval(() => go(1), autoplayMs)
-    return () => window.clearInterval(id)
-  }, [wide, reduced, paused, holding, count, go])
+    if (index !== count) return
+    const timer = window.setTimeout(() => {
+      setAnimate(false)
+      setIndex(0)
+    }, STEP_MS)
+    return () => window.clearTimeout(timer)
+  }, [index, count])
 
-  const order = items.map((_, position) => (start + position) % count)
+  // Turn the animation back on right after a jump (and finish a wrap backwards, if that caused the jump).
+  useEffect(() => {
+    if (animate) return
+    const timer = window.setTimeout(() => {
+      setAnimate(true)
+      if (wrapBack.current) {
+        wrapBack.current = false
+        setIndex(count - 1)
+      }
+    }, 60)
+    return () => window.clearTimeout(timer)
+  }, [animate, count])
+
+  // The timer only runs on a wide screen and only for visitors who have not asked for reduced motion.
+  useEffect(() => {
+    if (paused) return
+    const wide = window.matchMedia('(min-width: 981px)')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (!wide.matches || reduced.matches) return
+    const timer = window.setInterval(() => setIndex((current) => (current >= count ? current : current + 1)), AUTO_MS)
+    return () => window.clearInterval(timer)
+  }, [paused, count])
+
+  function next() {
+    setIndex((current) => (current >= count ? current : current + 1))
+  }
+
+  function previous() {
+    if (index === 0) {
+      wrapBack.current = true
+      setAnimate(false)
+      setIndex(count)
+      return
+    }
+    setIndex(index - 1)
+  }
 
   return (
     <div
-      className="signs"
-      role="region"
+      className="me-signs"
+      role="group"
       aria-roledescription="carousel"
-      aria-label="Signs of memory and thinking issues"
-      onMouseEnter={() => setHolding(true)}
-      onMouseLeave={() => setHolding(false)}
-      onFocus={() => setHolding(true)}
-      onBlur={() => setHolding(false)}
+      aria-label="Signs of memory and thinking changes"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
     >
-      <div className="signs-viewport">
-        <ul className={`signs-track is-${slide}`}>
-          {order.map((index) => {
-            const Icon = cardIcons[index % cardIcons.length]
-            return (
-              <li key={items[index]}>
-                <article className="signs-card">
-                  <span className="signs-icon" aria-hidden="true">
-                    <Icon size={22} />
-                  </span>
-                  <p className="signs-text">{items[index]}</p>
-                </article>
-              </li>
-            )
-          })}
+      <div className="me-signs-viewport">
+        <ul className="me-signs-track" data-animate={animate} style={{ '--me-index': index } as CSSProperties}>
+          {signs.map((sign) => (
+            <SignCard key={sign.title} sign={sign} />
+          ))}
+          {signs.slice(0, VISIBLE).map((sign) => (
+            <SignCard key={`repeat-${sign.title}`} sign={sign} hidden />
+          ))}
         </ul>
       </div>
-      {count > 4 && (
-        <div className="signs-controls">
-          <button type="button" onClick={() => go(-1)} aria-label="Previous sign">
-            <ChevronLeft size={20} aria-hidden="true" />
-          </button>
-          <button type="button" onClick={() => setPaused((current) => !current)} aria-label={paused ? 'Play the signs carousel' : 'Pause the signs carousel'}>
-            {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
-          </button>
-          <button type="button" onClick={() => go(1)} aria-label="Next sign">
-            <ChevronRight size={20} aria-hidden="true" />
-          </button>
-        </div>
-      )}
+      <div className="me-signs-controls">
+        <button type="button" onClick={previous} aria-label="Previous signs">
+          <ChevronLeft size={22} aria-hidden="true" />
+        </button>
+        <button type="button" onClick={next} aria-label="Next signs">
+          <ChevronRight size={22} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   )
 }

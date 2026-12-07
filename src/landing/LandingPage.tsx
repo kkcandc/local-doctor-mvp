@@ -7,11 +7,12 @@ import { hrefWithAdsParams, pathWithAdsParams } from '../analytics/googleAdsConf
 import { useLocationSearch } from '../hydration'
 import { StickyCta } from '../StickyCta'
 import { CallbackForm } from '../callback/CallbackForm'
-import { useAdCopy, useStateWords, useVaText } from './useAdHeadline'
+import { useAdCopy, useStateWords } from './useAdHeadline'
+import { clientState } from './adHeadlines'
 import { StateWords } from './StateWords'
 import { SignsCarousel } from './SignsCarousel'
-import { TypeformSection } from './TypeformSection'
-import { FitSection, StepsSection } from '../services/sections'
+import { TypeformBox } from './TypeformEmbed'
+import { FaqSection, FitSection, StepsSection } from '../services/sections'
 import { cognitiveEvaluationFit, cognitiveEvaluationSteps } from '../services/cognitiveEvaluationSections'
 import { stateFromSlug } from '../clinicPhones'
 import { PracticeFacts } from './PracticeFacts'
@@ -25,6 +26,8 @@ import {
   type LandingSection,
 } from './landingContent'
 import type { LandingSlug } from './landingMeta'
+import '../services/servicePage.css'
+import './memoryEvaluation.css'
 import './landing.css'
 
 function destinationHref(destination: CtaDestination, search: string) {
@@ -67,7 +70,7 @@ function isPlainClick(event: MouseEvent) {
   return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
 }
 
-function GetStartedLink({
+export function GetStartedLink({
   destination,
   location,
   label,
@@ -225,54 +228,62 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
       )
     }
 
-    const sectionClass = `section ${tone} compact-section landing-section`
-
+    // The memory pages (signs, meetDoctor, fit, faq, typeform) use the same sections as /memory-evaluation
+    // (src/services/sections.tsx, SignsCarousel.tsx, TypeformEmbed.tsx), with the same words and styles.
     if (section.kind === 'signs') {
       return (
-        <section className={`${sectionClass} landing-signs`} key={key} id={section.id}>
-          <div className="section-intro">
-            <h2>{section.title}</h2>
-            <p>{section.intro}</p>
+        <section className={`section ${tone} me-signs-section`} key={key} id={section.id}>
+          <div className="sp-wide">
+            <div className="section-intro me-centered">
+              <h2>{section.title}</h2>
+              <p>{section.intro}</p>
+            </div>
+            <SignsCarousel />
           </div>
-          <SignsCarousel items={section.items} />
         </section>
       )
     }
 
     if (section.kind === 'meetDoctor') {
-      return (
-        <StepsSection
-          key={key}
-          className={sectionClass}
-          id={section.id}
-          eyebrow={cognitiveEvaluationSteps.eyebrow}
-          title={section.title}
-          items={cognitiveEvaluationSteps.items}
-        />
-      )
+      return <StepsSection key={key} steps={{ ...cognitiveEvaluationSteps, title: section.title }} toneClass={tone} />
     }
 
     if (section.kind === 'fit') {
+      return <FitSection key={key} fit={{ ...cognitiveEvaluationFit, eyebrow: section.eyebrow }} toneClass={tone} />
+    }
+
+    if (section.kind === 'faq') {
+      // The Virginia wording shows only to Virginia visitors. Answers are on the page only after a tap, so this cannot mismatch the prerender.
+      const faqs = page.faqs.map(([question, answer, vaAnswer]) => ({ question, answer: [clientState(slug) === 'VA' && vaAnswer ? vaAnswer : answer] }))
       return (
-        <FitSection
+        <FaqSection
           key={key}
-          className={sectionClass}
-          id={section.id}
-          eyebrow={section.eyebrow}
-          title={cognitiveEvaluationFit.title}
-          copy={cognitiveEvaluationFit.copy}
-          items={cognitiveEvaluationFit.items}
-          note={cognitiveEvaluationFit.note}
+          idPrefix={slug}
+          faqs={faqs}
+          toneClass={tone}
+          richText={(parts) => parts.map((part) => (typeof part === 'string' ? part : part.text))}
+          initialOpen={-1}
+          eyebrow=""
+          title={page.faqTitle}
+          className="me-faq"
         />
       )
     }
 
-    if (section.kind === 'faq') {
-      return <LandingFaqSection key={key} id={section.id} title={page.faqTitle} faqs={page.faqs} tone={tone} slug={slug} compact />
-    }
-
     if (section.kind === 'typeform') {
-      return <TypeformSection key={key} slug={slug} id={section.id} tone={tone} title={section.title} />
+      return (
+        <section className={`section ${tone} me-form-section`} key={key} id={section.id}>
+          <div className="sp-wide">
+            <div className="section-intro me-centered">
+              <h2>{section.title}</h2>
+              <p>
+                Call or text us now at <a href={phone.href}>{phone.display}</a> or fill out the form below and we will let you know if you&apos;re a good fit.
+              </p>
+            </div>
+            <TypeformBox />
+          </div>
+        </section>
+      )
     }
 
     if (section.kind === 'callout') {
@@ -400,7 +411,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
 
       {showFacts && <PracticeFacts slug={slug} tone={faqTone} onOpenPath={onOpenPath} />}
 
-      {!hasFaqSection && <LandingFaqSection title={page.faqTitle} faqs={page.faqs} tone={showFacts ? (faqTone === 'white' ? 'ivory' : 'white') : faqTone} slug={slug} />}
+      {!hasFaqSection && <LandingFaqSection title={page.faqTitle} faqs={page.faqs} tone={showFacts ? (faqTone === 'white' ? 'ivory' : 'white') : faqTone} />}
 
       <section className="conversion-panel landing-closing">
         <div>
@@ -443,7 +454,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
         href={destinationHref(destination, search)}
         describedBy={`${slug}-reassurance`}
         anchorSelector={`.landing-page[data-landing="${slug}"] .landing-hero-form`}
-        stopSelectors={['.landing-hero-actions', '.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.landing-typeform', '.landing-closing', '.footer']}
+        stopSelectors={['.landing-hero-actions', '.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.me-form-section', '.landing-closing', '.footer']}
         onClick={(event) => {
           if (destination.kind === 'external') {
             onTrackCta('sticky_mobile', page.ctaLabel)
@@ -458,18 +469,17 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
   )
 }
 
-// Compact FAQ (the memory pages): every question starts closed, no "FAQ" label above the title, less padding.
-function LandingFaqSection({ id, title, faqs, tone, slug, compact = false }: { id?: string; title: string; faqs: FaqItem[]; tone: Tone; slug: LandingSlug; compact?: boolean }) {
-  const [openIndex, setOpenIndex] = useState(compact ? -1 : 0)
+function LandingFaqSection({ title, faqs, tone }: { title: string; faqs: FaqItem[]; tone: Tone }) {
+  const [openIndex, setOpenIndex] = useState(0)
 
   return (
-    <section className={`section ${tone} compact-section landing-faq${compact ? ' landing-faq-compact' : ''}`} id={id}>
+    <section className={`section ${tone} compact-section landing-faq`}>
       <div className="section-intro">
-        {!compact && <p className="eyebrow">FAQ</p>}
+        <p className="eyebrow">FAQ</p>
         <h2>{title}</h2>
       </div>
       <div className="faq-accordion">
-        {faqs.map(([question, answer, vaAnswer], index) => {
+        {faqs.map(([question, answer], index) => {
           const isOpen = openIndex === index
           return (
             <article className={isOpen ? 'open' : ''} key={question}>
@@ -477,16 +487,11 @@ function LandingFaqSection({ id, title, faqs, tone, slug, compact = false }: { i
                 <span>{question}</span>
                 <ChevronDown size={18} aria-hidden="true" />
               </button>
-              {isOpen && <FaqAnswer answer={answer} vaAnswer={vaAnswer} slug={slug} />}
+              {isOpen && <p>{answer}</p>}
             </article>
           )
         })}
       </div>
     </section>
   )
-}
-
-// An answer is only on the page after a tap, so the Virginia wording can follow the visitor's state without a hydration mismatch.
-function FaqAnswer({ answer, vaAnswer, slug }: { answer: string; vaAnswer?: string; slug: LandingSlug }) {
-  return <p>{useVaText(answer, vaAnswer ?? answer, slug)}</p>
 }
