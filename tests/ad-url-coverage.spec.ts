@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, test } from '@playwright/test'
 
 /*
   Every URL Google Ads sends clicks to (last 14 days) shows the call-back form first, with its name
