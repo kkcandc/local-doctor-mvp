@@ -26,8 +26,8 @@ export function isTopicEvaluationSlug(slug: string): slug is TopicEvaluationSlug
 
 // The line under the "not sure" heading on the dementia and Alzheimer's pages. The phone number goes between.
 export const topicNotSureCopy = {
-  beforePhone: 'Call or text us now at ',
-  afterPhone: " or fill out the form below and we will let you know if you're a good fit.",
+  beforePhone: 'Call/text us at ',
+  afterPhone: ' or fill out the form below and we can reach out to you to help you find out.',
 }
 
 const diagnosedAnswer = (condition: string) =>

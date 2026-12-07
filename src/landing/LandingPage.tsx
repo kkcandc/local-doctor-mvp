@@ -280,7 +280,8 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
             <div className="section-intro me-centered">
               <h2>{section.title}</h2>
               <p>
-                Call or text us now at <a href={phone.href}>{phone.display}</a> or fill out the form below and we will let you know if you&apos;re a good fit.
+                Call/text us at <a href={phone.href}>{phone.display}</a> or fill out the form below and we can reach out to you to help you find
+                out.
               </p>
             </div>
             <TypeformBox />
