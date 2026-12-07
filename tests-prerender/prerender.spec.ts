@@ -82,7 +82,19 @@ for (const route of routes) {
   test(`${route} ships rendered HTML and hydrates it in place`, async ({ browser, page, request }) => {
     const response = await request.get(route)
     expect(response.status()).toBe(200)
-    const raw = parse(await response.text())
+    const html = await response.text()
+    const raw = parse(html)
+
+    const seals = html.match(/<a[^>]*class="legitscript-seal[^"]*"[^>]*>\s*<img[^>]*>/g) ?? []
+    expect(seals.length, 'the LegitScript seal is in the prerendered footer').toBeGreaterThanOrEqual(1)
+    for (const seal of seals) {
+      expect(seal).toContain('href="https://www.legitscript.com/websites/?checker_keywords=trylocaldoctor.com"')
+      expect(seal).toContain('rel="noopener"')
+      expect(seal).toContain('src="https://static.legitscript.com/seals/52623532.png"')
+      expect(seal).toContain('width="73"')
+      expect(seal).toContain('height="79"')
+      expect(seal).toContain('loading="lazy"')
+    }
 
     expect(raw.rootHasContent, 'root holds the rendered page').toBe(true)
     expect(raw.deferredContent, 'no content waiting on a script').toBe(false)

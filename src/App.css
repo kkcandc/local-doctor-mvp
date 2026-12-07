@@ -1569,6 +1569,34 @@ a.blog-card:hover {
   margin-top: var(--space-16);
 }
 
+.legitscript-seal {
+  display: inline-block;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+/* The seal is issued at 73 by 79 and must render at that size, so nothing here may scale it. */
+.legitscript-seal img {
+  display: block;
+  width: 73px;
+  height: 79px;
+  max-width: none;
+}
+
+.footer .footer-seal {
+  margin-bottom: var(--space-16);
+}
+
+.booking-seal {
+  margin-top: var(--space-24);
+}
+
+.booking-seal-centered {
+  display: block;
+  width: 73px;
+  margin-inline: auto;
+}
+
 .identity-block {
   display: grid;
   gap: var(--space-16);
