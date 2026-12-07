@@ -1,10 +1,10 @@
-import { expect, test } from './fixtures'
-import type { Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { DEFAULT_GOOGLE_ADS_ID } from '../src/analytics/googleAdsConfig'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { ENGAGED_VISIT_MS } from '../src/analytics/tracking'
 import { EVALUATION_FORM_ID } from '../src/evaluationForm'
 import { landingPages } from '../src/landing/landingContent'
+import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { landingSlugs } from '../src/landing/landingMeta'
 
 const adsId = DEFAULT_GOOGLE_ADS_ID
@@ -64,12 +64,12 @@ test.describe('CTA destinations keep the allow-listed params', () => {
       await stubTypeform(page)
       await page.goto(`/${slug}${query}`)
       const pageContent = landingPages[slug]
-      // /memory-evaluation: the header says 'Start evaluation', its hero button 'Get an answer now', and its
+      // The evaluation pages (memory, dementia, Alzheimer's): the header says 'Start evaluation', its hero button 'Get an answer now', and its
       // 'Or book a specialist now' link goes to the booking page.
-      const ownLayout = slug === 'memory-evaluation'
+      const ownLayout = isEvaluationLandingSlug(slug)
       const expectedLabel = pageContent.ctaLabel
       const heroLabel = ownLayout ? 'Get an answer now' : expectedLabel
-      if (!pageContent.secondaryLink) expect(expectedLabel).toBe(ownLayout ? 'Start evaluation' : 'Start your evaluation')
+      if (!pageContent.secondaryLink) expect(expectedLabel).toBe('Start evaluation')
       const ctas = page.locator(ownLayout ? '.memory-eval [data-cta-location]' : '.landing-page [data-cta-location]')
       expect(await ctas.count()).toBeGreaterThanOrEqual(ownLayout ? 2 : 3)
       const links = await ctas.evaluateAll((nodes) =>

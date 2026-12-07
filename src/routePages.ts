@@ -1,5 +1,6 @@
 import { lazyPage, type PageChunk } from './lazyPage'
 import type { Route } from './routes'
+import { isEvaluationLandingSlug } from './landing/evaluationLandingContent'
 
 // Pages that load in their own chunk: the Typeform embed, the long legal documents, the service
 // pages, and the blog. The paid landing pages and the rest of the site stay in the main bundle, so
@@ -9,7 +10,7 @@ export const PrivacyPage = lazyPage('src/legal/LegalPages.tsx', () => import('./
 export const TermsPage = lazyPage('src/legal/LegalPages.tsx', () => import('./legal/LegalPages').then((m) => m.TermsPage))
 export const PatientRightsPage = lazyPage('src/legal/LegalPages.tsx', () => import('./legal/LegalPages').then((m) => m.PatientRightsPage))
 
-// One landing page with its own design (src/landing/MemoryEvaluationLanding.tsx) loads in its own chunk, so the
+// The three evaluation landing pages share one design (src/landing/MemoryEvaluationLanding.tsx) that loads in its own chunk, so the
 // other landing pages do not download its sections, carousel, or Typeform embed.
 export const MemoryEvaluationLanding = lazyPage('src/landing/MemoryEvaluationLanding.tsx', () =>
   import('./landing/MemoryEvaluationLanding').then((m) => m.MemoryEvaluationLanding),
@@ -32,7 +33,7 @@ const routePages: Partial<Record<Route, PageChunk>> = {
 }
 
 export function lazyPageFor(route: Route, slug?: string): PageChunk | undefined {
-  if (route === 'landing' && slug === 'memory-evaluation') return MemoryEvaluationLanding
+  if (route === 'landing' && slug && isEvaluationLandingSlug(slug)) return MemoryEvaluationLanding
   return routePages[route]
 }
 

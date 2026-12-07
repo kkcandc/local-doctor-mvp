@@ -148,7 +148,7 @@ test('while the split is paused, an Exact Eval ad click stays on the original pa
   await page.goto('/dementia-evaluation?gclid=test_gclid_123&utm_source=google&utm_campaign=24437868716')
   expect(await servedVariant(page)).toBeNull()
   await expect(page.locator('.site-header')).toHaveCount(1)
-  await expect(page.locator('.landing-page [data-cta-location="hero"]').first()).toHaveAttribute('href', /^\/evaluation\?.*gclid=test_gclid_123/)
+  await expect(page.locator('.memory-eval [data-cta-location="hero"]').first()).toHaveAttribute('href', /^\/evaluation\?.*gclid=test_gclid_123/)
   expect((await context.cookies()).find((cookie) => cookie.name === 'ld_lp')).toBeUndefined()
   await context.close()
 })
