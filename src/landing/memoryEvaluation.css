@@ -242,7 +242,7 @@
 
 .me-form-widget {
   width: 100%;
-  height: clamp(520px, 78vh, 760px);
+  height: clamp(676px, 101vh, 988px);
 }
 
 .me-form-widget iframe {
@@ -252,6 +252,6 @@
 
 @media (max-width: 680px) {
   .me-form-widget {
-    height: clamp(520px, 80svh, 720px);
+    height: clamp(676px, 104svh, 936px);
   }
 }
