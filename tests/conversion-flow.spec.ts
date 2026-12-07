@@ -64,16 +64,21 @@ test.describe('CTA destinations keep the allow-listed params', () => {
       await stubTypeform(page)
       await page.goto(`/${slug}${query}`)
       const pageContent = landingPages[slug]
+      // /memory-evaluation: the header says 'Start evaluation', its hero button 'Get an answer now', and its
+      // 'Or book a specialist now' link goes to the booking page.
+      const ownLayout = slug === 'memory-evaluation'
       const expectedLabel = pageContent.ctaLabel
-      if (!pageContent.secondaryLink) expect(expectedLabel).toBe('Start your evaluation')
-      const ctas = page.locator('.landing-page [data-cta-location]')
-      expect(await ctas.count()).toBeGreaterThanOrEqual(3)
+      const heroLabel = ownLayout ? 'Get an answer now' : expectedLabel
+      if (!pageContent.secondaryLink) expect(expectedLabel).toBe(ownLayout ? 'Start evaluation' : 'Start your evaluation')
+      const ctas = page.locator(ownLayout ? '.memory-eval [data-cta-location]' : '.landing-page [data-cta-location]')
+      expect(await ctas.count()).toBeGreaterThanOrEqual(ownLayout ? 2 : 3)
       const links = await ctas.evaluateAll((nodes) =>
         nodes.map((node) => ({ href: node.getAttribute('href') ?? '', location: node.getAttribute('data-cta-location') ?? '' })),
       )
       for (const link of links) {
         const url = new URL(link.href, 'https://trylocaldoctor.com')
-        const expectedPath = pageContent.secondaryLink && link.location === pageContent.secondaryLink.location ? '/get-started' : '/evaluation'
+        const expectedPath =
+          (pageContent.secondaryLink && link.location === pageContent.secondaryLink.location) || link.location === 'hero_book' ? '/get-started' : '/evaluation'
         expect(url.pathname).toBe(expectedPath)
         expect(url.origin).toBe('https://trylocaldoctor.com')
         for (const [key, value] of [['gclid', 'TEST_GCLID'], ['gbraid', 'TEST_GB'], ['wbraid', 'TEST_WB'], ['utm_source', 'google'], ['utm_medium', 'cpc'], ['utm_campaign', 'camp'], ['utm_term', 'memory'], ['utm_content', 'ad1']]) {
@@ -83,7 +88,7 @@ test.describe('CTA destinations keep the allow-listed params', () => {
         expect(link.href).not.toContain('jane')
         expect(link.href).not.toContain('typeform.com')
       }
-      await expect(page.locator('[data-cta-location="hero"]')).toHaveText(expectedLabel)
+      await expect(page.locator('[data-cta-location="hero"]')).toHaveText(heroLabel)
       await expect(page.locator('.header-cta')).toHaveText(expectedLabel)
 
       await page.locator('[data-cta-location="hero"]').click()
@@ -93,7 +98,7 @@ test.describe('CTA destinations keep the allow-listed params', () => {
       const sent = await events(page)
       const click = ga(sent, 'cta_click')
       expect(click).toHaveLength(1)
-      expect(click[0].params).toMatchObject({ cta_label: expectedLabel, cta_location: 'hero', cta_destination: '/evaluation', page_path: `/${slug}` })
+      expect(click[0].params).toMatchObject({ cta_label: heroLabel, cta_location: 'hero', cta_destination: '/evaluation', page_path: `/${slug}` })
       expect(conversions(sent)).toEqual([{ send_to: `${adsId}/A54CCNK03bUdEOuoosxE` }])
     })
   }

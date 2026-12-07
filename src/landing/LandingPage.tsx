@@ -63,7 +63,7 @@ function isPlainClick(event: MouseEvent) {
   return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
 }
 
-function GetStartedLink({
+export function GetStartedLink({
   destination,
   location,
   label,

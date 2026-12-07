@@ -62,7 +62,8 @@ const DASHES = /[\u2013\u2014]/
 const heroCtaLabels: Record<LandingSlug, string> = {
   'dementia-evaluation': 'Start your evaluation',
   'alzheimers-evaluation': 'Start your evaluation',
-  'memory-evaluation': 'Start your evaluation',
+  // The header button. The hero button reads 'Get an answer now' (tests/memory-evaluation-landing.spec.ts).
+  'memory-evaluation': 'Start evaluation',
   'alzheimers-doctor-maryland': 'See open visit times',
   'memory-specialist-maryland': 'See open visit times',
   'alzheimers-doctor-virginia': 'See open visit times',
@@ -76,6 +77,10 @@ const heroCtaLabels: Record<LandingSlug, string> = {
   'dementia-neurologist': 'See open visit times',
 }
 const evaluationSlugs: LandingSlug[] = ['dementia-evaluation', 'alzheimers-evaluation', 'memory-evaluation']
+
+// /memory-evaluation has its own layout (no callback form, no reassurance line, its own hero button), so the
+// checks below that read the shared layout skip it. tests/memory-evaluation-landing.spec.ts covers it.
+const sharedLayoutSlugs = landingSlugs.filter((slug) => slug !== 'memory-evaluation')
 
 const viewports = [
   { name: 'desktop', use: { viewport: { width: 1366, height: 900 } } },
@@ -188,7 +193,7 @@ for (const width of [1280, 1440]) {
     test.use({ viewport: { width, height: 900 } })
 
     test('hero buttons stay 16px apart and closing pairs stay paired', async ({ page }) => {
-      for (const slug of landingSlugs) {
+      for (const slug of sharedLayoutSlugs) {
         await page.goto(`/${slug}`)
         const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
         const hero = await boxOf(landing.locator('[data-cta-location="hero"]'))
@@ -335,7 +340,7 @@ for (const viewport of viewports) {
   test.describe(`landing pages on ${viewport.name}`, () => {
     test.use(viewport.use)
 
-    for (const slug of landingSlugs) {
+    for (const slug of sharedLayoutSlugs) {
       test(`/${slug} renders, links correctly, and fits the screen`, async ({ page }) => {
         await page.goto(`/${slug}`)
         const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
@@ -467,7 +472,8 @@ for (const viewport of viewports) {
     test('the hero CTA opens its destination from each landing page', async ({ page }) => {
       for (const slug of landingSlugs) {
         await page.goto(`/${slug}`)
-        await expect(page.locator('[data-cta-location="hero"]')).toHaveText(heroCtaLabels[slug])
+        const heroLabel = slug === 'memory-evaluation' ? 'Get an answer now' : heroCtaLabels[slug]
+        await expect(page.locator('[data-cta-location="hero"]')).toHaveText(heroLabel)
         await page.locator('[data-cta-location="hero"]').click()
         const destination = expectedDestination(slug)
         if (destination.kind === 'evaluation') {
@@ -475,7 +481,7 @@ for (const viewport of viewports) {
           await expect(page.locator('h1')).toHaveText('Start your evaluation')
           await page.goBack()
           await expect(page).toHaveURL(new RegExp(`/${slug}$`))
-          await expect(page.locator(`.landing-page[data-landing="${slug}"]`)).toBeVisible()
+          await expect(page.locator(slug === 'memory-evaluation' ? '.memory-eval' : `.landing-page[data-landing="${slug}"]`)).toBeVisible()
           continue
         }
         await expect(page).toHaveURL(/\/get-started$/)
@@ -564,7 +570,7 @@ test.describe('CTA attribution', () => {
   test('a landing CTA reports the source page and button slot only', async ({ page }) => {
     const events = await recordEvents(page)
     await page.goto('/memory-evaluation')
-    const cta = page.locator('[data-cta-location="caregiver_path"]')
+    const cta = page.locator('.memory-eval [data-cta-location="hero"]')
     await expect(cta).toHaveAttribute('href', '/evaluation')
     // Stay on the page so the recorded events are not cut off by leaving for Typeform.
     // Navigation itself is covered by the hero CTA test above.
@@ -572,7 +578,7 @@ test.describe('CTA attribution', () => {
     await cta.click()
     await expect
       .poll(() => events.find((e) => e.event === 'eligibility_check_started')?.properties, { timeout: 20_000 })
-      .toMatchObject({ source_path: '/memory-evaluation', cta_location: 'caregiver_path' })
+      .toMatchObject({ source_path: '/memory-evaluation', cta_location: 'hero' })
   })
 })
 

@@ -6,6 +6,10 @@ import type { LandingSlug } from './landingMeta'
   existing site copy or the compliance pages: no credentials, wait times,
   prices, outcome rates, or promises of diagnosis, eligibility, or medication.
   Keep screening, evaluation, and diagnosis as separate ideas.
+
+  Exception: 'memory-evaluation' has its own design (MemoryEvaluationLanding.tsx) with approved hero
+  claims ("Free", "top 2%", "over 3,000 people"). Only its h1, subhead, and ctaLabel are read by that
+  page and the head tags; the rest of its entry is left over from the old layout.
 */
 
 export type LandingCard = { title: string; copy: string; label?: string }
@@ -268,11 +272,11 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
   'memory-evaluation': {
     slug: 'memory-evaluation',
     funnel: 'evaluationForm',
-    ctaLabel: 'Start your evaluation',
+    ctaLabel: 'Start evaluation',
     reassurance: heroReassurance,
     eyebrow: 'Memory evaluation',
-    h1: 'Memory changes? Get a memory evaluation',
-    subhead: 'A board-certified neurologist meets you or your loved one by video, reviews what has changed, and explains in plain language what comes next.',
+    h1: 'Is it just aging, or something more?',
+    subhead: "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it.",
     lede: 'You leave with a plan: what testing may help, what else can affect memory, and how to move forward. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'How the evaluation works', href: '#how-it-works' },
     facts: {
