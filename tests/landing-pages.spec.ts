@@ -590,8 +590,11 @@ for (const viewport of viewports) {
         expect(pillColors.border).toBe('rgb(22, 101, 52)')
         if (isVirginia) expect((await landing.locator('.landing-hero-redesign').innerText()).toLowerCase()).not.toContain('board-certified')
 
-        // No small all-caps eyebrow above any section heading, including the FAQ and the practice facts.
-        await expect(landing.locator('.eyebrow')).toHaveCount(0)
+        // No small all-caps eyebrow above any section heading, including the FAQ and the practice facts. The one
+        // exception is the memory pages' "Who is a good fit" label, which the page copy asks for.
+        const hasFit = landingPages[slug].sections.some((section) => section.kind === 'fit')
+        if (hasFit) await expect(landing.locator('.eyebrow')).toHaveText(['Who is a good fit'])
+        else await expect(landing.locator('.eyebrow')).toHaveCount(0)
       })
     }
 
@@ -750,7 +753,7 @@ for (const viewport of viewports) {
           'Not sure if this care is right for you?',
         ])
         await expect(landing.locator('.me-signs-section .section-intro p')).toContainText('A full evaluation by our specialists will get you tailored guidance')
-        await expect(landing.locator('#steps .eyebrow')).toHaveText('What to expect')
+        await expect(landing.locator('#steps .eyebrow')).toHaveCount(0)
         await expect(landing.locator('#steps .sp-steps li')).toHaveCount(4)
         await expect(landing.locator('.sp-split .eyebrow')).toHaveText('Who is a good fit')
         await expect(landing.locator('.sp-fit-card li')).toHaveCount(5)

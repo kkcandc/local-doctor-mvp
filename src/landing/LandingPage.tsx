@@ -248,7 +248,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
     }
 
     if (section.kind === 'meetDoctor') {
-      return <StepsSection key={key} steps={{ ...cognitiveEvaluationSteps, title: section.title }} toneClass={tone} />
+      return <StepsSection key={key} steps={{ ...cognitiveEvaluationSteps, eyebrow: '', title: section.title }} toneClass={tone} />
     }
 
     if (section.kind === 'fit') {
