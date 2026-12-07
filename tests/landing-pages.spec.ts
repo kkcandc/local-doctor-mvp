@@ -5,7 +5,8 @@ import { isAllowedExternalHref, landingDestinations, resolveDestination } from '
 import { landingPages } from '../src/landing/landingContent'
 import { isEvaluationLandingSlug } from '../src/landing/evaluationLandingContent'
 import { landingHtml } from '../src/landing/landingHtml'
-import { landingCanonical, landingMeta, landingSlugs, siteOrigin, type LandingSlug } from '../src/landing/landingMeta'
+import { isMemoryRedesignSlug, landingCanonical, landingMeta, landingSlugs, memoryRedesignSlugs, siteOrigin, type LandingSlug } from '../src/landing/landingMeta'
+import { redesignHero } from '../src/landing/redesignHero'
 import { publicSitemapPaths, siteSitemapXml } from '../src/siteMap'
 
 const HOME_H1 = /Get specialist care and treatment for changes in memory and thinking/
@@ -58,6 +59,8 @@ const SHARED_TRUST_FACTS = [
   'No referral needed',
 ]
 const DASHES = /[\u2013\u2014]/
+// The hero button on the main-site layout pages says Book now; their other buttons keep the page label.
+const heroLabelFor = (slug: LandingSlug) => (isMemoryRedesignSlug(slug) ? redesignHero.ctaLabel : heroCtaLabels[slug])
 
 const heroCtaLabels: Record<LandingSlug, string> = {
   // The header button. The hero button reads 'Get an answer now' (tests/memory-evaluation-landing.spec.ts).
@@ -342,6 +345,7 @@ for (const viewport of viewports) {
 
     for (const slug of sharedLayoutSlugs) {
       test(`/${slug} renders, links correctly, and fits the screen`, async ({ page }) => {
+        const redesigned = isMemoryRedesignSlug(slug)
         await page.goto(`/${slug}`)
         const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
         await expect(landing).toBeVisible()
@@ -365,21 +369,26 @@ for (const viewport of viewports) {
             await expect(cta).toHaveAttribute('href', '/get-started')
             continue
           }
-          await expect(cta).toHaveText(heroCtaLabels[slug])
+          await expect(cta).toHaveText(location === 'hero' ? heroLabelFor(slug) : heroCtaLabels[slug])
           if (destination.kind === 'evaluation') await expect(cta).toHaveAttribute('href', '/evaluation')
           else await expect(cta).toHaveAttribute('href', /^\/get-started/)
         }
 
         const hero = landing.locator('[data-cta-location="hero"]')
         await expect(hero).toHaveAttribute('aria-describedby', `${slug}-reassurance`)
-        await expect(landing.locator(`#${slug}-reassurance`)).toHaveText(reassuranceFor(slug))
+        await expect(landing.locator(`#${slug}-reassurance`)).toHaveText(redesigned ? redesignHero.ctaNote : reassuranceFor(slug))
         await expect(landing.locator('.landing-cta-context')).toHaveCount(0)
-        await expect(landing.locator('.landing-subhead')).toHaveText(landingPages[slug].subhead)
-        await expect(landing.locator('.landing-lede')).toHaveText(landingPages[slug].lede)
+        // Virginia pages never say "board-certified": the pre-paint swap rewrites the subhead.
+        const subhead = (VIRGINIA_SLUGS as readonly string[]).includes(slug)
+          ? landingPages[slug].subhead.replace('A board-certified neurologist', 'A clinician licensed in Virginia')
+          : landingPages[slug].subhead
+        await expect(landing.locator('.landing-subhead')).toHaveText(subhead)
+        if (redesigned) await expect(landing.locator('.landing-lede')).toHaveCount(0)
+        else await expect(landing.locator('.landing-lede')).toHaveText(landingPages[slug].lede)
         const buttonRow = landing.locator('.landing-hero-buttons')
         await expect(buttonRow.locator('[data-cta-location="hero"]')).toBeVisible()
         await expect(buttonRow.locator('.landing-phone')).toHaveCount(1)
-        await expect(buttonRow.locator('.landing-reassurance')).toHaveCount(0)
+        if (!redesigned) await expect(buttonRow.locator('.landing-reassurance')).toHaveCount(0)
         const expectedPhone = clinicPhoneForSlug(slug)
         const phone = landing.locator('.landing-phone').first()
         await expect(phone).toBeVisible()
@@ -433,16 +442,26 @@ for (const viewport of viewports) {
           expect(reassuranceBox!.y + reassuranceBox!.height, 'reassurance above the fold').toBeLessThanOrEqual(fold)
         }
         // The call-back form is the main ask: its heading and first field sit above the fold on every screen.
-        const formTitle = await landing.locator('.landing-hero .callback-card h2').boundingBox()
-        const formFirstField = await landing.locator('.landing-hero .callback-card input[name="name"]').boundingBox()
-        expect(formTitle, 'call-back heading').not.toBeNull()
-        expect(formTitle!.y + formTitle!.height, 'call-back heading above the fold').toBeLessThanOrEqual(fold)
-        expect(formFirstField!.y + formFirstField!.height, 'call-back first field above the fold').toBeLessThanOrEqual(fold)
+        // The main-site layout pages have no call-back form; their hero buttons are the ask.
+        if (redesigned) {
+          await expect(landing.locator('.callback-card')).toHaveCount(0)
+        } else {
+          const formTitle = await landing.locator('.landing-hero .callback-card h2').boundingBox()
+          const formFirstField = await landing.locator('.landing-hero .callback-card input[name="name"]').boundingBox()
+          expect(formTitle, 'call-back heading').not.toBeNull()
+          expect(formTitle!.y + formTitle!.height, 'call-back heading above the fold').toBeLessThanOrEqual(fold)
+          expect(formFirstField!.y + formFirstField!.height, 'call-back first field above the fold').toBeLessThanOrEqual(fold)
+        }
         if (viewport.name === 'desktop') {
           expect(sameRow(heroBox!, phoneBox!), 'hero and phone share a row').toBe(true)
           expect(horizontalGap(heroBox!, phoneBox!), 'hero to phone gap').toBeCloseTo(16, 0)
           expect(reassuranceBox!.y).toBeGreaterThanOrEqual(heroBox!.y + heroBox!.height - 1)
           expect(reassuranceBox!.y).toBeGreaterThanOrEqual(phoneBox!.y + phoneBox!.height - 1)
+        } else if (redesigned) {
+          // The note sits right under Book now, then the phone button stacks below it.
+          expect(reassuranceBox!.y, 'note under the hero button').toBeGreaterThanOrEqual(heroBox!.y + heroBox!.height - 1)
+          expect(phoneBox!.y, 'phone stacks under the note').toBeGreaterThanOrEqual(reassuranceBox!.y + reassuranceBox!.height - 1)
+          expect(Math.abs(heroBox!.width - phoneBox!.width), 'stacked buttons match width').toBeLessThanOrEqual(2)
         } else {
           expect(phoneBox!.y, 'phone stacks under the hero button').toBeGreaterThanOrEqual(heroBox!.y + heroBox!.height - 1)
           expect(reassuranceBox!.y, 'reassurance follows both buttons').toBeGreaterThanOrEqual(phoneBox!.y + phoneBox!.height - 1)
@@ -472,7 +491,7 @@ for (const viewport of viewports) {
     test('the hero CTA opens its destination from each landing page', async ({ page }) => {
       for (const slug of landingSlugs) {
         await page.goto(`/${slug}`)
-        const heroLabel = isEvaluationLandingSlug(slug) ? 'Get an answer now' : heroCtaLabels[slug]
+        const heroLabel = isEvaluationLandingSlug(slug) ? 'Get an answer now' : heroLabelFor(slug)
         await expect(page.locator('[data-cta-location="hero"]')).toHaveText(heroLabel)
         await page.locator('[data-cta-location="hero"]').click()
         const destination = expectedDestination(slug)
@@ -492,8 +511,53 @@ for (const viewport of viewports) {
       }
     })
 
+    for (const slug of memoryRedesignSlugs) {
+      test(`/${slug} uses the main-site layout: standard navigation, home-style hero, no eyebrows`, async ({ page }) => {
+        const isVirginia = (VIRGINIA_SLUGS as readonly string[]).includes(slug)
+        await page.goto(`/${slug}`)
+        const landing = page.locator(`.landing-page[data-landing="${slug}"]`)
+
+        // Standard top navigation, with Get started as the header button.
+        await expect(page.locator('.site-header-minimal')).toHaveCount(0)
+        if (viewport.name === 'desktop') {
+          await expect(page.locator('.site-header .desktop-nav')).toBeVisible()
+          await expect(page.locator('.site-header .desktop-nav button', { hasText: 'How it works' })).toBeVisible()
+        } else {
+          await expect(page.locator('.site-header .menu-button')).toBeVisible()
+        }
+        await expect(page.locator('.header-cta')).toHaveText('Get started')
+
+        // Hero: the home photo and wash, no form or facts card, four bullets, Book now, the note, the phone, three pills.
+        await expect(landing.locator('.landing-hero-photo')).toHaveAttribute('src', '/assets/hero-home-family.webp')
+        await expect(landing.locator('.hero-overlay')).toHaveCount(1)
+        await expect(landing.locator('.callback-card, .landing-facts, .landing-hero-form')).toHaveCount(0)
+        await expect(landing.locator('.landing-hero-bullets li')).toHaveText(redesignHero.bullets)
+        const book = landing.locator('[data-cta-location="hero"]')
+        await expect(book).toHaveText(redesignHero.ctaLabel)
+        await expect(book).toHaveClass(/primary/)
+        await expect(book).toHaveAttribute('href', /^\/get-started/)
+        await expect(landing.locator('.landing-appointments')).toHaveText(redesignHero.ctaNote)
+        await expect(landing.locator('.landing-hero-buttons .landing-phone')).toHaveCount(1)
+        const pills = redesignHero.pills.map((pill) => pill.label)
+        // Virginia never says "board-certified": the first pill names a Virginia-licensed clinician instead.
+        if (isVirginia) pills[0] = 'Clinicians licensed in Virginia'
+        await expect(landing.locator('.landing-trust-pills li')).toHaveText(pills)
+        await expect(landing.locator('.landing-trust-pills li svg')).toHaveCount(3)
+        const pillColors = await landing.locator('.landing-trust-pills li').first().evaluate((item) => {
+          const style = getComputedStyle(item)
+          return { color: style.color, border: style.borderTopColor }
+        })
+        expect(pillColors.color).toBe('rgb(22, 101, 52)')
+        expect(pillColors.border).toBe('rgb(22, 101, 52)')
+        if (isVirginia) expect((await landing.locator('.landing-hero-redesign').innerText()).toLowerCase()).not.toContain('board-certified')
+
+        // No small all-caps eyebrow above any section heading, including the FAQ and the practice facts.
+        await expect(landing.locator('.eyebrow')).toHaveCount(0)
+      })
+    }
+
     test('ads landing pages hide the site menu and related pages but keep phone, FAQ, and legal links', async ({ page }) => {
-      await page.goto('/alzheimers-doctor-maryland')
+      await page.goto('/alzheimers-second-opinion')
       await expect(page.locator('.landing-related')).toHaveCount(0)
       await expect(page.locator('.site-header .desktop-nav')).toHaveCount(0)
       await expect(page.locator('.site-header .menu-button')).toHaveCount(0)

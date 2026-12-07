@@ -9,7 +9,8 @@ import { StickyCta } from '../StickyCta'
 import { CallbackForm } from '../callback/CallbackForm'
 import { useAdCopy, useStateWords } from './useAdHeadline'
 import { StateWords } from './StateWords'
-import { stateFromSlug } from '../clinicPhones'
+import { stateFromSlug, type ClinicState } from '../clinicPhones'
+import { adCopyConfig, stateWords } from './adHeadlines'
 import { PracticeFacts } from './PracticeFacts'
 import { evaluationPath, intakePath, landingDestinations, resolveDestination, type CtaDestination } from './destinations'
 import {
@@ -20,8 +21,9 @@ import {
   type LandingPageContent,
   type LandingSection,
 } from './landingContent'
-import type { LandingSlug } from './landingMeta'
+import { isMemoryRedesignSlug, type LandingSlug } from './landingMeta'
 import './landing.css'
+import { redesignHero } from './redesignHero'
 
 function destinationHref(destination: CtaDestination, search: string) {
   if (destination.kind === 'evaluation') return pathWithAdsParams(evaluationPath, search)
@@ -174,11 +176,12 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
   const search = useLocationSearch()
   const destination = resolveDestination(landingDestinations[page.funnel])
   const { tones, next: faqTone } = sectionTones(page.sections)
-  const cta = (location: string, variant?: 'primary' | 'secondary' | 'accent', describedBy?: string) => (
+  const redesigned = isMemoryRedesignSlug(slug)
+  const cta = (location: string, variant?: 'primary' | 'secondary' | 'accent', describedBy?: string, label = page.ctaLabel) => (
     <GetStartedLink
       destination={destination}
       location={location}
-      label={page.ctaLabel}
+      label={label}
       onStart={onStart}
       onTrackCta={onTrackCta}
       variant={variant}
@@ -237,7 +240,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
     return (
       <section className={`section ${tone} compact-section landing-section`} key={key} id={section.id}>
         <div className="section-intro">
-          <p className="eyebrow">{section.eyebrow}</p>
+          {!redesigned && <p className="eyebrow">{section.eyebrow}</p>}
           <h2 id={headingId}>{section.title}</h2>
           {'intro' in section && section.intro && <p>{section.intro}</p>}
         </div>
@@ -293,7 +296,40 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
   }
 
   return (
-    <div className="landing-page" data-landing={slug}>
+    <div className="landing-page" data-landing={slug} data-hero={redesigned ? 'redesign' : undefined}>
+      {redesigned ? (
+        <section className="landing-hero-redesign">
+          <img
+            className="landing-hero-photo"
+            src="/assets/hero-home-family.webp"
+            alt="Four adults laughing together outdoors in front of a stone house"
+            width={1289}
+            height={855}
+            fetchPriority="high"
+          />
+          <div className="hero-overlay" />
+          <div className="landing-hero-content">
+            <h1 data-ad-h1="" data-ad-state={pageState}>{h1}</h1>
+            <p className="landing-subhead" {...(adSubhead ? { 'data-ad-subhead': '' } : { 'data-ad-words': '' })}>{subhead}</p>
+            <CheckItems items={redesignHero.bullets} className="landing-hero-bullets" />
+            <div className="landing-hero-actions">
+              <div className="landing-hero-buttons">
+                {cta('hero', 'primary', `${slug}-reassurance`, redesignHero.ctaLabel)}
+                <p className="landing-reassurance landing-appointments" id={`${slug}-reassurance`}>{redesignHero.ctaNote}</p>
+                <PhoneLink slug={slug} />
+              </div>
+            </div>
+            <ul className="landing-trust-pills" aria-label="Why people choose Local Doctor">
+              {redesignHero.pills.map(({ label, Icon }) => (
+                <li key={label}>
+                  <Icon size={20} aria-hidden="true" />
+                  <PillLabel text={label} slug={slug} pageState={pageState} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : (
       <div className="page-hero-band">
         <section className="landing-hero">
           <div className="landing-hero-head">
@@ -338,12 +374,13 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
           </div>
         </section>
       </div>
+      )}
 
       {page.sections.map(renderSection)}
 
       {showPracticeFacts && <PracticeFacts slug={slug} tone={faqTone} onOpenPath={onOpenPath} />}
 
-      <LandingFaqSection title={page.faqTitle} faqs={page.faqs} tone={showPracticeFacts ? (faqTone === 'white' ? 'ivory' : 'white') : faqTone} />
+      <LandingFaqSection title={page.faqTitle} faqs={page.faqs} showEyebrow={!redesigned} tone={showPracticeFacts ? (faqTone === 'white' ? 'ivory' : 'white') : faqTone} />
 
       <section className="conversion-panel landing-closing">
         <div>
@@ -385,7 +422,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
         label={page.ctaLabel}
         href={destinationHref(destination, search)}
         describedBy={`${slug}-reassurance`}
-        anchorSelector={`.landing-page[data-landing="${slug}"] .landing-hero-form`}
+        anchorSelector={`.landing-page[data-landing="${slug}"] ${redesigned ? '.landing-hero-buttons' : '.landing-hero-form'}`}
         stopSelectors={['.landing-hero-actions', '.landing-mid-cta', '.landing-section-cta', '.landing-column-cta', '.landing-closing', '.footer']}
         onClick={(event) => {
           if (destination.kind === 'external') {
@@ -401,13 +438,23 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
   )
 }
 
-function LandingFaqSection({ title, faqs, tone }: { title: string; faqs: FaqItem[]; tone: Tone }) {
+// A trust pill with the visitor's state wording (Virginia never says "board-certified"). On a state page
+// the prerendered HTML already carries that state's wording, so crawlers and ad review see it too; the
+// near-me page has no state of its own and takes the inline script's swap before paint.
+function PillLabel({ text, slug, pageState }: { text: string; slug: string; pageState?: ClinicState }) {
+  const client = useStateWords(text, slug)
+  return (
+    <span data-ad-words="">{pageState ? stateWords(adCopyConfig, pageState, text) : client}</span>
+  )
+}
+
+function LandingFaqSection({ title, faqs, tone, showEyebrow }: { title: string; faqs: FaqItem[]; tone: Tone; showEyebrow: boolean }) {
   const [openIndex, setOpenIndex] = useState(0)
 
   return (
     <section className={`section ${tone} compact-section landing-faq`}>
       <div className="section-intro">
-        <p className="eyebrow">FAQ</p>
+        {showEyebrow && <p className="eyebrow">FAQ</p>}
         <h2>{title}</h2>
       </div>
       <div className="faq-accordion">

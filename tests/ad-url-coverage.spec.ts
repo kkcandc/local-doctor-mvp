@@ -9,14 +9,15 @@ import { expect, test } from '@playwright/test'
 */
 
 const headlines = ['', 'near-me', 'tested', 'doctor', 'neurologist', 'evaluation']
-const landingUrls = [
+const landingUrls = ['/alzheimers-second-opinion', '/dementia-neurologist']
+// The memory and Alzheimer's doctor pages use the main-site hero: no call-back form, so Book now and the
+// phone button take its place on the first screen.
+const bookNowUrls = [
   '/alzheimers-doctor-maryland',
   '/memory-doctor-near-me',
   '/memory-specialist-maryland',
   '/alzheimers-doctor-virginia',
   '/memory-specialist-virginia',
-  '/alzheimers-second-opinion',
-  '/dementia-neurologist',
 ]
 const splitUrls = ['/dementia-evaluation', '/alzheimers-evaluation', '/memory-evaluation']
 const targets = [
@@ -31,6 +32,27 @@ const screens = [
 for (const screen of screens) {
   test.describe(`on a ${screen.name}`, () => {
     test.use({ viewport: screen.size, isMobile: screen.name === 'phone', hasTouch: screen.name === 'phone' })
+
+    for (const path of bookNowUrls) {
+      for (const h of headlines) {
+        test(`${path}${h ? ` with h=${h}` : ''} shows Book now and the phone button on the first screen, with no form`, async ({ page }) => {
+          await page.goto(`${path}?utm_campaign=24437868716&gclid=TEST_GCLID${h ? `&h=${h}` : ''}`)
+          await expect(page.locator('[data-callback-form]')).toHaveCount(0)
+          await expect(page.locator('h1')).toHaveCount(1)
+          await expect(page.locator('h1')).not.toBeEmpty()
+
+          const fold = screen.size.height
+          for (const button of [page.locator('[data-cta-location="hero"]'), page.locator('.landing-hero-buttons .landing-phone')]) {
+            await expect(button).toBeVisible()
+            const box = await button.boundingBox()
+            expect(box).not.toBeNull()
+            expect(box!.y + box!.height, 'button is above the fold').toBeLessThanOrEqual(fold)
+          }
+          await expect(page.locator('.calendly-inline-widget')).toHaveCount(0)
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+        })
+      }
+    }
 
     for (const { path, label } of targets) {
       for (const h of headlines) {
