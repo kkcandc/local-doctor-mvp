@@ -2166,7 +2166,7 @@ a.blog-card {
 
 .evaluation-form-widget {
   width: 100%;
-  height: clamp(520px, 78vh, 760px);
+  height: clamp(572px, 85.8vh, 836px);
 }
 
 .evaluation-form-widget iframe {
@@ -2280,7 +2280,7 @@ a.blog-card {
   }
 
   .evaluation-form-widget {
-    height: clamp(520px, 80svh, 720px);
+    height: clamp(572px, 88svh, 792px);
   }
 }
 
