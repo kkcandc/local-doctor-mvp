@@ -255,3 +255,46 @@
     height: clamp(745px, 114.2svh, 1031px);
   }
 }
+
+/* Tighter sections: 40% less padding above and below, and 40% less room under the title. */
+
+.memory-eval .section.me-tight {
+  padding-block: calc(var(--section-pad) * 0.6);
+}
+
+.memory-eval .me-tight .section-intro {
+  margin-bottom: calc(var(--space-48) * 0.6);
+}
+
+.memory-eval .me-tight .me-centered {
+  margin-bottom: calc(var(--space-32) * 0.6);
+}
+
+/* Dark blue call to action band: copy on the left, yellow button on the right. */
+
+.memory-eval .section.me-cta-band {
+  padding-block: calc(var(--section-pad) * 0.6);
+}
+
+.me-cta-band-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-24);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.me-cta-band-inner p {
+  flex: 1 1 420px;
+  max-width: 640px;
+  margin: 0;
+  color: var(--text-on-dark);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.me-cta-band-inner .accent {
+  flex: 0 0 auto;
+  color: var(--text-heading);
+}
