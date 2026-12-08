@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { DEFAULT_GA_MEASUREMENT_ID } from '../src/analytics/googleAnalyticsConfig'
 import { publicPhone } from '../src/compliancePages'
 import { services } from '../src/services/servicesData'
+import { stubTypeformEmbed } from './typeformStub'
 
 /*
   /services: where it sits in the header, the search and type filters, and where the cards and
@@ -12,6 +13,11 @@ import { services } from '../src/services/servicesData'
 const gaId = DEFAULT_GA_MEASUREMENT_ID
 const query = '?gclid=TEST_GCLID&utm_source=google&email=jane@example.com'
 const heading = 'Find the care you need'
+
+// A card opens a service page, which embeds a Typeform. No test calls Typeform (see typeformStub.ts).
+test.beforeEach(async ({ page }) => {
+  await stubTypeformEmbed(page)
+})
 
 type Entry = { name: string; params: Record<string, unknown> }
 

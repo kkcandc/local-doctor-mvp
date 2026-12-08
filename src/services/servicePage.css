@@ -13,6 +13,15 @@
   background: var(--surface-page);
 }
 
+/*
+  Every section of an individual service page under the hero has half the usual space above and below
+  its content. [data-service] keeps this off the Memory evaluation landing page, which shares these
+  classes but is not one of the service pages.
+*/
+.service-page[data-service] .section {
+  padding-block: calc(var(--section-pad) * 0.5);
+}
+
 .sp-ivory {
   background: var(--surface-marketing);
 }
@@ -46,17 +55,34 @@
 
 /* Hero */
 
+/* No space above: the hero starts right under the header. */
 .sp-hero {
-  padding: clamp(20px, 3vw, 40px) var(--page-inline) clamp(24px, 3vw, 40px);
+  padding: 0 var(--page-inline) clamp(24px, 3vw, 40px);
   background: var(--surface-sunken);
+}
+
+/*
+  Top row: the back link and the category (the eyebrow) on one line. On a phone the grid is one
+  column of content under that row; from 760px up it is two columns, with the link over the image
+  and the category over the heading.
+*/
+.sp-hero-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'back eyebrow'
+    'media media'
+    'copy copy';
+  gap: var(--space-8) var(--space-16);
+  align-items: start;
 }
 
 .sp-back {
   display: inline-flex;
+  grid-area: back;
   gap: var(--space-8);
   align-items: center;
   min-height: var(--target-min);
-  margin-bottom: var(--space-16);
   color: var(--color-primary);
   font-size: var(--text-control);
   font-weight: var(--weight-semibold);
@@ -68,14 +94,16 @@
   text-underline-offset: 4px;
 }
 
-.sp-hero-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: clamp(28px, 5vw, 56px);
-  align-items: center;
+/* Two classes, so the shared .eyebrow rule's bottom margin cannot lift the label off the line. */
+.sp-hero-grid .sp-eyebrow {
+  grid-area: eyebrow;
+  align-self: center;
+  justify-self: end;
+  margin: 0;
 }
 
 .sp-media {
+  grid-area: media;
   aspect-ratio: 5 / 4;
   overflow: hidden;
   background: var(--surface-card);
@@ -97,6 +125,10 @@
 
 .sp-media[data-fit='contain'] img {
   object-fit: contain;
+}
+
+.sp-hero-copy {
+  grid-area: copy;
 }
 
 .sp-hero-copy h1 {
@@ -377,33 +409,33 @@
   font-weight: var(--weight-semibold);
 }
 
-/* Help */
+/*
+  Help ("Not sure this care is right for you?"): the section itself, with no card around it. The
+  Typeform is a direct child of the section and fills its width. Its own intro and the booking and
+  phone options sit above and below it.
+*/
 
-.sp-help {
+.sp-help-intro {
   max-width: 900px;
-  margin: 0 auto;
-  padding: clamp(32px, 5vw, 56px);
+  margin: 0 auto var(--space-32);
   text-align: center;
-  background: var(--surface-card);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-subtle);
 }
 
-.sp-help > p {
+.sp-help-intro p {
   max-width: 600px;
-  margin: var(--space-16) auto var(--space-32);
+  margin: var(--space-16) auto 0;
   color: var(--text-secondary);
   font-size: var(--text-lead);
 }
 
-.sp-callback {
-  max-width: 640px;
-  margin: 0 auto;
-  text-align: left;
+.sp-help-alt {
+  margin-top: var(--space-24);
+  text-align: center;
 }
 
-.sp-help > .sp-or {
-  margin: var(--space-24) auto var(--space-16);
+.sp-help-alt .sp-or {
+  margin: 0 auto var(--space-16);
+  color: var(--text-secondary);
   font-size: var(--text-control);
 }
 
@@ -547,6 +579,20 @@
 .sp-assurance-list svg {
   flex: 0 0 auto;
   color: var(--text-on-dark);
+}
+
+@media (min-width: 760px) {
+  .sp-hero-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'back eyebrow'
+      'media copy';
+    column-gap: clamp(28px, 5vw, 56px);
+  }
+
+  .sp-hero-grid .sp-eyebrow {
+    justify-self: start;
+  }
 }
 
 @media (max-width: 640px) {

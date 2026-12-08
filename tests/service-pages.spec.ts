@@ -4,7 +4,8 @@ import { publicPhone } from '../src/compliancePages'
 import { landingSlugs } from '../src/landing/landingMeta'
 import { publicSitemapPaths } from '../src/siteMap'
 import { serviceBySlug } from '../src/services/servicesData'
-import { availabilityLine, bookingHash, priceNote, servicePageSlugs, servicePages, type ServicePageSlug } from '../src/services/servicePages'
+import { availabilityLine, bookingHash, eligibilityFormId, priceNote, servicePageSlugs, servicePages, type ServicePageSlug } from '../src/services/servicePages'
+import { stubTypeformEmbed, typeformScriptSrc } from './typeformStub'
 
 /*
   The twelve individual service pages (/services/<slug>): six visits, three tests, two treatments,
@@ -33,6 +34,11 @@ async function events(page: Page): Promise<Entry[]> {
 const ga = (list: Entry[], name: string) => list.filter((entry) => entry.name === name && entry.params.send_to === gaId)
 
 const root = (slug: ServicePageSlug) => `.service-page[data-service="${slug}"]`
+
+// No test calls Typeform: its embed script is swapped for a stand-in (see typeformStub.ts).
+test.beforeEach(async ({ page }) => {
+  await stubTypeformEmbed(page)
+})
 
 test.describe('on a desktop screen', () => {
   for (const slug of servicePageSlugs) {
@@ -105,6 +111,48 @@ test.describe('on a desktop screen', () => {
             cta_destination: '/get-started',
             page_path: `/services/${slug}`,
           })
+        }
+      })
+
+      test('the hero sits right under the header with the back link and category on one line, and sections have half the usual padding', async ({ page }) => {
+        await page.goto(`/services/${slug}`)
+        const header = (await page.locator('header.site-header').boundingBox())!
+        const hero = (await page.locator(`${root(slug)} .sp-hero`).boundingBox())!
+        const back = (await page.locator(`${root(slug)} .sp-back`).boundingBox())!
+        const category = (await page.locator(`${root(slug)} .sp-eyebrow`).boundingBox())!
+        const heading = (await page.locator(`${root(slug)} h1`).boundingBox())!
+        const image = (await page.locator(`${root(slug)} .sp-media`).boundingBox())!
+
+        // Flush under the header: no gap above the top row.
+        expect(Math.abs(hero.y - (header.y + header.height))).toBeLessThanOrEqual(1)
+        expect(Math.abs(back.y - hero.y)).toBeLessThanOrEqual(1)
+        await expect(page.locator(`${root(slug)} .sp-hero`)).toHaveCSS('padding-top', '0px')
+        // One line: the link and the category are centered on the same height, link first.
+        expect(Math.abs(back.y + back.height / 2 - (category.y + category.height / 2))).toBeLessThanOrEqual(2)
+        expect(back.x).toBeLessThan(category.x)
+        // On a wide screen the link sits over the image and the category over the heading.
+        expect(Math.abs(back.x - image.x)).toBeLessThanOrEqual(1)
+        expect(Math.abs(category.x - heading.x)).toBeLessThanOrEqual(1)
+        expect(heading.y).toBeGreaterThan(category.y + category.height)
+        expect(image.y).toBeGreaterThan(back.y + back.height)
+
+        // Every section under the hero has half the shared section padding above and below.
+        const { full, sections } = await page.evaluate((selector) => {
+          const probe = document.createElement('div')
+          probe.style.cssText = 'position:absolute;visibility:hidden;padding-top:var(--section-pad)'
+          document.body.append(probe)
+          const full = parseFloat(getComputedStyle(probe).paddingTop)
+          probe.remove()
+          const sections = Array.from(document.querySelectorAll(selector)).map((node) => {
+            const style = getComputedStyle(node)
+            return { top: parseFloat(style.paddingTop), bottom: parseFloat(style.paddingBottom) }
+          })
+          return { full, sections }
+        }, `${root(slug)} .section`)
+        expect(sections.length).toBeGreaterThanOrEqual(6)
+        for (const { top, bottom } of sections) {
+          expect(Math.abs(top - full / 2)).toBeLessThanOrEqual(1)
+          expect(Math.abs(bottom - full / 2)).toBeLessThanOrEqual(1)
         }
       })
 
@@ -233,6 +281,39 @@ test.describe('on a desktop screen', () => {
     await expect(page).toHaveTitle(servicePages.kisunla.meta.title)
     await page.getByRole('link', { name: 'Compare with Leqembi' }).click()
     await expect(page).toHaveURL(/\/services\/leqembi$/)
+  })
+
+  test('moving to another service page inside the app fills its Typeform too, without loading the script again', async ({ page }) => {
+    await page.goto('/services/memory-evaluation')
+    await page.locator('section.sp-help').scrollIntoViewIfNeeded()
+    await expect(page.locator('section.sp-help').getByTestId('typeform-stand-in')).toBeVisible()
+    expect(await page.evaluate(() => (window as { __tfLoads?: number }).__tfLoads)).toBe(1)
+
+    // The script is already on the page, so the new page has to ask it to look again.
+    await page.locator('.sp-more-card').first().click()
+    await expect(page).toHaveURL(/\/services\/(?!memory-evaluation$)[a-z-]+$/)
+    await page.locator('section.sp-help').scrollIntoViewIfNeeded()
+    await expect(page.locator('section.sp-help').getByTestId('typeform-stand-in')).toBeVisible()
+    expect(await page.evaluate(() => (window as { __tfLoads?: number }).__tfLoads)).toBeGreaterThanOrEqual(2)
+    await expect(page.locator(`script[src="${typeformScriptSrc}"]`)).toHaveCount(1)
+    await expect(page.locator('[data-tf-live]')).toHaveCount(1)
+  })
+
+  test('the Memory evaluation landing page keeps its own spacing and form, untouched by the service page changes', async ({ page }) => {
+    await page.goto('/memory-evaluation')
+    await expect(page.locator('.service-page[data-service]')).toHaveCount(0)
+    await expect(page.locator('[data-tf-live]')).toHaveCount(0)
+    const paddings = await page.evaluate(() => {
+      const probe = document.createElement('div')
+      probe.style.cssText = 'position:absolute;visibility:hidden;padding-top:var(--section-pad)'
+      document.body.append(probe)
+      const full = parseFloat(getComputedStyle(probe).paddingTop)
+      probe.remove()
+      const tops = Array.from(document.querySelectorAll('.service-page .section')).map((node) => parseFloat(getComputedStyle(node).paddingTop))
+      return { full, tops }
+    })
+    // At least one of its sections still has the full, shared padding (none were halved).
+    expect(paddings.tops.some((top) => Math.abs(top - paddings.full) <= 1)).toBe(true)
   })
 
   test('a visit page has no facts table or safety section', async ({ page }) => {
@@ -388,6 +469,21 @@ test.describe('on a phone', () => {
       }
     })
 
+    test(`/services/${slug} keeps the back link and category on one line, flush under the header`, async ({ page }) => {
+      await page.goto(`/services/${slug}`)
+      const header = (await page.locator('header.site-header').boundingBox())!
+      const back = (await page.locator(`${root(slug)} .sp-back`).boundingBox())!
+      const category = (await page.locator(`${root(slug)} .sp-eyebrow`).boundingBox())!
+      const image = (await page.locator(`${root(slug)} .sp-media`).boundingBox())!
+      expect(Math.abs(back.y - (header.y + header.height))).toBeLessThanOrEqual(1)
+      expect(Math.abs(back.y + back.height / 2 - (category.y + category.height / 2))).toBeLessThanOrEqual(2)
+      expect(back.x + back.width).toBeLessThanOrEqual(category.x)
+      expect(category.x + category.width).toBeLessThanOrEqual(375)
+      // The photo comes right after that row, full width.
+      expect(image.y).toBeGreaterThanOrEqual(back.y + back.height)
+      expect(image.y - (back.y + back.height)).toBeLessThanOrEqual(24)
+    })
+
     test(`/services/${slug} has the call-back bar from the first screen and hides it while the form is on screen`, async ({ page }) => {
       await page.goto(`/services/${slug}${query}`)
       const bar = page.locator('[data-sticky-cta]')
@@ -404,21 +500,48 @@ test.describe('on a phone', () => {
       }
       await page.locator(`${root(slug)} .sp-help`).evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
       await expect(bar).toHaveCount(0)
-      await page.locator(`${root(slug)} .sp-faq`).evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
+      await page.locator(`${root(slug)} .sp-band`).evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
       await expect(bar).toBeVisible()
 
       await page.evaluate(() => window.scrollTo(0, 0))
       await callBack.click()
-      await expect(page.locator(`${root(slug)} [data-callback-form]`)).toBeInViewport()
+      await expect(page.locator(`${root(slug)} [data-tf-live]`)).toBeInViewport()
     })
 
-    test(`/services/${slug} has the call-back form once, with the tap-to-call and booking options kept`, async ({ page }) => {
+    test(`/services/${slug} has the Typeform directly in the "Not sure" section, with the tap-to-call and booking options kept`, async ({ page }) => {
       await page.goto(`/services/${slug}`)
-      await expect(page.locator(`${root(slug)} .callback-card`)).toHaveCount(1)
-      await expect(page.locator(`${root(slug)} .sp-help [data-cta-location="service_help"]`)).toHaveCount(1)
-      await expect(page.locator(`${root(slug)} .sp-help a[href^="tel:"]`).last()).toHaveAttribute('href', 'tel:+12403765730')
-      const body = await page.locator(`${root(slug)} .callback-card`).innerText()
-      expect(body).not.toMatch(/\u2014|board-certified|\btoday\b|\bnow\b/i)
+      // The call-back form is gone from the page, and so is the card that held it.
+      await expect(page.locator(`${root(slug)} .callback-card, ${root(slug)} [data-callback-form], ${root(slug)} .sp-callback`)).toHaveCount(0)
+      const section = page.locator(`${root(slug)} section.sp-help`)
+      await expect(section).toHaveCount(1)
+      await expect(section).toHaveCSS('background-image', 'none')
+      // The form is far down the page, so it is not asked for with the page: no embed marker, no script yet.
+      await expect(page.locator('[data-tf-live]')).toHaveCount(0)
+      await expect(page.locator(`script[src="${typeformScriptSrc}"]`)).toHaveCount(0)
+      await section.scrollIntoViewIfNeeded()
+      // One embed div, a direct child of the section: no wrapper element between them.
+      const embed = section.locator(`> [data-tf-live="${eligibilityFormId}"]`)
+      await expect(embed).toHaveCount(1)
+      await expect(page.locator(`${root(slug)} [data-tf-live]`)).toHaveCount(1)
+      // The div has no card styling of its own: no background, border, shadow, radius, or width limit.
+      await expect(embed).toHaveCSS('box-shadow', 'none')
+      await expect(embed).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      await expect(embed).toHaveCSS('max-width', 'none')
+      await expect(embed).toHaveCSS('border-top-width', '0px')
+      await expect(embed).toHaveCSS('border-top-left-radius', '0px')
+      // Neither does the section: it is not a card (no shadow, rounded corners, or width limit).
+      await expect(section).toHaveCSS('box-shadow', 'none')
+      await expect(section).toHaveCSS('border-top-left-radius', '0px')
+      await expect(section).toHaveCSS('max-width', 'none')
+      // Typeform's script fills it in (here, the stand-in), and is on the page once.
+      await expect(embed.getByTestId('typeform-stand-in')).toBeVisible()
+      await expect(page.locator(`script[src="${typeformScriptSrc}"]`)).toHaveCount(1)
+      // This is an inline form, not a full-page one: the site header and footer stay while it shows.
+      await expect(page.locator('header.site-header')).toBeVisible()
+      await expect(page.locator('footer.footer')).not.toHaveCSS('display', 'none')
+      // The booking and phone options are still there, below the form.
+      await expect(section.locator('[data-cta-location="service_help"]')).toHaveCount(1)
+      await expect(section.locator('a[href^="tel:"]').last()).toHaveAttribute('href', 'tel:+12403765730')
     })
 
   }
@@ -457,7 +580,6 @@ test.describe('for a Virginia visitor', () => {
     await page.goto(`/services/dementia-evaluation${virginiaQuery}`)
     await expect(page.locator('.sp-lede')).toContainText('A clinician licensed in Virginia reviews symptoms')
     await expect(page.locator('.sp-points')).toContainText('Video visit with a clinician licensed in Virginia')
-    await expect(page.locator('.callback-card').getByLabel('Virginia')).toBeChecked()
   })
 
   test('a Maryland visitor still sees the board-certified copy', async ({ page }) => {

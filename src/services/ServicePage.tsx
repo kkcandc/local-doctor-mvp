@@ -4,13 +4,13 @@ import { pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { useClinicPhone } from '../useClinicPhone'
 import { useLocationSearch } from '../hydration'
 import { intakePath } from '../landing/destinations'
-import { CallbackForm, callbackFormId } from '../callback/CallbackForm'
 import { StickyCta } from '../StickyCta'
 import { serviceBySlug } from './servicesData'
 import { FaqSection, FitSection, MoreCareSection, StepsSection, TrustPills, type Tone } from './sections'
 import { trustPillsFor } from './trustPills'
 import { contentForState } from './stateCopy'
-import { availabilityLine, bookingHash, bookLabel, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
+import { availabilityLine, bookingHash, bookLabel, eligibilityFormId, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
+import { TypeformEmbed } from './TypeformEmbed'
 import './servicePage.css'
 
 /*
@@ -21,7 +21,15 @@ import './servicePage.css'
   Every booking button goes to /get-started (the scheduler), keeps gclid and utm_* in the link, and
   logs cta_click with its own location: service_hero, service_band, service_help,
   service_more_care, and sticky_mobile for the phone bar.
+
+  The "Not sure this care is right for you?" section holds a Typeform (Typeform's live embed), placed
+  directly in the section with no card or column around it. Its id is formSectionId, which the phone
+  bar's "Call back" button scrolls to.
 */
+
+// The anchor the call-back bar scrolls to. It stays "callback", as it was when the call-back form
+// was in this section, so links to #callback keep working.
+const formSectionId = 'callback'
 
 type ServicePageProps = {
   slug: ServicePageSlug
@@ -114,15 +122,17 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
   return (
     <div className="service-page" data-service={slug}>
       <section className="sp-hero">
-        <a className="sp-back" {...pageLink('/services')}>
-          <ArrowLeft size={18} aria-hidden="true" /> All services
-        </a>
+        {/* The back link and the category share the top row, flush under the header: the link over the
+            image and the category over the heading on a wide screen, side by side on a phone. */}
         <div className="sp-hero-grid">
+          <a className="sp-back" {...pageLink('/services')}>
+            <ArrowLeft size={18} aria-hidden="true" /> All services
+          </a>
+          <p className="eyebrow sp-eyebrow">{content.eyebrow}</p>
           <div className="sp-media" data-fit={service.fit} style={service.frame ? { background: service.frame } : undefined}>
             <img src={service.image} alt={content.imageAlt} width={1000} height={800} fetchPriority="high" decoding="async" />
           </div>
           <div className="sp-hero-copy">
-            <p className="eyebrow">{content.eyebrow}</p>
             <h1>{content.title}</h1>
             {content.generic && <p className="sp-generic">{content.generic}</p>}
             <p className="sp-lede">{content.lede}</p>
@@ -267,16 +277,17 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         }
       />
 
-      <section className={`section sp-${tones.help}`}>
-        <div className="sp-help">
+      {/* The Typeform is a direct child of the section: no card, column, or wrapper around it. */}
+      <section className={`section sp-help sp-${tones.help}`} id={formSectionId}>
+        <div className="sp-help-intro">
           <h2>Not sure this care is right for you?</h2>
           <p>
             Share what&apos;s been going on and we&apos;ll help you understand the right next step. When you&apos;re ready, we&apos;ll coordinate
             everything and make sure you have clear follow-up on your results.
           </p>
-          <div className="sp-callback">
-            <CallbackForm headingLevel={3} />
-          </div>
+        </div>
+        <TypeformEmbed id={eligibilityFormId} />
+        <div className="sp-help-alt">
           <p className="sp-or">Prefer to pick a time yourself, or to call?</p>
           <div className="sp-actions">
             <a className="secondary" {...startLink('service_help', 'Get started')}>
@@ -293,7 +304,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
 
       <StickyCta
         label="Request a call back"
-        href={`#${callbackFormId}`}
+        href={`#${formSectionId}`}
         bookText="Call back"
         phone={phone}
         // No anchor: on a phone the hero is over 1300px tall, so a bar that waited for it to scroll away
