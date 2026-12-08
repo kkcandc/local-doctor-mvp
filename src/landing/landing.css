@@ -18,6 +18,8 @@
   the four people end up on the right of the page instead of under the text.
 */
 .landing-hero-redesign {
+  /* The text column and the pills under it share this left indent. */
+  --hero-indent: clamp(0px, 4vw, 64px);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -60,6 +62,7 @@
   justify-items: start;
   width: 100%;
   max-width: 720px;
+  margin-left: var(--hero-indent);
 }
 
 .landing-hero-content .landing-subhead {
@@ -124,10 +127,10 @@
   flex-wrap: nowrap;
   gap: var(--space-12);
   align-self: stretch;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
-  margin: var(--space-32) 0 0;
-  padding: 0;
+  margin: var(--space-48) 0 0;
+  padding: 0 0 0 var(--hero-indent);
   list-style: none;
 }
 
@@ -770,5 +773,12 @@
 
   .landing-page .landing-hero-compact .landing-trust-pills {
     display: none;
+  }
+}
+
+/* No extra indent on a phone. */
+@media (max-width: 767px) {
+  .landing-hero-redesign {
+    --hero-indent: 0px;
   }
 }
