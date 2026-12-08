@@ -33,6 +33,7 @@ import { defaultMeta } from './pageMeta'
 import { basicPageHead, type PageHead } from './pageHeadBasic'
 import { noteEligibilityStarted } from './analytics/posthog'
 import { CalendlyEmbed } from './CalendlyEmbed'
+import { LegitScriptSeal } from './LegitScriptSeal'
 import { LandingPage, type CtaTarget } from './landing/LandingPage'
 import { isEvaluationLandingSlug } from './landing/evaluationLandingContent'
 import { StateWords } from './landing/StateWords'
@@ -1477,6 +1478,7 @@ function Footer({
         ))}
       </div>
       <div className="footer-legal">
+        <LegitScriptSeal className="footer-seal" />
         <p>
           Leqembi and Kisunla are FDA-approved to help slow the progression of early Alzheimer&apos;s disease in people who qualify. Individual results vary, and these treatments are not a cure. Local Doctor provides specialist evaluation and care coordination; it does not replace emergency care. If you are experiencing a medical emergency, call 911.
         </p>

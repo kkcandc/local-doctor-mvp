@@ -21,6 +21,7 @@ import { evaluationFaqs, isTopicEvaluationSlug, topicNotSureCopy, type Evaluatio
 import { GetStartedLink, type CtaTarget } from './LandingPage'
 import { SignsCarousel } from './SignsCarousel'
 import { TypeformBox } from './TypeformEmbed'
+import { LegitScriptSeal } from '../LegitScriptSeal'
 import '../services/servicePage.css'
 import './memoryEvaluation.css'
 
@@ -208,6 +209,7 @@ export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onO
             )}
           </div>
           <TypeformBox />
+          <LegitScriptSeal className="booking-seal booking-seal-centered" />
         </div>
       </section>
 

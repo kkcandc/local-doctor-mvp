@@ -59,6 +59,14 @@
   margin: 12px 0;
 }
 
+.lp-footer a.lp-footer-seal {
+  display: block;
+  width: 73px;
+  min-height: 0;
+  margin-bottom: 16px;
+  line-height: 0;
+}
+
 .lp-footer a {
   display: inline-block;
   min-height: 44px;

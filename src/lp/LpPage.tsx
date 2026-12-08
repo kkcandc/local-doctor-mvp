@@ -4,6 +4,7 @@ import { CalendarDays, CheckCircle2, Phone } from 'lucide-react'
 import { pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { CalendlyEmbed } from '../CalendlyEmbed'
 import { CallbackForm } from '../callback/CallbackForm'
+import { LegitScriptSeal } from '../LegitScriptSeal'
 import { StickyCta } from '../StickyCta'
 import { useClinicPhone } from '../useClinicPhone'
 import { useLocationSearch } from '../hydration'
@@ -63,6 +64,7 @@ function LpFooter() {
   const phone = useClinicPhone()
   return (
     <footer className="lp-footer">
+      <LegitScriptSeal className="lp-footer-seal" />
       <p>Local Doctor is a virtual practice. Video visits are for patients located in Maryland or Virginia during the visit.</p>
       <p>Booking a visit is not a diagnosis. If this is a medical emergency, call 911.</p>
       <nav aria-label="Legal">
