@@ -211,19 +211,13 @@ const memoryFaqsNearMe: LandingFaq[] = [['What kind of specialist will I see?', 
 const alzheimersDoctorItems: Record<'MD' | 'VA', LandingCard[]> = {
   MD: [
     { title: 'Specialists, not generalists', copy: "Board-certified neurology specialists who focus on memory, thinking changes, and Alzheimer's." },
-    { title: 'Top rated', copy: 'Top rated neurology doctors in the country.' },
-    { title: 'Licensed where you are', copy: 'Your doctor is licensed in Maryland, the state where you are during the visit.' },
-    { title: 'Time to explain', copy: 'You leave knowing what the doctor found, what testing may help, and what to do next.' },
-    { title: 'Family welcome', copy: 'A spouse, adult child, or care partner can join the video visit.' },
-    { title: 'One free evaluation', copy: 'Your first evaluation is free, with no obligations. Trusted by over 3,000 people just like you.' },
+    { title: 'Top rated', copy: 'All of our doctors are highly experienced and trained, making them some of the top in the country.' },
+    { title: 'Give you the time you need', copy: 'You leave feeling heard, knowing what the doctor found, what testing will help, and what to do next.' },
   ],
   VA: [
     { title: 'Specialists, not generalists', copy: "Clinicians who focus on memory, thinking changes, and Alzheimer's." },
-    { title: 'Licensed where you are', copy: 'Your clinician is licensed in Virginia, the state where you are during the visit.' },
-    { title: 'Time to explain', copy: 'You leave knowing what the clinician found, what testing may help, and what to do next.' },
-    { title: 'Family welcome', copy: 'A spouse, adult child, or care partner can join the video visit.' },
+    { title: 'Give you the time you need', copy: 'You leave feeling heard, knowing what the clinician found, what testing will help, and what to do next.' },
     { title: 'Alongside your doctors', copy: 'Our team works with your primary care doctor and other providers, and does not replace them.' },
-    { title: 'One free evaluation', copy: 'Your first evaluation is free, with no obligations.' },
   ],
 }
 

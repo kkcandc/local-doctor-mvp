@@ -111,6 +111,19 @@
   grid-row: 2;
   color: var(--status-success);
   font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+/* Wide enough that "Appointments tomorrow" sits completely under Book now. */
+.landing-hero-redesign .landing-hero-buttons > .primary {
+  min-width: 13.5rem;
+  justify-content: center;
+}
+
+/* The doctor cards: blue copy. */
+.me-doctors-section .landing-cards h3,
+.me-doctors-section .landing-cards p {
+  color: var(--color-primary);
 }
 
 /* The "Or book a specialist now" link on the evaluation-form pages sits under the button row. */
@@ -686,6 +699,19 @@
   .landing-hero-buttons .secondary {
     width: 100%;
     justify-content: center;
+  }
+
+  .landing-hero-redesign .landing-appointments {
+    white-space: normal;
+  }
+
+  /* Three short cards, kept compact so the section is not a long scroll. */
+  .me-doctors-section .landing-cards {
+    gap: var(--space-12);
+  }
+
+  .me-doctors-section .landing-cards article {
+    padding: var(--space-16);
   }
 
   .landing-reassurance {
