@@ -273,7 +273,7 @@
 /* Dark blue call to action band: copy on the left, yellow button on the right. */
 
 .memory-eval .section.me-cta-band {
-  padding-block: calc(var(--section-pad) * 0.6);
+  padding-block: calc(var(--section-pad) * 0.9);
   /* Side margins 40% wider than the other sections. */
   padding-inline: calc(var(--page-inline) * 1.4);
 }
@@ -286,14 +286,21 @@
   justify-content: space-between;
 }
 
-.me-cta-band-inner p {
+.me-cta-band-copy {
   flex: 1 1 420px;
   max-width: 640px;
+}
+
+.me-cta-band-copy h2 {
   margin: 0;
   color: var(--text-on-dark);
-  font-size: var(--text-h4);
-  font-weight: var(--weight-semibold);
-  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.me-cta-band-copy p {
+  margin: var(--space-8) 0 0;
+  color: var(--text-on-dark-secondary);
+  font-size: var(--text-lead);
 }
 
 .me-cta-band-inner .accent {

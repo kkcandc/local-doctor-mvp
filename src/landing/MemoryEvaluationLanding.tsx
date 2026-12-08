@@ -183,7 +183,10 @@ export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onO
 
       <section className="section sp-deep me-cta-band">
         <div className="sp-wide me-cta-band-inner">
-          <p>If you're thinking about it, it's time to act on it. Reach out to us or get a quick answer now!</p>
+          <div className="me-cta-band-copy">
+            <h2>If you're thinking about it, it's time to act on it.</h2>
+            <p>Reach out to us or get a quick answer now!</p>
+          </div>
           <a
             className="accent"
             href={evaluationHref}
