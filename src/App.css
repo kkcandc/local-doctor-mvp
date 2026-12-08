@@ -2310,8 +2310,18 @@ a.blog-card {
     font-size: 0.9375rem;
   }
 
+  /* Full width on a phone: the form section drops its side padding so the form runs edge to edge. */
+  .evaluation-form-section {
+    padding-inline: 0;
+  }
+
   .evaluation-form-widget {
+    max-width: none;
     height: clamp(572px, 88svh, 792px);
+  }
+
+  .evaluation-alt {
+    padding-inline: var(--page-inline);
   }
 }
 
