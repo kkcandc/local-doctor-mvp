@@ -25,7 +25,7 @@ export type LandingSection =
   // Memory pages: the cognitive evaluation service page's "What to expect" steps under a new title.
   | { kind: 'meetDoctor'; title: string }
   // Memory pages: the cognitive evaluation service page's "Who it is for" card under a new eyebrow.
-  | { kind: 'fit'; eyebrow: string }
+  | { kind: 'fit'; eyebrow: string; copy?: string }
   // Memory pages: a centered heading, the phone line, and the Typeform embed (TypeformEmbed.tsx).
   | { kind: 'typeform'; id?: string; title: string }
   // Alzheimer's doctor pages: who you will meet, as trust cards under a centered title.
@@ -159,6 +159,9 @@ const prepareChecklist = [
 // layout under the hero, built from the /memory-evaluation sections (the signs cards are in SignsCarousel.tsx):
 // signs of memory and thinking issues, who you will meet, who is a good fit, a short FAQ, and a "not sure"
 // Typeform. Everything below the hero is the same on all three except these words.
+const memoryHeroSubhead =
+  "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it."
+
 const memorySigns = {
   title: 'What are signs of memory & thinking issues',
   intro:
@@ -169,7 +172,11 @@ function memorySections(meetTitle: string): LandingSection[] {
   return [
     { kind: 'signs', id: 'signs', ...memorySigns },
     { kind: 'meetDoctor', title: meetTitle },
-    { kind: 'fit', eyebrow: 'Who is a good fit' },
+    {
+      kind: 'fit',
+      eyebrow: 'Who is a good fit',
+      copy: "Talking it through early helps you understand what's going on, whether it's a manageable cause or something needing more evaluation.",
+    },
     { kind: 'faq' },
     { kind: 'typeform', id: 'not-sure', title: 'Not sure if this care is right for you?' },
   ]
@@ -517,7 +524,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     reassurance: heroReassurance,
     eyebrow: 'For families in Maryland',
     h1: 'Talk to a memory specialist in Maryland',
-    subhead: 'A board-certified neurologist meets you by video from home, reviews memory changes, and explains in plain language what comes next.',
+    subhead: memoryHeroSubhead,
     lede: 'You leave with a plan: what testing to do near you, what options may fit, and how to move forward. Medicare accepted, no referral needed.',
     facts: {
       title: 'Near you, honestly',
@@ -525,7 +532,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     },
     sections: memorySections('Meet your new memory specialist'),
     practiceFacts: false,
-    faqTitle: 'Memory specialist questions.',
+    faqTitle: 'Frequently Asked Questions',
     faqs: memoryFaqsMd,
     closing: { title: 'See a memory specialist without leaving home.', copy: 'Book a virtual visit, or call our team with questions first.' },
     related: ['memory-doctor-near-me', 'alzheimers-doctor-maryland', 'memory-evaluation', 'dementia-evaluation'],
@@ -561,7 +568,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     reassurance: vaHeroReassurance,
     eyebrow: 'For families in Virginia',
     h1: 'Talk to a memory specialist in Virginia',
-    subhead: 'A clinician licensed in Virginia meets you by video from home, reviews memory changes, and explains in plain language what comes next.',
+    subhead: memoryHeroSubhead,
     lede: 'You leave with a plan: what testing to do near you, what options may fit, and how to move forward. Medicare accepted, no referral needed.',
     facts: {
       title: 'Near you, honestly',
@@ -569,7 +576,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     },
     sections: memorySections('Meet your new memory specialist'),
     practiceFacts: false,
-    faqTitle: 'Memory specialist questions.',
+    faqTitle: 'Frequently Asked Questions',
     faqs: memoryFaqsVa,
     closing: { title: 'See a memory specialist without leaving home.', copy: 'Book a virtual visit, or call our team with questions first.' },
     related: ['memory-doctor-near-me', 'alzheimers-doctor-virginia', 'memory-evaluation', 'dementia-evaluation'],
@@ -697,7 +704,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     reassurance: heroReassurance,
     eyebrow: 'Memory doctor near you',
     h1: 'See a memory doctor from home',
-    subhead: 'Need a memory doctor near me in Maryland or Virginia? The visit comes to you by video. A board-certified neurologist reviews symptoms and history and explains what comes next.',
+    subhead: memoryHeroSubhead,
     lede: 'You leave with a plan: what testing to do at sites near you, what options may fit, and how to move forward. Medicare accepted, no referral needed.',
     heroSecondary: { label: 'Signs of memory and thinking changes', href: '#signs' },
     facts: {
@@ -706,7 +713,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     },
     sections: memorySections('Meet your new memory doctor'),
     practiceFacts: false,
-    faqTitle: 'Memory doctor near you questions.',
+    faqTitle: 'Frequently Asked Questions',
     faqs: memoryFaqsNearMe,
     closing: { title: 'See a memory doctor without leaving home.', copy: 'Pick an open visit time or call our team. We confirm eligibility and insurance with you before the visit.' },
     related: ['memory-specialist-maryland', 'alzheimers-doctor-maryland', 'memory-evaluation'],

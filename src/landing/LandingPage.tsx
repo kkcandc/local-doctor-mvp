@@ -259,7 +259,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
     }
 
     if (section.kind === 'fit') {
-      return <FitSection key={key} fit={{ ...cognitiveEvaluationFit, eyebrow: section.eyebrow }} toneClass={tone} />
+      return <FitSection key={key} fit={{ ...cognitiveEvaluationFit, eyebrow: section.eyebrow, ...(section.copy ? { copy: section.copy } : {}) }} toneClass={tone} />
     }
 
     if (section.kind === 'faq') {
