@@ -24,13 +24,13 @@ export const alzheimersEvaluationSteps = {
 export const alzheimersEvaluationFit = {
   eyebrow: 'Who it is for',
   title: "Is an Alzheimer's evaluation right for you?",
-  copy: 'Treatment questions come after the workup, not before. The evaluation shows where you stand and which options, if any, apply.',
+  copy: "Talking it through early helps you understand what's going on, whether it's a manageable cause or something needing more evaluation.",
   items: [
-    "You've been told you may have mild cognitive impairment or early Alzheimer's.",
     'Memory or thinking changes are getting worse.',
     'You want to know which tests make sense, and which do not.',
     "You're considering an Alzheimer's treatment and want to know whether you may be a candidate.",
     'You want a plan you can share with your family.',
+    "You've been told by a doctor you may have mild cognitive impairment or dementia.",
   ],
   note: "An evaluation does not promise eligibility for any medication. Not sure? Book a visit and we'll help you find the right next step.",
 }
