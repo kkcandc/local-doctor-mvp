@@ -195,9 +195,9 @@ const memoryFaqs = {
 } satisfies Record<string, LandingFaq>
 
 const specialistAnswer =
-  'You would see a board-certified neurology doctor who specializes in memory and thinking changes. Our doctors and specialists are hand selected and top in the country for treating cognitive changes.'
+  'You would see a board-certified neurology doctor who specializes in memory and thinking changes. We have top rated neurology doctors in the country.'
 // Virginia: the neurologist named on the site is licensed in Maryland, so no board-certified or ranking claim.
-const specialistAnswerVa = 'You would see a clinician licensed in Virginia who specializes in memory and thinking changes.'
+const specialistAnswerVa = 'You would see a clinician licensed in Virginia who specializes in memory and thinking changes. We have top rated neurology specialists in the country.'
 
 const memoryFaqsMd: LandingFaq[] = [['What kind of specialist will I see?', specialistAnswer], memoryFaqs.visit, memoryFaqs.how, memoryFaqs.family, memoryFaqs.insurance]
 const memoryFaqsVa: LandingFaq[] = [['What kind of specialist will I see?', specialistAnswerVa], memoryFaqs.visit, memoryFaqs.how, memoryFaqs.family, memoryFaqs.insurance]
@@ -211,7 +211,7 @@ const memoryFaqsNearMe: LandingFaq[] = [['What kind of specialist will I see?', 
 const alzheimersDoctorItems: Record<'MD' | 'VA', LandingCard[]> = {
   MD: [
     { title: 'Specialists, not generalists', copy: "Board-certified neurology specialists who focus on memory, thinking changes, and Alzheimer's." },
-    { title: 'Hand selected', copy: 'Our doctors and specialists are hand selected and top in the country for treating cognitive changes.' },
+    { title: 'Top rated', copy: 'Top rated neurology doctors in the country.' },
     { title: 'Licensed where you are', copy: 'Your doctor is licensed in Maryland, the state where you are during the visit.' },
     { title: 'Time to explain', copy: 'You leave knowing what the doctor found, what testing may help, and what to do next.' },
     { title: 'Family welcome', copy: 'A spouse, adult child, or care partner can join the video visit.' },

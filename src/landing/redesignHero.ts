@@ -3,8 +3,8 @@ import { BadgeCheck, House, ReceiptText } from 'lucide-react'
 // Hero copy for the pages on the main-site layout (isMemoryRedesignSlug in landingMeta.ts).
 export const redesignHero = {
   bullets: [
-    'Free full evaluation by a cognitive specialist, no frills or obligations',
-    'Our doctors and specialists are hand selected and top in the country for treating cognitive changes',
+    'Top rated neurology doctors in the country',
+    'Free evaluation and treatment plan, no catch',
     'No insurance or referral needed',
     'Trusted by over 3,000 people just like you',
   ],

@@ -224,6 +224,7 @@
   display: grid;
   gap: var(--space-8);
   justify-items: start;
+  margin-top: var(--space-8);
 }
 
 .landing-hero-buttons {

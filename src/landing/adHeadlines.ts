@@ -185,6 +185,7 @@ export const adCopyConfig: AdCopyConfig = {
   */
   stateWords: {
     VA: [
+      ['Top rated neurology doctors in the country', 'Top rated neurology specialists in the country'],
       ['a neurologist for memory loss', 'a memory specialist'],
       ['Board-certified clinicians', 'Clinicians licensed in Virginia'],
       ['Board-certified neurologist', 'Clinician licensed in Virginia'],

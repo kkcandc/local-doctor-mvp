@@ -455,7 +455,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
           <div className="landing-hero-content">
             <h1 data-ad-h1="" data-ad-state={pageState}>{h1}</h1>
             <p className="landing-subhead" {...(adSubhead ? { 'data-ad-subhead': '' } : { 'data-ad-words': '' })}>{subhead}</p>
-            <CheckItems items={page.heroBullets ?? redesignHero.bullets} className="landing-hero-bullets" slug={slug} stateWords={Boolean(page.heroBullets)} />
+            <CheckItems items={page.heroBullets ?? redesignHero.bullets} className="landing-hero-bullets" slug={slug} stateWords />
             <div className="landing-hero-actions">
               <div className="landing-hero-buttons">
                 {cta('hero', 'primary', evaluationHero ? undefined : `${slug}-reassurance`, heroCtaLabel(page))}

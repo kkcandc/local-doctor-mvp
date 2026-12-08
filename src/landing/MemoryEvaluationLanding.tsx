@@ -21,6 +21,7 @@ import { evaluationFaqs, isTopicEvaluationSlug, topicNotSureCopy, type Evaluatio
 import { GetStartedLink, type CtaTarget } from './LandingPage'
 import { SignsCarousel } from './SignsCarousel'
 import { TypeformBox } from './TypeformEmbed'
+import { adCopyConfig, stateWords } from './adHeadlines'
 import '../services/servicePage.css'
 import './memoryEvaluation.css'
 
@@ -43,8 +44,8 @@ const heroTitle = 'Is it just aging, or something more?'
 const heroSubhead =
   "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it."
 const heroPoints = [
-  'Your first visit with our specialists is free, no commitment or catch',
-  'Our doctors and specialists are hand selected and top in the country for treating cognitive changes',
+  'Top rated neurology doctors in the country',
+  'Free evaluation and treatment plan, no catch',
   'No insurance or referral needed',
   'Trusted by over 3,000 people just like you',
 ]
@@ -143,7 +144,7 @@ export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onO
               {heroPoints.map((point) => (
                 <li key={point}>
                   <BadgeCheck size={22} aria-hidden="true" />
-                  <span>{point}</span>
+                  <span data-ad-words="">{stateWords(adCopyConfig, phone.state, point)}</span>
                 </li>
               ))}
             </ul>
