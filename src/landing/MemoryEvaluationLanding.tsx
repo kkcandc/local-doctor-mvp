@@ -44,7 +44,7 @@ const heroTitle = 'Is it just aging, or something more?'
 const heroSubhead =
   "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it."
 const heroPoints = [
-  'Free full evaluation by a cognitive specialist, no frills or obligations',
+  'Your first visit with our specialists is free, no commitment or catch',
   'All of our doctors are rigorously vetted and in the top 2% of their field',
   'No insurance or referral needed',
   'Trusted by over 3,000 people just like you',
@@ -178,8 +178,29 @@ export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onO
         </div>
       </section>
 
-      <StepsSection steps={content.steps} toneClass="me-white" />
-      <FitSection fit={content.fit} toneClass="sp-ivory" />
+      <StepsSection steps={content.steps} toneClass="me-white me-tight" />
+      <FitSection fit={content.fit} toneClass="sp-ivory me-tight" />
+
+      <section className="section sp-deep me-cta-band">
+        <div className="sp-wide me-cta-band-inner">
+          <div className="me-cta-band-copy">
+            <h2>If you're thinking about it, it's time to act on it.</h2>
+            <p>Reach out to us or get a quick answer now!</p>
+          </div>
+          <a
+            className="accent"
+            href={evaluationHref}
+            data-cta-location="cta_band"
+            onClick={(event) => {
+              if (!isPlainClick(event)) return
+              event.preventDefault()
+              onStart('evaluation', 'cta_band', 'Start a digital evaluation now')
+            }}
+          >
+            Start a digital evaluation now
+          </a>
+        </div>
+      </section>
 
       <FaqSection
         idPrefix={slug}
@@ -191,7 +212,7 @@ export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onO
         className="me-faq"
       />
 
-      <section className="section sp-ivory me-form-section">
+      <section className="section sp-ivory me-form-section me-tight">
         <div className="sp-wide">
           <div className="section-intro me-centered">
             <h2>Not sure if this care is right for you?</h2>
