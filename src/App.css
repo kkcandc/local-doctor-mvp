@@ -2187,6 +2187,24 @@ a.blog-card {
   padding-top: var(--space-24);
 }
 
+.evaluation-form-widget {
+  /* Typeform's live embed fills its parent, so this div has to have a height of its own. Without one it
+     collapses to 0 and the form is invisible.
+     position: relative is needed too: the live embed injects a child with position: absolute and
+     width/height 100%, which with no positioned ancestor fills the whole viewport at the top left
+     of the page instead of this box. */
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  height: clamp(572px, 85.8vh, 836px);
+  margin-inline: auto;
+}
+
+.evaluation-form-widget iframe {
+  max-width: none;
+  border: 0;
+}
+
 .evaluation-alt {
   display: grid;
   gap: var(--space-12);
@@ -2290,6 +2308,10 @@ a.blog-card {
   .start-page .booking-trust {
     margin-bottom: var(--space-8);
     font-size: 0.9375rem;
+  }
+
+  .evaluation-form-widget {
+    height: clamp(572px, 88svh, 792px);
   }
 }
 
