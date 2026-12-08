@@ -684,7 +684,7 @@ function TreatmentsPage({ onNavigate }: { onNavigate: Navigate }) {
           <p>Leqembi and Kisunla are FDA-approved infusion treatments shown to slow the progression of Alzheimer&apos;s disease, not just treat its symptoms. In clinical trials they slowed decline for some patients but they are not a cure, they carry risks, and they are not right for everyone. We help you understand all of it.</p>
           <button className="primary" type="button" onClick={() => onNavigate('start', '', 'hero', 'Get started')}>Get started <ArrowRight size={20} /></button>
         </div>
-        <img src="/assets/hero-leqembi-iv.webp" alt="Leqembi (lecanemab) IV infusion bag" width={1178} height={1335} fetchPriority="high" />
+        <img src="/assets/services/treatments.webp" alt="An older woman and her adult daughter holding hands at home" width={1600} height={1200} fetchPriority="high" />
       </section>
       <section className="section white drug-info-section">
         <SectionIntro eyebrow="Drug information" title="Leqembi and Kisunla, side by side." />

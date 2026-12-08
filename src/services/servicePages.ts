@@ -298,7 +298,7 @@ export const servicePages: Record<ServicePageSlug, ServicePageContent> = {
     title: 'Leqembi',
     generic: 'lecanemab-irmb · FDA-approved',
     eyebrow: 'Treatment',
-    imageAlt: 'Leqembi (lecanemab) IV infusion bag',
+    imageAlt: 'An older woman and her adult daughter holding hands at home',
     lede: "An FDA-approved treatment that goes after amyloid, a driver of early Alzheimer's, rather than only managing symptoms. Here's what it does, who it's for, and how we keep you safe.",
     highlights: [
       'IV infusion every two weeks, with an option to move to a weekly at-home injection after 18 months',
@@ -359,7 +359,7 @@ export const servicePages: Record<ServicePageSlug, ServicePageContent> = {
     title: 'Kisunla',
     generic: 'donanemab-azbt · FDA-approved',
     eyebrow: 'Treatment',
-    imageAlt: 'Kisunla (donanemab) IV infusion bag',
+    imageAlt: 'An older woman and her adult daughter holding hands at home',
     lede: "An FDA-approved treatment that goes after amyloid, a driver of early Alzheimer's, rather than only managing symptoms. Here's what it does, who it's for, and how we keep you safe.",
     highlights: [
       'IV infusion every four weeks',
