@@ -106,9 +106,19 @@
   grid-row: 1;
 }
 
+/* The note sits in the Book now column and stays on one line, so the column is at least as wide as the note and
+   the button stretches to match: the text is entirely under the button. */
+.landing-hero-redesign .landing-hero-buttons .primary {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: stretch;
+  justify-content: center;
+}
+
 .landing-hero-redesign .landing-appointments {
-  grid-column: 1 / -1;
+  grid-column: 1;
   grid-row: 2;
+  white-space: nowrap;
   color: var(--status-success);
   font-weight: var(--weight-semibold);
 }
@@ -672,10 +682,15 @@
     align-items: stretch;
   }
 
+  .landing-hero-redesign .landing-hero-buttons .primary,
   .landing-hero-redesign .landing-hero-buttons .landing-phone,
   .landing-hero-redesign .landing-appointments {
     grid-column: auto;
     grid-row: auto;
+  }
+
+  .landing-hero-redesign .landing-appointments {
+    white-space: normal;
   }
 
   .landing-trust-pills li {
