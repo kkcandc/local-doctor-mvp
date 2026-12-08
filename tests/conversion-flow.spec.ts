@@ -206,7 +206,8 @@ test.describe('/evaluation', () => {
     expect(href.hash).toBe('#book')
     expect(href.searchParams.get('gclid')).toBe('TEST_GCLID')
     await expect(page.locator('script[data-local-doctor-chatbot]')).toHaveCount(0)
-    await expect(page.locator('.page-hero-band').first()).toBeVisible()
+    // The form is full page, so the heading band is in the page but hidden behind it.
+    await expect(page.locator('.page-hero-band').first()).toBeAttached()
   })
 
   test('form start and submit send only event names, the evaluation labels, and never the booking label', async ({ page }) => {
@@ -357,7 +358,7 @@ test.describe('page shells and copy', () => {
   test('touched pages carry no long dashes', async ({ page }) => {
     for (const path of ['/get-started', '/evaluation']) {
       await page.goto(path)
-      await expect(page.locator('h1')).toBeVisible()
+      await expect(page.locator('h1')).toBeAttached()
       expect(await page.locator('main').innerText()).not.toMatch(/[\u2013\u2014]/)
     }
   })

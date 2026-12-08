@@ -64,9 +64,17 @@ function EvaluationTypeform({ hidden, onSubmit }: { hidden: Record<string, strin
     script.async = true
     document.body.appendChild(script)
   }, [onSubmit])
+  // The live embed is a full-page type: its child is absolutely positioned at the top left of the page and covers
+  // the viewport, over the site header. Keep the page behind it from scrolling while it shows.
+  useEffect(() => {
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [])
   return (
     <div
-      className="evaluation-form-widget"
       data-tf-live={EVALUATION_LIVE_EMBED_ID}
       data-tf-hidden={hiddenAttr || undefined}
       // Without this the embed forwards every query param on the page (email, phone...) into the form's URL.
