@@ -468,4 +468,28 @@ test.describe('for a Virginia visitor', () => {
     await page.goto(`/services/neurologist-visit${virginiaQuery}`)
     await expect(page.locator('.service-page')).not.toContainText(/board-certified/i)
   })
+
+  for (const slug of drugSlugs) {
+    test(`/services/${slug} shows Virginia copy for LD VA Treatment and ?state=va, and Maryland copy for LD MD Treatment and ?state=md`, async ({ page }) => {
+      await page.goto(`/services/${slug}?utm_campaign=24609115874`)
+      await expect(page.locator(root(slug))).toContainText('You are located in Virginia.')
+      await expect(page.locator(root(slug))).not.toContainText('You are located in Maryland.')
+      await expect(page.locator(`${root(slug)} .sp-assurance li`).nth(1)).toHaveText('Clinicians licensed in Virginia')
+      await expect(page.locator(`${root(slug)} .sp-help a[href^="tel:"]`).last()).toHaveAttribute('href', 'tel:+15716095338')
+
+      await page.goto(`/services/${slug}?state=va`)
+      await expect(page.locator(root(slug))).toContainText('You are located in Virginia.')
+      await expect(page.locator(root(slug))).not.toContainText('You are located in Maryland.')
+
+      await page.goto(`/services/${slug}?utm_campaign=24609115439`)
+      await expect(page.locator(root(slug))).toContainText('You are located in Maryland.')
+      await expect(page.locator(root(slug))).not.toContainText('You are located in Virginia.')
+      await expect(page.locator(`${root(slug)} .sp-assurance li`).nth(1)).toHaveText('Board certified clinicians')
+      await expect(page.locator(`${root(slug)} .sp-help a[href^="tel:"]`).last()).toHaveAttribute('href', 'tel:+12403765730')
+
+      await page.goto(`/services/${slug}?state=md`)
+      await expect(page.locator(root(slug))).toContainText('You are located in Maryland.')
+      await expect(page.locator(root(slug))).not.toContainText('You are located in Virginia.')
+    })
+  }
 })
