@@ -55,9 +55,9 @@
 
 /* Hero */
 
-/* No space above: the hero starts right under the header. */
+/* A little space above the top row (8px), then the hero runs right up to it under the header. */
 .sp-hero {
-  padding: 0 var(--page-inline) clamp(24px, 3vw, 40px);
+  padding: var(--space-8) var(--page-inline) clamp(24px, 3vw, 40px);
   background: var(--surface-sunken);
 }
 

@@ -125,8 +125,8 @@ test.describe('on a desktop screen', () => {
 
         // Flush under the header: no gap above the top row.
         expect(Math.abs(hero.y - (header.y + header.height))).toBeLessThanOrEqual(1)
-        expect(Math.abs(back.y - hero.y)).toBeLessThanOrEqual(1)
-        await expect(page.locator(`${root(slug)} .sp-hero`)).toHaveCSS('padding-top', '0px')
+        expect(Math.abs(back.y - (hero.y + 8))).toBeLessThanOrEqual(1)
+        await expect(page.locator(`${root(slug)} .sp-hero`)).toHaveCSS('padding-top', '8px')
         // One line: the link and the category are centered on the same height, link first.
         expect(Math.abs(back.y + back.height / 2 - (category.y + category.height / 2))).toBeLessThanOrEqual(2)
         expect(back.x).toBeLessThan(category.x)
@@ -475,7 +475,7 @@ test.describe('on a phone', () => {
       const back = (await page.locator(`${root(slug)} .sp-back`).boundingBox())!
       const category = (await page.locator(`${root(slug)} .sp-eyebrow`).boundingBox())!
       const image = (await page.locator(`${root(slug)} .sp-media`).boundingBox())!
-      expect(Math.abs(back.y - (header.y + header.height))).toBeLessThanOrEqual(1)
+      expect(Math.abs(back.y - (header.y + header.height + 8))).toBeLessThanOrEqual(1)
       expect(Math.abs(back.y + back.height / 2 - (category.y + category.height / 2))).toBeLessThanOrEqual(2)
       expect(back.x + back.width).toBeLessThanOrEqual(category.x)
       expect(category.x + category.width).toBeLessThanOrEqual(375)
