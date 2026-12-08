@@ -22,6 +22,12 @@
   padding-block: calc(var(--section-pad) * 0.5);
 }
 
+/* "What to expect" and "Who it is for" get 20% more than that (0.6 of the shared padding). */
+.service-page[data-service] #steps,
+.service-page[data-service] .sp-fit {
+  padding-block: calc(var(--section-pad) * 0.6);
+}
+
 .sp-ivory {
   background: var(--surface-marketing);
 }

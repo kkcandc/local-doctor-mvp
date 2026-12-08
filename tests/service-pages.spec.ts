@@ -136,7 +136,7 @@ test.describe('on a desktop screen', () => {
         expect(heading.y).toBeGreaterThan(category.y + category.height)
         expect(image.y).toBeGreaterThan(back.y + back.height)
 
-        // Every section under the hero has half the shared section padding above and below.
+        // Every section under the hero has half the shared section padding above and below (20% more for steps and fit).
         const { full, sections } = await page.evaluate((selector) => {
           const probe = document.createElement('div')
           probe.style.cssText = 'position:absolute;visibility:hidden;padding-top:var(--section-pad)'
@@ -145,14 +145,16 @@ test.describe('on a desktop screen', () => {
           probe.remove()
           const sections = Array.from(document.querySelectorAll(selector)).map((node) => {
             const style = getComputedStyle(node)
-            return { top: parseFloat(style.paddingTop), bottom: parseFloat(style.paddingBottom) }
+            return { top: parseFloat(style.paddingTop), bottom: parseFloat(style.paddingBottom), more: (node as HTMLElement).id === 'steps' || node.classList.contains('sp-fit') }
           })
           return { full, sections }
         }, `${root(slug)} .section`)
         expect(sections.length).toBeGreaterThanOrEqual(6)
-        for (const { top, bottom } of sections) {
-          expect(Math.abs(top - full / 2)).toBeLessThanOrEqual(1)
-          expect(Math.abs(bottom - full / 2)).toBeLessThanOrEqual(1)
+        for (const { top, bottom, more } of sections) {
+          // "What to expect" and "Who it is for" have 20% more than the half the others have.
+          const expected = (full / 2) * (more ? 1.2 : 1)
+          expect(Math.abs(top - expected)).toBeLessThanOrEqual(1)
+          expect(Math.abs(bottom - expected)).toBeLessThanOrEqual(1)
         }
       })
 
