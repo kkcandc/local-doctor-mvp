@@ -303,31 +303,33 @@ test.describe('on a desktop screen', () => {
     })
   }
 
-  test('the Kisunla page shows its own IV bag, not the Leqembi one whose label reads LECANEMAB', async ({ page }) => {
-    await page.goto('/services/kisunla')
-    const hero = page.locator(`${root('kisunla')} .sp-media img`)
-    const src = (await hero.getAttribute('src')) ?? ''
-    expect(src).toContain('/assets/services/kisunla')
-    expect(src).not.toContain('hero-leqembi-iv')
-    await expect(hero).toHaveAttribute('alt', 'Kisunla (donanemab) IV infusion bag')
-  })
+  const treatmentAlt = 'An older woman and her adult daughter holding hands at home'
 
-  // Each bag is a cut-out on its own plain backdrop, shown whole. The frame behind it has to match
-  // that backdrop on the card and on the page, or the bars beside the picture show an edge.
-  const frames: Record<string, string> = { leqembi: 'rgb(224, 239, 255)', kisunla: 'rgb(184, 216, 242)' }
   for (const slug of drugSlugs) {
-    test(`the ${slug} IV bag is shown whole on a frame that matches its picture, on the card and the page`, async ({ page }) => {
+    test(`the ${slug} card and page show the mother and daughter photo filling the frame`, async ({ page }) => {
       await page.goto('/services')
       const card = page.locator('.services-card').filter({ hasText: serviceBySlug(slug).name })
-      await expect(card.locator('.services-card-media')).toHaveAttribute('data-fit', 'contain')
-      await expect(card.locator('.services-card-media')).toHaveCSS('background-color', frames[slug])
+      await expect(card.locator('.services-card-media')).toHaveAttribute('data-fit', 'cover')
+      await expect(card.locator('.services-card-media img')).toHaveAttribute('src', '/assets/services/treatments.webp')
+      await expect(card.locator('.services-card-media img')).toHaveCSS('object-fit', 'cover')
 
       await page.goto(`/services/${slug}`)
-      await expect(page.locator(`${root(slug)} .sp-media`)).toHaveAttribute('data-fit', 'contain')
-      await expect(page.locator(`${root(slug)} .sp-media`)).toHaveCSS('background-color', frames[slug])
-      await expect(page.locator(`${root(slug)} .sp-media img`)).toHaveCSS('object-fit', 'contain')
+      const media = page.locator(`${root(slug)} .sp-media`)
+      const hero = media.locator('img')
+      await expect(media).toHaveAttribute('data-fit', 'cover')
+      await expect(hero).toHaveAttribute('src', '/assets/services/treatments.webp')
+      await expect(hero).toHaveAttribute('alt', treatmentAlt)
+      await expect(hero).toHaveCSS('object-fit', 'cover')
     })
   }
+
+  test('the /treatments hero shows the mother and daughter photo filling the frame', async ({ page }) => {
+    await page.goto('/treatments')
+    const hero = page.locator('.treatment-hero img')
+    await expect(hero).toHaveAttribute('src', '/assets/services/treatments.webp')
+    await expect(hero).toHaveAttribute('alt', treatmentAlt)
+    await expect(hero).toHaveCSS('object-fit', 'cover')
+  })
 
   // A service page that shares its slug with a landing page (/dementia-evaluation and so on) would
   // compete with it in search, so it is noindex, has no canonical, and is left out of the sitemap.

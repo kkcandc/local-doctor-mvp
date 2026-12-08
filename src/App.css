@@ -860,7 +860,7 @@ a.blog-card:hover {
 
 .treatment-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, min(460px, 38%));
+  grid-template-columns: minmax(0, 1fr) minmax(300px, min(520px, 44%));
   gap: clamp(20px, 3vw, 40px);
   align-items: center;
   padding: calc(var(--section-pad) * 0.6) var(--page-inline);
@@ -881,8 +881,9 @@ a.blog-card:hover {
 .treatment-hero img {
   width: 100%;
   height: auto;
-  aspect-ratio: 1178 / 1335;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
+  object-position: center 35%;
   border-radius: var(--radius-xl);
 }
 
@@ -1990,7 +1991,7 @@ a.blog-card {
   }
 
   .treatment-hero img {
-    max-width: 360px;
+    max-width: 480px;
     justify-self: center;
   }
 

@@ -19,11 +19,10 @@ export type Service = {
   type: ServiceType
   price: string
   image: string
-  // 'contain' for the IV bag, a cut-out on a plain background. 'cover' for photographs.
+  // 'contain' for cut-outs on a plain background (such as the blood test tubes). 'cover' for photographs.
   fit: 'cover' | 'contain'
   // The backdrop color of a 'contain' image, so the bars beside the picture do not show an edge.
-  // The card and the page both use it. Without one, the stylesheet's pale blue (the Leqembi bag's
-  // backdrop) applies.
+  // The card and the page both use it.
   frame?: string
   // Extra words the search matches besides the name and type. Never shown on the page.
   keywords: string
@@ -37,7 +36,7 @@ export const serviceTypePlurals: Record<ServiceType, string> = {
   Test: 'Tests',
 }
 
-const ivBag = '/assets/hero-leqembi-iv.webp'
+const treatmentPhoto = '/assets/services/treatments.webp'
 
 export const services: Service[] = [
   {
@@ -54,8 +53,8 @@ export const services: Service[] = [
     slug: 'leqembi',
     type: 'Treatment',
     price: 'Price after visit',
-    image: ivBag,
-    fit: 'contain',
+    image: treatmentPhoto,
+    fit: 'cover',
     keywords: 'amyloid infusion anti-amyloid drug',
   },
   {
@@ -129,10 +128,8 @@ export const services: Service[] = [
     slug: 'kisunla',
     type: 'Treatment',
     price: 'Price after visit',
-    // The donanemab IV bag (its backdrop is a uniform #b8d8f2, darker than the Leqembi bag's).
-    image: '/assets/services/kisunla.webp',
-    fit: 'contain',
-    frame: '#b8d8f2',
+    image: treatmentPhoto,
+    fit: 'cover',
     keywords: 'amyloid infusion anti-amyloid drug',
   },
   {
