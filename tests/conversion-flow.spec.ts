@@ -206,7 +206,8 @@ test.describe('/evaluation', () => {
     expect(href.hash).toBe('#book')
     expect(href.searchParams.get('gclid')).toBe('TEST_GCLID')
     await expect(page.locator('script[data-local-doctor-chatbot]')).toHaveCount(0)
-    await expect(page.locator('.page-hero-band').first()).toBeVisible()
+    // The form is full page, so the heading band is in the page but hidden behind it.
+    await expect(page.locator('.page-hero-band').first()).toBeAttached()
   })
 
   test('form start and submit send only event names, the evaluation labels, and never the booking label', async ({ page }) => {
@@ -226,10 +227,12 @@ test.describe('/evaluation', () => {
       answers: [{ field: { ref: 'email' }, email: 'jane@example.com' }],
       phone: '2403765730',
     })
-    // The page replaces the Typeform widget on submit, so a second form-submit cannot be posted
-    // from the iframe. The tracker still sends evaluation_submitted only once per session.
+    // The form stays on screen so the visitor sees Typeform's own ending screens. The tracker sends
+    // evaluation_submitted only once per session, even if the form reports a submit again.
     await expect.poll(async () => ga(await events(page), 'evaluation_submitted').length).toBe(1)
-    await expect(page.locator('[data-tf-live] iframe')).toHaveCount(0)
+    await sendFromForm(page, 'form-submit')
+    await expect(page.locator('[data-tf-live] iframe')).toHaveCount(1)
+    expect(ga(await events(page), 'evaluation_submitted')).toHaveLength(1)
 
     const sent = await events(page)
     expect(conversions(sent)).toEqual([
@@ -248,28 +251,17 @@ test.describe('/evaluation', () => {
     }
   })
 
-  test('after submit, every visitor gets a call follow-up, a visit-time button, and the phone number', async ({ page }) => {
+  test('after submit, the Typeform and its ending screens stay on screen', async ({ page }) => {
     await stubTypeform(page)
     await page.goto(`/evaluation${query}`)
     await expect(page.locator('[data-tf-live] iframe')).toHaveCount(1)
     await expect.poll(() => page.frames().some((frame) => frame.url().startsWith('https://form.typeform.com/'))).toBe(true)
 
     await sendFromForm(page, 'form-submit')
-    await expect(page.locator('h1')).toHaveText('Thanks. A member of our team will call you.')
-    await expect(page.locator('.evaluation-trust')).toHaveText(
-      'We received your information and will follow up by phone. You can also pick a visit time now, or call or text us.',
-    )
-    await expect(page.locator('[data-tf-live] iframe')).toHaveCount(0)
-    const body = await page.locator('.evaluation-page').innerText()
-    expect(body).not.toMatch(/condition is stable|there may be changes occurring/i)
-    const book = page.locator('[data-cta-location="evaluation_submitted"]')
-    await expect(book).toHaveText(/See open visit times/)
-    const href = new URL((await book.getAttribute('href')) ?? '', 'https://trylocaldoctor.com')
-    expect(href.pathname).toBe('/get-started')
-    expect(href.hash).toBe('#book')
-    expect(href.searchParams.get('gclid')).toBe('TEST_GCLID')
-    await expect(page.locator('.evaluation-next-step .evaluation-phone')).toHaveText('Call or text (240) 376-5730, weekdays')
-    await expect(page.locator('.evaluation-next-step .evaluation-safety')).toContainText('not a diagnosis')
+    await expect.poll(async () => ga(await events(page), 'evaluation_submitted').length).toBe(1)
+    await expect(page.locator('[data-tf-live] iframe')).toHaveCount(1)
+    await expect(page.locator('.evaluation-next-step')).toHaveCount(0)
+    await expect(page.locator('h1')).toHaveText('Start your evaluation')
   })
 
 })
@@ -357,7 +349,7 @@ test.describe('page shells and copy', () => {
   test('touched pages carry no long dashes', async ({ page }) => {
     for (const path of ['/get-started', '/evaluation']) {
       await page.goto(path)
-      await expect(page.locator('h1')).toBeVisible()
+      await expect(page.locator('h1')).toBeAttached()
       expect(await page.locator('main').innerText()).not.toMatch(/[\u2013\u2014]/)
     }
   })

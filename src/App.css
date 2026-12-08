@@ -2187,6 +2187,19 @@ a.blog-card {
   padding-top: var(--space-24);
 }
 
+/* While the form shows, the page is just the form: the live embed is a full-page type that covers the viewport,
+   so the header, footer, heading band and links under it are hidden on every screen size. */
+body:has([data-tf-live]) .site-header,
+body:has([data-tf-live]) .footer,
+.evaluation-page:has([data-tf-live]) .page-hero-band,
+.evaluation-page:has([data-tf-live]) .evaluation-alt {
+  display: none;
+}
+
+.evaluation-page:has([data-tf-live]) .evaluation-form-section {
+  padding: 0;
+}
+
 .evaluation-alt {
   display: grid;
   gap: var(--space-12);
@@ -2212,19 +2225,6 @@ a.blog-card {
 .evaluation-safety {
   color: var(--text-secondary);
   font-size: 0.9375rem;
-}
-
-/* Shown after the evaluation Typeform is submitted, in place of Typeform's ending screens. */
-.evaluation-next-step {
-  display: grid;
-  gap: var(--space-16);
-  justify-items: start;
-  max-width: 880px;
-  margin: 0 auto;
-}
-
-.evaluation-next-step .primary {
-  display: inline-flex;
 }
 
 /* /get-started: trust line over the calendar, and the mobile order (short hero, calendar, photo). */
