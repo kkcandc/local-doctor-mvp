@@ -13,8 +13,20 @@ export const MARYLAND_LANDING_SLUGS = ['alzheimers-doctor-maryland', 'memory-spe
   utm_campaign={campaignid}, so the landing URL says which state's ad was clicked.
   Add a new campaign here when one launches, or its visitors fall back to the Maryland number.
 */
-export const VIRGINIA_CAMPAIGN_IDS = ['24533466180', '24533466183', '24553346854', '24547109939'] as const
-export const MARYLAND_CAMPAIGN_IDS = ['24437868713', '24437868716', '24547109234', '24553346878'] as const
+export const VIRGINIA_CAMPAIGN_IDS = [
+  '24533466180',
+  '24533466183',
+  '24553346854',
+  '24547109939',
+  '24609115874', // LD VA Treatment
+] as const
+export const MARYLAND_CAMPAIGN_IDS = [
+  '24437868713',
+  '24437868716',
+  '24547109234',
+  '24553346878',
+  '24609115439', // LD MD Treatment
+] as const
 
 // The state a visitor's ad or page pointed to, kept for the browser session so /get-started and
 // later pages show the same number. Only "MD" or "VA" is stored.
@@ -51,17 +63,22 @@ export function stateFromSlug(slug?: string): ClinicState | null {
   return null
 }
 
-// utm_campaign from the ad's final URL suffix. Ids are matched as whole digit runs.
+// utm_campaign from the ad's final URL suffix, or an explicit ?state=va / ?state=md query param.
+// Campaign ids are matched as whole digit runs and take precedence over ?state.
 export function stateFromSearch(search = ''): ClinicState | null {
-  let campaign: string
+  let params: URLSearchParams
   try {
-    campaign = new URLSearchParams(search).get('utm_campaign') ?? ''
+    params = new URLSearchParams(search)
   } catch {
     return null
   }
+  const campaign = params.get('utm_campaign') ?? ''
   const ids = campaign.match(/\d+/g) ?? []
   if (ids.some((id) => (VIRGINIA_CAMPAIGN_IDS as readonly string[]).includes(id))) return 'VA'
   if (ids.some((id) => (MARYLAND_CAMPAIGN_IDS as readonly string[]).includes(id))) return 'MD'
+  const stateParam = params.get('state')?.trim().toUpperCase()
+  if (stateParam === 'VA') return 'VA'
+  if (stateParam === 'MD') return 'MD'
   return null
 }
 

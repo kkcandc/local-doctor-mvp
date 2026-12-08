@@ -14,6 +14,7 @@ const SKIP_TOP_LEVEL = new Set(['title', 'eyebrow', 'meta', 'moreCare', 'imageAl
 const SKIP_ANYWHERE = new Set(['slug', 'href'])
 
 const virginiaRules: Array<[RegExp, string]> = [
+  [/\bYou are located in Maryland\./g, 'You are located in Virginia.'],
   [/\bA board-certified neurology specialist who is licensed in the state where you are located during the visit\./g, 'A clinician licensed in Virginia.'],
   [/\b([Aa]) board-certified neurologists?\b/g, '$1 clinician licensed in Virginia'],
   [/\bboard-certified neurologists?\b/gi, 'clinician licensed in Virginia'],
