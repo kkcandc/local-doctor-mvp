@@ -2201,15 +2201,6 @@ body:has([data-tf-live]) .footer,
 }
 
 .evaluation-alt {
-    display: none;
-  }
-
-  .evaluation-form-section {
-    padding: 0;
-  }
-}
-
-.evaluation-alt {
   display: grid;
   gap: var(--space-12);
   justify-items: center;
