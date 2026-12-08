@@ -38,7 +38,7 @@ test.describe('on a desktop screen', () => {
       "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it.",
     )
     await expect(hero.locator('.me-hero-points li')).toHaveText([
-      'Free full evaluation by a cognitive specialist, no frills or obligations',
+      'Your first visit with our specialists is free, no commitment or catch',
       'Our doctors and specialists are hand selected and top in the country for treating cognitive changes',
       'No insurance or referral needed',
       'Trusted by over 3,000 people just like you',

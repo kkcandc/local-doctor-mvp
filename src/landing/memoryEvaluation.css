@@ -253,3 +253,55 @@
 /* Form */
 
 /* The Typeform embed is placed bare, with no container styling. */
+
+/* Tighter sections: 40% less padding above and below, and 40% less room under the title. */
+
+.memory-eval .section.me-tight {
+  padding-block: calc(var(--section-pad) * 0.6);
+}
+
+.memory-eval .me-tight .section-intro {
+  margin-bottom: calc(var(--space-48) * 0.6);
+}
+
+.memory-eval .me-tight .me-centered {
+  margin-bottom: calc(var(--space-32) * 0.6);
+}
+
+/* Dark blue call to action band: copy on the left, yellow button on the right. */
+
+.memory-eval .section.me-cta-band {
+  padding-block: calc(var(--section-pad) * 0.585);
+  /* Side margins 40% wider than the other sections. */
+  padding-inline: calc(var(--page-inline) * 1.4);
+}
+
+.me-cta-band-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-24);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.me-cta-band-copy {
+  flex: 1 1 420px;
+  max-width: 640px;
+}
+
+.me-cta-band-copy h2 {
+  margin: 0;
+  color: var(--text-on-dark);
+  text-wrap: balance;
+}
+
+.me-cta-band-copy p {
+  margin: var(--space-8) 0 0;
+  color: var(--text-on-dark-secondary);
+  font-size: var(--text-lead);
+}
+
+.me-cta-band-inner .accent {
+  flex: 0 0 auto;
+  color: var(--text-heading);
+}
