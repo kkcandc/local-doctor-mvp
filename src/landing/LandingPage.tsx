@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
-import { ArrowRight, CheckCircle2, ChevronDown, Info, Phone, ShieldAlert } from 'lucide-react'
+import { ArrowRight, BadgeCheck, CheckCircle2, ChevronDown, Info, Phone, ShieldAlert } from 'lucide-react'
 import { useClinicPhone } from '../useClinicPhone'
 import { isPageEnabled } from '../featureFlags'
 import { hrefWithAdsParams, pathWithAdsParams } from '../analytics/googleAdsConfig'
@@ -20,7 +20,6 @@ import { evaluationFaqs } from './evaluationLandingContent'
 import { stateFromSlug, type ClinicState } from '../clinicPhones'
 import { adCopyConfig, stateWords } from './adHeadlines'
 import { PracticeFacts } from './PracticeFacts'
-import { LegitScriptSeal } from '../LegitScriptSeal'
 import { evaluationPath, intakePath, landingDestinations, resolveDestination, type CtaDestination } from './destinations'
 import {
   landingPages,
@@ -156,7 +155,7 @@ function CheckItems({ items, className, slug, stateWords = false }: { items: str
     <ul className={className}>
       {items.map((item) => (
         <li key={item}>
-          <CheckCircle2 size={20} aria-hidden="true" />
+          {className === 'landing-hero-bullets' ? <BadgeCheck size={22} aria-hidden="true" /> : <CheckCircle2 size={20} aria-hidden="true" />}
           {stateWords ? <StateWords text={item} slug={slug} /> : <span>{item}</span>}
         </li>
       ))}
@@ -456,7 +455,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
           <div className="landing-hero-content">
             <h1 data-ad-h1="" data-ad-state={pageState}>{h1}</h1>
             <p className="landing-subhead" {...(adSubhead ? { 'data-ad-subhead': '' } : { 'data-ad-words': '' })}>{subhead}</p>
-            <CheckItems items={page.heroBullets ?? redesignHero.bullets} className="landing-hero-bullets" slug={slug} stateWords={Boolean(page.heroBullets)} />
+            <CheckItems items={page.heroBullets ?? redesignHero.bullets} className="landing-hero-bullets" slug={slug} stateWords />
             <div className="landing-hero-actions">
               <div className="landing-hero-buttons">
                 {cta('hero', 'primary', evaluationHero ? undefined : `${slug}-reassurance`, heroCtaLabel(page))}
@@ -476,15 +475,15 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
                 )}
               </div>
             </div>
-            <ul className="landing-trust-pills" aria-label="Why people choose Local Doctor">
-              {redesignHero.pills.map(({ label, Icon }) => (
-                <li key={label}>
-                  <Icon size={20} aria-hidden="true" />
-                  <PillLabel text={label} slug={slug} pageState={pageState} />
-                </li>
-              ))}
-            </ul>
           </div>
+          <ul className="landing-trust-pills" aria-label="Why people choose Local Doctor">
+            {redesignHero.pills.map(({ label, Icon }) => (
+              <li key={label}>
+                <Icon size={20} aria-hidden="true" />
+                <PillLabel text={label} slug={slug} pageState={pageState} />
+              </li>
+            ))}
+          </ul>
         </section>
       ) : (
       <div className="page-hero-band">
@@ -548,7 +547,6 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
               ? 'The evaluation form is not a test or a diagnosis. If this is a medical emergency, call 911.'
               : 'Booking a visit is not a diagnosis. If this is a medical emergency, call 911.'}
           </p>
-          <LegitScriptSeal className="booking-seal" />
         </div>
         <div className="conversion-actions">
           {cta('closing', undefined, `${slug}-closing-title ${slug}-closing-copy`)}

@@ -199,7 +199,7 @@ for (const route of trackedRoutes) {
           await expect(landing.locator('.landing-reassurance')).toHaveText(
             redesigned
               ? redesignHero.ctaNote
-              : (route.endsWith('-virginia') ? 'Care from a clinician licensed in Virginia.' : 'Board-certified neurologist.') + ' We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.',
+              : (route.endsWith('-virginia') ? 'Care from a clinician licensed in Virginia.' : 'Board-certified neurologist.') + ' We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United.',
           )
         }
         await expect(landing).toContainText(redesigned ? /referral needed|does not diagnose/i : /no referral needed/i)

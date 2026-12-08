@@ -22,7 +22,7 @@ function clinicPhoneForSlug(slug: LandingSlug) {
   }
   return { tel: MARYLAND_TEL, display: MARYLAND_PHONE, telephone: '+1-240-376-5730' }
 }
-const HERO_REASSURANCE = 'Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.'
+const HERO_REASSURANCE = 'Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United.'
 const VA_HERO_REASSURANCE = HERO_REASSURANCE.replace('Board-certified neurologist.', 'Care from a clinician licensed in Virginia.')
 // Virginia pages: the neurologist named on the site is licensed in Maryland, so they name a Virginia-licensed clinician.
 const reassuranceFor = (slug: string) => (slug.endsWith('-virginia') ? VA_HERO_REASSURANCE : HERO_REASSURANCE)
@@ -583,7 +583,7 @@ for (const viewport of viewports) {
         await expect(landing.locator('.landing-hero-photo')).toHaveAttribute('src', '/assets/hero-home-family.webp')
         await expect(landing.locator('.hero-overlay')).toHaveCount(1)
         await expect(landing.locator('.callback-card, .landing-facts, .landing-hero-form')).toHaveCount(0)
-        await expect(landing.locator('.landing-hero-bullets li')).toHaveText(redesignHero.bullets)
+        await expect(landing.locator('.landing-hero-bullets li')).toHaveText(redesignHero.bullets.map((bullet) => (slug.endsWith('-virginia') ? bullet.replace('neurology doctors', 'neurology specialists') : bullet)))
         const book = landing.locator('[data-cta-location="hero"]')
         await expect(book).toHaveText(redesignHero.ctaLabel)
         await expect(book).toHaveClass(/primary/)
@@ -764,7 +764,7 @@ for (const viewport of viewports) {
           landingPages[slug].faqTitle,
           'Not sure if this care is right for you?',
         ])
-        await expect(landing.locator('.me-signs-section .section-intro p')).toContainText('A full evaluation by our specialists will get you tailored guidance')
+        await expect(landing.locator('.me-signs-section .section-intro p')).toContainText('our specialists can help guide you')
         await expect(landing.locator('#steps .eyebrow')).toHaveCount(0)
         await expect(landing.locator('#steps .sp-steps li')).toHaveCount(4)
         await expect(landing.locator('.sp-split .eyebrow')).toHaveText('Who is a good fit')
@@ -845,7 +845,7 @@ test.describe('memory pages Virginia wording', () => {
       await expect(faq.locator('article.open p')).not.toContainText(/board-certified|top 2%/)
     }
     await faq.getByRole('button', { name: 'What kind of specialist will I see?' }).click()
-    await expect(faq.locator('article.open p')).toHaveText('You would see a clinician licensed in Virginia who specializes in memory and thinking changes.')
+    await expect(faq.locator('article.open p')).toHaveText('You would see a clinician licensed in Virginia who specializes in memory and thinking changes. We have top rated neurology specialists in the country.')
   })
 
   test('the near-me page shows Maryland wording, and Virginia wording to Virginia visitors', async ({ page }) => {
@@ -854,7 +854,7 @@ test.describe('memory pages Virginia wording', () => {
     await expect(page.locator('.me-faq article.open p')).toContainText('board-certified neurology doctor')
     await page.goto(`/memory-doctor-near-me?utm_campaign=${VIRGINIA_CAMPAIGN}`)
     await page.locator('.me-faq').getByRole('button', { name: 'What kind of specialist will I see?' }).click()
-    await expect(page.locator('.me-faq article.open p')).toHaveText('You would see a clinician licensed in Virginia who specializes in memory and thinking changes.')
+    await expect(page.locator('.me-faq article.open p')).toHaveText('You would see a clinician licensed in Virginia who specializes in memory and thinking changes. We have top rated neurology specialists in the country.')
   })
 })
 

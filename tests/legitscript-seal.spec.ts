@@ -7,7 +7,7 @@ import { servicePageSlugs } from '../src/services/servicePages'
 
 /*
   The LegitScript certification seal (seal 52623532 for trylocaldoctor.com). It sits in the site-wide
-  footer on every page and as a small trust item by the booking area on the landing pages. It must
+  footer on every page and and nowhere else on the landing pages. It must
   match LegitScript's issued code, render at exactly 73 by 79, and never be scaled by CSS.
 */
 
@@ -93,15 +93,13 @@ for (const [name, viewport] of [['desktop', DESKTOP], ['phone', PHONE]] as const
   })
 }
 
-test.describe('booking-area trust item on the landing pages', () => {
+test.describe('the seal only appears in the footer', () => {
   for (const slug of landingSlugs) {
-    test(`/${slug} shows a second seal by the booking area, in addition to the footer`, async ({ page }) => {
+    test(`/${slug} has the seal only in the footer`, async ({ page }) => {
       await stubSeal(page)
       await page.goto(`/${slug}`)
-      const bookingSeal = page.locator('main a.legitscript-seal.booking-seal')
-      await expect(bookingSeal).toHaveCount(1)
-      await expectIssuedMarkup(page, bookingSeal)
-      await expect(page.locator('a.legitscript-seal')).toHaveCount(2)
+      await expect(page.locator('a.legitscript-seal')).toHaveCount(1)
+      await expect(page.locator('footer.footer a.legitscript-seal')).toHaveCount(1)
     })
   }
 
@@ -111,7 +109,7 @@ test.describe('booking-area trust item on the landing pages', () => {
     await expect(page.locator('a.legitscript-seal')).toHaveCount(1)
   })
 
-  test('on a phone the booking seal does not overflow the page', async ({ page }) => {
+  test('on a phone the landing page does not overflow sideways', async ({ page }) => {
     await page.setViewportSize(PHONE)
     await stubSeal(page)
     await page.goto(`/${landingSlugs[0]}`)

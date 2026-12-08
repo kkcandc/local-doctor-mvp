@@ -14,27 +14,39 @@
 .me-hero .hero-content {
   display: flex;
   flex-direction: column;
+  /* The text column and the pills under it share this left indent. */
+  padding-left: clamp(0px, 4vw, 64px);
 }
 
 .me-hero .hero-copy {
-  max-width: 660px;
+  max-width: 720px;
 }
 
 /* The subhead is black, not the usual dark grey of .hero-copy > p. */
 .me-hero .hero-copy > p {
+  max-width: 700px;
   color: #000;
 }
 
 .me-hero-points {
-  max-width: 620px;
+  max-width: 720px;
   margin-top: var(--space-24);
+}
+
+/* Hero bullets: blue scalloped check badge, black text. */
+.me-hero-points li {
+  color: #000;
+}
+
+.me-hero-points svg {
+  color: var(--color-primary);
 }
 
 .me-hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-12) var(--space-16);
-  margin-top: var(--space-32);
+  margin-top: calc(var(--space-32) + var(--space-8));
 }
 
 .me-hero-actions .secondary {
@@ -48,11 +60,29 @@
   margin-top: var(--space-12);
 }
 
-/* The pills sit under the copy on the left, not centered across the page. */
+/* The pills are centered under the hero copy. */
 .me-hero .sp-assurance-list {
+  flex-wrap: nowrap;
   justify-content: flex-start;
   max-width: none;
   margin: 0;
+}
+
+.me-hero .sp-assurance {
+  margin-top: var(--space-48);
+}
+
+/* White pills with green text and a green outline, matching the other landing pages. */
+
+.me-hero .sp-assurance-list li {
+  white-space: nowrap;
+  color: var(--status-success);
+  background: var(--surface-card);
+  border: 1px solid var(--status-success);
+}
+
+.me-hero .sp-assurance-list svg {
+  color: var(--status-success);
 }
 
 /*
@@ -83,13 +113,14 @@
 
 /* Centered section titles */
 
-.me-centered {
-  max-width: 760px;
+.section-intro.me-centered {
+  max-width: 1100px;
   margin: 0 auto var(--space-32);
   text-align: center;
 }
 
-.me-centered p:not(.eyebrow) {
+.section-intro.me-centered p:not(.eyebrow) {
+  max-width: 1000px;
   margin-inline: auto;
 }
 
@@ -231,30 +262,7 @@
 
 /* Form */
 
-.me-form {
-  max-width: 880px;
-  margin: 0 auto;
-  overflow: hidden;
-  background: var(--surface-card);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-subtle);
-}
-
-.me-form-widget {
-  width: 100%;
-  height: clamp(745px, 111.2vh, 1088px);
-}
-
-.me-form-widget iframe {
-  max-width: none;
-  border: 0;
-}
-
-@media (max-width: 680px) {
-  .me-form-widget {
-    height: clamp(745px, 114.2svh, 1031px);
-  }
-}
+/* The Typeform embed is placed bare, with no container styling. */
 
 /* Tighter sections: 40% less padding above and below, and 40% less room under the title. */
 
@@ -306,4 +314,30 @@
 .me-cta-band-inner .accent {
   flex: 0 0 auto;
   color: var(--text-heading);
+}
+
+@media (max-width: 767px) {
+  .me-hero .hero-content {
+    padding-left: 0;
+  }
+}
+
+/* A little smaller in the narrower desktop range so all three still fit on one line. */
+@media (max-width: 1100px) {
+  .me-hero .sp-assurance-list li {
+    padding: var(--space-8) var(--space-12);
+    font-size: 0.875rem;
+  }
+}
+
+/* Side by side on a desktop. On a tablet or phone they wrap, at full size, under the text. */
+@media (max-width: 900px) {
+  .me-hero .sp-assurance-list {
+    flex-wrap: wrap;
+  }
+
+  .me-hero .sp-assurance-list li {
+    padding: var(--space-8) var(--space-16);
+    font-size: var(--text-control);
+  }
 }

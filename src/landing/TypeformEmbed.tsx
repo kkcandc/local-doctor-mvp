@@ -26,15 +26,11 @@ function TypeformEmbed() {
     script.async = true
     document.body.appendChild(script)
   }, [])
-  return <div className="me-form-widget" data-tf-live={typeformFormId} />
+  return <div data-tf-live={typeformFormId} />
 }
 
-// The form box: an empty box of the same size until the section is near the screen, then the embed.
+// The form, with no container around it: a bare placeholder until the section is near the screen, then the embed.
 export function TypeformBox() {
   const [formRequested, formRef] = useNearViewport<HTMLDivElement>()
-  return (
-    <div className="me-form" ref={formRef}>
-      {formRequested ? <TypeformEmbed /> : <div className="me-form-widget" />}
-    </div>
-  )
+  return formRequested ? <TypeformEmbed /> : <div ref={formRef} style={{ minHeight: 1 }} />
 }

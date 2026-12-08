@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { ArrowRight, BadgeCheck, CheckCircle2, House, Phone, ReceiptText } from 'lucide-react'
+import { ArrowRight, BadgeCheck, House, Phone, ReceiptText } from 'lucide-react'
 import { pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { useLocationSearch } from '../hydration'
 import { useClinicPhone } from '../useClinicPhone'
@@ -21,7 +21,7 @@ import { evaluationFaqs, isTopicEvaluationSlug, topicNotSureCopy, type Evaluatio
 import { GetStartedLink, type CtaTarget } from './LandingPage'
 import { SignsCarousel } from './SignsCarousel'
 import { TypeformBox } from './TypeformEmbed'
-import { LegitScriptSeal } from '../LegitScriptSeal'
+import { adCopyConfig, stateWords } from './adHeadlines'
 import '../services/servicePage.css'
 import './memoryEvaluation.css'
 
@@ -44,13 +44,13 @@ const heroTitle = 'Is it just aging, or something more?'
 const heroSubhead =
   "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it."
 const heroPoints = [
-  'Your first visit with our specialists is free, no commitment or catch',
-  'All of our doctors are rigorously vetted and in the top 2% of their field',
+  'Top rated neurology doctors in the country',
+  'Free evaluation and treatment plan, no catch',
   'No insurance or referral needed',
   'Trusted by over 3,000 people just like you',
 ]
 const signsIntro =
-  'You may dismiss minor memory and thinking issues at first. These changes could become more common and progress over time and could be due to many reasons. A full evaluation by our specialists will get you tailored guidance on what is best for you.'
+  'You may dismiss minor memory and thinking issues at first. These changes could become more common and get worse over time and could be due to many reasons. If you’re currently experiencing any of these, our specialists can help guide you.'
 
 // Virginia visitors never see "board certified" (see stateCopy.ts), so that pill follows the visitor's state.
 function heroPills(state: 'MD' | 'VA'): TrustPill[] {
@@ -143,8 +143,8 @@ export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onO
             <ul className="sp-points me-hero-points">
               {heroPoints.map((point) => (
                 <li key={point}>
-                  <CheckCircle2 size={22} aria-hidden="true" />
-                  <span>{point}</span>
+                  <BadgeCheck size={22} aria-hidden="true" />
+                  <span data-ad-words="">{stateWords(adCopyConfig, phone.state, point)}</span>
                 </li>
               ))}
             </ul>
@@ -230,7 +230,6 @@ export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onO
             )}
           </div>
           <TypeformBox />
-          <LegitScriptSeal className="booking-seal booking-seal-centered" />
         </div>
       </section>
 

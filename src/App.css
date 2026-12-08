@@ -1592,16 +1592,6 @@ a.blog-card:hover {
   margin-bottom: var(--space-16);
 }
 
-.booking-seal {
-  margin-top: var(--space-24);
-}
-
-.booking-seal-centered {
-  display: block;
-  width: 73px;
-  margin-inline: auto;
-}
-
 .identity-block {
   display: grid;
   gap: var(--space-16);
