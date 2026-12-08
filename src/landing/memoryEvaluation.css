@@ -73,11 +73,6 @@
 }
 
 /* White pills with green text and a green outline, matching the other landing pages. */
-@media (max-width: 1100px) {
-  .me-hero .sp-assurance-list {
-    flex-wrap: wrap;
-  }
-}
 
 .me-hero .sp-assurance-list li {
   white-space: nowrap;
@@ -324,5 +319,25 @@
 @media (max-width: 767px) {
   .me-hero .hero-content {
     padding-left: 0;
+  }
+}
+
+/* A little smaller in the narrower desktop range so all three still fit on one line. */
+@media (max-width: 1100px) {
+  .me-hero .sp-assurance-list li {
+    padding: var(--space-8) var(--space-12);
+    font-size: 0.875rem;
+  }
+}
+
+/* Side by side on a desktop. On a tablet or phone they wrap, at full size, under the text. */
+@media (max-width: 900px) {
+  .me-hero .sp-assurance-list {
+    flex-wrap: wrap;
+  }
+
+  .me-hero .sp-assurance-list li {
+    padding: var(--space-8) var(--space-16);
+    font-size: var(--text-control);
   }
 }
