@@ -82,6 +82,10 @@ export const bookLabel = 'Book now'
 // The section of /get-started that every booking button opens (an id, without the #): the calendar.
 // Set it to '' to open the top of /get-started instead.
 export const bookingHash = 'book'
+// The Typeform ("Short Eligibility Info Form") embedded on every page, in place of the call-back form in
+// the "Not sure this care is right for you?" section. It is Typeform's live embed (TypeformEmbed.tsx), the same
+// form the memory landing pages embed (src/landing/TypeformEmbed.tsx).
+export const eligibilityFormId = '01M64J1XGXT19BH7GGWPKJ243K'
 
 const aria = 'The ARIA-E risk was 13% vs 2% on placebo; The ARIA-H was 17% vs 9% on placebo'
 

@@ -65,7 +65,7 @@ export function StepsSection({ steps, toneClass }: { steps: ServicePageContent['
 
 export function FitSection({ fit, toneClass }: { fit: ServicePageContent['fit']; toneClass: string }) {
   return (
-    <section className={`section ${toneClass}`}>
+    <section className={`section sp-fit ${toneClass}`}>
       <div className="sp-split">
         <div className="section-intro">
           <p className="eyebrow">{fit.eyebrow}</p>

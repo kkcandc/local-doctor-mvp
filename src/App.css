@@ -2192,7 +2192,9 @@ a.blog-card {
 }
 
 /* While the form shows, the page is just the form: the live embed is a full-page type that covers the viewport,
-   so the header, footer, heading band and links under it are hidden on every screen size. */
+   so the header, footer, heading band and links under it are hidden on every screen size. This is only for
+   /evaluation. The other pages that embed a Typeform (the service pages and the memory landing pages) use an
+   inline type, so their header and footer stay. */
 body:has(.evaluation-page [data-tf-live]) .site-header,
 body:has(.evaluation-page [data-tf-live]) .footer,
 .evaluation-page:has([data-tf-live]) .page-hero-band,
