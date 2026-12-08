@@ -1227,8 +1227,12 @@ a.blog-card:hover {
   margin-top: var(--space-16);
 }
 
+/* The section's top edge lands flush with the bottom of the sticky header. The html
+   scroll-padding-top already reserves header height + 16px, so this margin cancels the
+   16px and adds the header's 1px bottom border and any safe-area inset. It must not repeat
+   the header height, since scroll-padding and scroll-margin stack. */
 #book {
-  scroll-margin-top: calc(var(--header-height) + var(--space-16));
+  scroll-margin-top: calc(1px + env(safe-area-inset-top) - var(--space-16));
 }
 
 /* The global iframe rule caps width at 100%. The scheduler iframe should fill the
