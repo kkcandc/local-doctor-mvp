@@ -20,7 +20,6 @@ import { evaluationFaqs } from './evaluationLandingContent'
 import { stateFromSlug, type ClinicState } from '../clinicPhones'
 import { adCopyConfig, stateWords } from './adHeadlines'
 import { PracticeFacts } from './PracticeFacts'
-import { LegitScriptSeal } from '../LegitScriptSeal'
 import { evaluationPath, intakePath, landingDestinations, resolveDestination, type CtaDestination } from './destinations'
 import {
   landingPages,
@@ -548,7 +547,6 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
               ? 'The evaluation form is not a test or a diagnosis. If this is a medical emergency, call 911.'
               : 'Booking a visit is not a diagnosis. If this is a medical emergency, call 911.'}
           </p>
-          <LegitScriptSeal className="booking-seal" />
         </div>
         <div className="conversion-actions">
           {cta('closing', undefined, `${slug}-closing-title ${slug}-closing-copy`)}
