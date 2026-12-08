@@ -66,6 +66,7 @@ function EvaluationTypeform({ hidden, onSubmit }: { hidden: Record<string, strin
   }, [onSubmit])
   return (
     <div
+      className="evaluation-form-widget"
       data-tf-live={EVALUATION_LIVE_EMBED_ID}
       data-tf-hidden={hiddenAttr || undefined}
       // Without this the embed forwards every query param on the page (email, phone...) into the form's URL.
