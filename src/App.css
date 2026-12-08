@@ -2188,11 +2188,9 @@ a.blog-card {
 }
 
 .evaluation-form-widget {
-  /* Typeform's live embed fills its parent, so this div has to have a height of its own. Without one it
-     collapses to 0 and the form is invisible.
-     position: relative is needed too: the live embed injects a child with position: absolute and
-     width/height 100%, which with no positioned ancestor fills the whole viewport at the top left
-     of the page instead of this box. */
+  /* The live embed injects a child with position: absolute and width/height 100%. It sizes against the
+     nearest positioned ancestor, so this box is position: relative and has a height of its own. Without
+     both, it collapses to 0 or covers the whole viewport at the top left of the page. */
   position: relative;
   width: 100%;
   max-width: 880px;
@@ -2310,18 +2308,25 @@ a.blog-card {
     font-size: 0.9375rem;
   }
 
-  /* Full width on a phone: the form section drops its side padding so the form runs edge to edge. */
+  /* Full page on a phone: the form fills the screen right under the sticky header (the header's
+     height, safe area and 1px border). The heading band is hidden while the form shows, and the
+     section drops its padding so the form runs edge to edge. */
+  .evaluation-page:has(.evaluation-form-widget) .page-hero-band {
+    display: none;
+  }
+
   .evaluation-form-section {
-    padding-inline: 0;
+    padding: 0;
   }
 
   .evaluation-form-widget {
     max-width: none;
-    height: clamp(572px, 88svh, 792px);
+    height: calc(100svh - var(--header-height) - env(safe-area-inset-top) - 1px);
+    min-height: 480px;
   }
 
   .evaluation-alt {
-    padding-inline: var(--page-inline);
+    padding: 0 var(--page-inline) var(--space-32);
   }
 }
 
