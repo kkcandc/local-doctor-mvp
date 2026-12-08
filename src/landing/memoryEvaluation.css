@@ -274,6 +274,8 @@
 
 .memory-eval .section.me-cta-band {
   padding-block: calc(var(--section-pad) * 0.6);
+  /* Side margins 40% wider than the other sections. */
+  padding-inline: calc(var(--page-inline) * 1.4);
 }
 
 .me-cta-band-inner {
