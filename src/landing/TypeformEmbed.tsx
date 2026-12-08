@@ -1,36 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
+import { useNearViewport } from '../useNearViewport'
 
 /*
   The "Not sure if this care is right for you?" Typeform, shared by /memory-evaluation
   (MemoryEvaluationLanding.tsx) and the memory specialist and memory doctor pages (LandingPage.tsx).
+  The individual service pages embed the same form without the box (src/services/TypeformEmbed.tsx).
 */
-
-// True once the element is within a screen or so of the viewport (or at once where IntersectionObserver is missing).
-// The Typeform iframe is far below the first screen, so it waits for this instead of loading with the page. That
-// keeps it off the ad click's first paint, and it only mounts after hydration, when the query params exist.
-function useNearViewport<T extends Element>() {
-  const ref = useRef<T>(null)
-  const [near, setNear] = useState(false)
-  useEffect(() => {
-    const element = ref.current
-    if (!element || typeof IntersectionObserver === 'undefined') {
-      setNear(true)
-      return
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNear(true)
-          observer.disconnect()
-        }
-      },
-      { rootMargin: '800px 0px' },
-    )
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
-  return [near, ref] as const
-}
 
 // Typeform's own embed snippet for the "not sure" form:
 //   <div data-tf-live="..."></div><script src="//embed.typeform.com/next/embed.js"></script>
