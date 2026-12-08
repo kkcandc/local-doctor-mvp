@@ -476,15 +476,15 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
                 )}
               </div>
             </div>
-            <ul className="landing-trust-pills" aria-label="Why people choose Local Doctor">
-              {redesignHero.pills.map(({ label, Icon }) => (
-                <li key={label}>
-                  <Icon size={20} aria-hidden="true" />
-                  <PillLabel text={label} slug={slug} pageState={pageState} />
-                </li>
-              ))}
-            </ul>
           </div>
+          <ul className="landing-trust-pills" aria-label="Why people choose Local Doctor">
+            {redesignHero.pills.map(({ label, Icon }) => (
+              <li key={label}>
+                <Icon size={20} aria-hidden="true" />
+                <PillLabel text={label} slug={slug} pageState={pageState} />
+              </li>
+            ))}
+          </ul>
         </section>
       ) : (
       <div className="page-hero-band">

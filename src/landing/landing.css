@@ -20,7 +20,9 @@
 .landing-hero-redesign {
   position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
   padding: clamp(32px, 4vw, 56px) var(--page-inline);
   overflow: hidden;
   color: var(--text-heading);
@@ -116,14 +118,24 @@
 
 /* Green outline pills with a small icon, closing the hero. */
 .landing-trust-pills {
+  position: relative;
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-12);
+  align-self: stretch;
   justify-content: center;
   width: 100%;
-  margin: var(--space-8) 0 0;
+  margin: var(--space-32) 0 0;
   padding: 0;
   list-style: none;
+}
+
+/* Too narrow for one line: the pills wrap. */
+@media (max-width: 1100px) {
+  .landing-trust-pills {
+    flex-wrap: wrap;
+  }
 }
 
 .landing-trust-pills li {
@@ -138,6 +150,7 @@
   font-size: var(--text-control);
   font-weight: var(--weight-semibold);
   line-height: 1.25;
+  white-space: nowrap;
 }
 
 .landing-trust-pills li svg {
