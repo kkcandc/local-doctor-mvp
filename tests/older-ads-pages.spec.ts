@@ -133,7 +133,7 @@ test.describe('the six older ads pages on the main-site layout', () => {
         const form = tab.locator('.me-form-section')
         await expect(form).toHaveCount(1)
         await form.scrollIntoViewIfNeeded()
-        await expect(form.locator('.me-form-widget[data-tf-live]')).toBeAttached()
+        await expect(form.locator('[data-tf-live]')).toBeAttached()
         expect(JSON.stringify(landingPages[slug])).not.toMatch(DASHES)
       })
     })

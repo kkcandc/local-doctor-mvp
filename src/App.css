@@ -2193,8 +2193,8 @@ a.blog-card {
 
 /* While the form shows, the page is just the form: the live embed is a full-page type that covers the viewport,
    so the header, footer, heading band and links under it are hidden on every screen size. */
-body:has([data-tf-live]) .site-header,
-body:has([data-tf-live]) .footer,
+body:has(.evaluation-page [data-tf-live]) .site-header,
+body:has(.evaluation-page [data-tf-live]) .footer,
 .evaluation-page:has([data-tf-live]) .page-hero-band,
 .evaluation-page:has([data-tf-live]) .evaluation-alt {
   display: none;

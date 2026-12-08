@@ -39,7 +39,7 @@ test.describe('on a desktop screen', () => {
     )
     await expect(hero.locator('.me-hero-points li')).toHaveText([
       'Free full evaluation by a cognitive specialist, no frills or obligations',
-      'All of our doctors are rigorously vetted and in the top 2% of their field',
+      'Our doctors and specialists are hand selected and top in the country for treating cognitive changes',
       'No insurance or referral needed',
       'Trusted by over 3,000 people just like you',
     ])

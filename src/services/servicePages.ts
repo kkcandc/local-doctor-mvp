@@ -91,7 +91,7 @@ const treatmentSteps: ServicePageContent['steps'] = {
   items: [
     {
       title: "Tell us what's going on",
-      copy: 'Book a time for your first visit. We call you beforehand to review your medical history and verify your insurance and eligibility.',
+      copy: 'Book a time for your first visit. We call you beforehand to review your medical history.',
     },
     {
       title: 'Meet your specialist',
@@ -604,7 +604,7 @@ export const servicePages: Record<ServicePageSlug, ServicePageContent> = {
       items: [
         {
           title: 'Book a visit',
-          copy: 'Pick a time that works for you. We call beforehand to review your medical history and verify your insurance and eligibility.',
+          copy: 'Pick a time that works for you. We call beforehand to review your medical history.',
         },
         { title: 'Meet the neurologist by video', copy: 'Talk through your concerns, the timeline, your health history, and your medications.' },
         { title: 'Local testing, only if ordered', copy: 'If the neurologist orders tests, you complete them at a local lab or imaging center.' },
@@ -730,7 +730,7 @@ export const servicePages: Record<ServicePageSlug, ServicePageContent> = {
       items: [
         {
           title: 'Book and get ready',
-          copy: 'Pick a time. We call beforehand to review your medical history and verify your insurance and eligibility. Have your insurance information, medication list, recent test results, and questions handy.',
+          copy: 'Pick a time. We call beforehand to review your medical history. Have your insurance information, medication list, recent test results, and questions handy.',
         },
         { title: 'Meet your neurologist', copy: 'Talk through what you have noticed, your history, and your medications.' },
         { title: 'Get your plan', copy: 'Leave with guidance, orders for any tests that make sense, or a plan to monitor.' },

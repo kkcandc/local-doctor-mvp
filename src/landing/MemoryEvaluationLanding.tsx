@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { ArrowRight, BadgeCheck, CheckCircle2, House, Phone, ReceiptText } from 'lucide-react'
+import { ArrowRight, BadgeCheck, House, Phone, ReceiptText } from 'lucide-react'
 import { pathWithAdsParams } from '../analytics/googleAdsConfig'
 import { useLocationSearch } from '../hydration'
 import { useClinicPhone } from '../useClinicPhone'
@@ -45,12 +45,12 @@ const heroSubhead =
   "Occasional forgetfulness is a normal part of life, but ongoing or worsening memory changes are worth talking through with a specialist. If you're thinking about it, it's time to talk about it."
 const heroPoints = [
   'Free full evaluation by a cognitive specialist, no frills or obligations',
-  'All of our doctors are rigorously vetted and in the top 2% of their field',
+  'Our doctors and specialists are hand selected and top in the country for treating cognitive changes',
   'No insurance or referral needed',
   'Trusted by over 3,000 people just like you',
 ]
 const signsIntro =
-  'You may dismiss minor memory and thinking issues at first. These changes could become more common and progress over time and could be due to many reasons. A full evaluation by our specialists will get you tailored guidance on what is best for you.'
+  'You may dismiss minor memory and thinking issues at first. These changes could become more common and get worse over time and could be due to many reasons. If you’re currently experiencing any of these, our specialists can help guide you.'
 
 // Virginia visitors never see "board certified" (see stateCopy.ts), so that pill follows the visitor's state.
 function heroPills(state: 'MD' | 'VA'): TrustPill[] {
@@ -143,7 +143,7 @@ export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onO
             <ul className="sp-points me-hero-points">
               {heroPoints.map((point) => (
                 <li key={point}>
-                  <CheckCircle2 size={22} aria-hidden="true" />
+                  <BadgeCheck size={22} aria-hidden="true" />
                   <span>{point}</span>
                 </li>
               ))}

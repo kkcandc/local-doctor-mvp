@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
-import { ArrowRight, CheckCircle2, ChevronDown, Info, Phone, ShieldAlert } from 'lucide-react'
+import { ArrowRight, BadgeCheck, CheckCircle2, ChevronDown, Info, Phone, ShieldAlert } from 'lucide-react'
 import { useClinicPhone } from '../useClinicPhone'
 import { isPageEnabled } from '../featureFlags'
 import { hrefWithAdsParams, pathWithAdsParams } from '../analytics/googleAdsConfig'
@@ -156,7 +156,7 @@ function CheckItems({ items, className, slug, stateWords = false }: { items: str
     <ul className={className}>
       {items.map((item) => (
         <li key={item}>
-          <CheckCircle2 size={20} aria-hidden="true" />
+          {className === 'landing-hero-bullets' ? <BadgeCheck size={22} aria-hidden="true" /> : <CheckCircle2 size={20} aria-hidden="true" />}
           {stateWords ? <StateWords text={item} slug={slug} /> : <span>{item}</span>}
         </li>
       ))}

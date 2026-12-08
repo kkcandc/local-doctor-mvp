@@ -113,11 +113,11 @@ export const relatedLabels: Record<LandingSlug, { title: string; copy: string }>
 export const acceptedPlans = ['Medicare', 'Medicaid', 'Aetna', 'CareFirst', 'Cigna', 'Kaiser', 'United'] as const
 
 const heroReassurance =
-  'Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.'
+  'Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United.'
 
 // Virginia pages: the neurologist named on the site is licensed in Maryland, not Virginia.
 const vaHeroReassurance =
-  'Care from a clinician licensed in Virginia. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.'
+  'Care from a clinician licensed in Virginia. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United.'
 
 // Trust points on every intent hero. No visit-speed claim.
 const trustFacts = [
@@ -162,7 +162,7 @@ const prepareChecklist = [
 const memorySigns = {
   title: 'What are signs of memory & thinking issues',
   intro:
-    'You may dismiss minor memory and thinking issues at first. These changes could become more common and progress over time and could be due to many reasons. A full evaluation by our specialists will get you tailored guidance on what is best for you.',
+    'You may dismiss minor memory and thinking issues at first. These changes could become more common and get worse over time and could be due to many reasons. If you’re currently experiencing any of these, our specialists can help guide you.',
 }
 
 function memorySections(meetTitle: string): LandingSection[] {
@@ -195,7 +195,7 @@ const memoryFaqs = {
 } satisfies Record<string, LandingFaq>
 
 const specialistAnswer =
-  'You would see a board-certified neurology doctor who specializes in memory and thinking changes. We boast some of the top doctors in the country, all of whom are rigorously vetted and in the top 2% of their field.'
+  'You would see a board-certified neurology doctor who specializes in memory and thinking changes. Our doctors and specialists are hand selected and top in the country for treating cognitive changes.'
 // Virginia: the neurologist named on the site is licensed in Maryland, so no board-certified or ranking claim.
 const specialistAnswerVa = 'You would see a clinician licensed in Virginia who specializes in memory and thinking changes.'
 
@@ -211,7 +211,7 @@ const memoryFaqsNearMe: LandingFaq[] = [['What kind of specialist will I see?', 
 const alzheimersDoctorItems: Record<'MD' | 'VA', LandingCard[]> = {
   MD: [
     { title: 'Specialists, not generalists', copy: "Board-certified neurology specialists who focus on memory, thinking changes, and Alzheimer's." },
-    { title: 'Rigorously vetted', copy: 'All of our doctors are rigorously vetted and in the top 2% of their field.' },
+    { title: 'Hand selected', copy: 'Our doctors and specialists are hand selected and top in the country for treating cognitive changes.' },
     { title: 'Licensed where you are', copy: 'Your doctor is licensed in Maryland, the state where you are during the visit.' },
     { title: 'Time to explain', copy: 'You leave knowing what the doctor found, what testing may help, and what to do next.' },
     { title: 'Family welcome', copy: 'A spouse, adult child, or care partner can join the video visit.' },
@@ -283,7 +283,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         title: 'From a short form to a clear next step.',
         steps: [
           { title: 'Send a request', copy: 'Fill out the short form, or call us. Either way, a team member follows up with you by phone.' },
-          { title: 'Eligibility call', copy: 'We go over current concerns, daily activities, medical history, medications, and insurance, and confirm whether a specialist visit fits your needs.' },
+          { title: 'Eligibility call', copy: 'We go over current concerns, daily activities, medical history, and medications, and confirm whether a specialist visit fits your needs.' },
           { title: 'Video visit with a specialist', copy: 'Plan for about an hour. You and a loved one share concerns and history, and the specialist explains their clinical summary and recommended plan.' },
           { title: 'Local testing, only if ordered', copy: 'If the plan includes new tests, you schedule them with a local lab (Quest or LabCorp) or imaging center.' },
           { title: 'Follow-up visit', copy: 'The specialist reviews results with you and your family and talks through the options that fit your situation.' },
@@ -309,11 +309,11 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
       ['How do I get tested for dementia?', "Testing starts with a neurologist's evaluation. The neurologist reviews your symptoms, history, medications, and any past results, then decides which memory tests, labs, or imaging make sense. Any labs happen at a Quest or LabCorp near you. This website does not test or diagnose."],
       ['Which states do you serve?', 'You need to be located in Maryland or Virginia during the visit, because the clinician must be licensed in the state where the patient is. Virtual visits are not available in other states at this time.'],
       ['Is there an office I go to?', 'No. Local Doctor is a virtual practice and visits happen by video. If labs or imaging are ordered, those are done in person at a local lab or imaging center.'],
-      ['Do I need a referral from my doctor?', 'No referral is needed. Start with the short form or call our team, and we review eligibility and insurance with you before a visit is booked.'],
+      ['Do I need a referral from my doctor?', 'No referral is needed. Start with the short form or call our team.'],
       ['Will I get a prescription?', 'Not from this website. If a medication is ever appropriate, that decision is made by the evaluating clinician after the evaluation and follows the law of the state where you are located.'],
       ['Who do I contact in a medical emergency?', 'Call 911 immediately. Local Doctor provides specialist evaluation and does not replace emergency care.'],
     ],
-    closing: { title: 'Ready to request a dementia evaluation?', copy: 'Start with the short form or call our team. We review eligibility and insurance with you first.' },
+    closing: { title: 'Ready to request a dementia evaluation?', copy: 'Start with the short form or call our team.' },
     related: ['alzheimers-evaluation', 'memory-evaluation', 'alzheimers-second-opinion'],
   },
 
@@ -358,7 +358,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         title: "The path through an Alzheimer's evaluation.",
         steps: [
           { title: 'Request a review', copy: 'Send the short form or call us, and a team member follows up by phone.' },
-          { title: 'Eligibility call', copy: 'We confirm insurance and whether your needs fit a visit with our neurology team.' },
+          { title: 'Eligibility call', copy: 'We confirm whether your needs fit a visit with our neurology team.' },
           { title: 'Specialist video visit', copy: 'About an hour. The specialist shares a clinical summary and a plan, which may include orders for labs, genetic testing, or imaging.' },
           { title: 'Results and options', copy: 'After local testing, a follow-up visit covers what the results show and the paths that fit you, including referrals to other care.' },
         ],
@@ -376,14 +376,14 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         ],
         note: 'You do not need all of these to start. Bring what you have to the eligibility call.',
       },
-      { kind: 'midCta', title: "Start an Alzheimer's evaluation request.", copy: 'A team member will call to review eligibility and insurance before scheduling.' },
+      { kind: 'midCta', title: "Start an Alzheimer's evaluation request.", copy: 'A team member will call to schedule your visit.' },
     ],
     faqTitle: "Alzheimer's evaluation questions.",
     faqs: [
       ["Can a video visit tell me whether I have Alzheimer's?", 'The video visit is where the evaluation starts. A diagnosis often depends on testing ordered afterward and reviewed with you at a follow-up visit. Nothing on this website or in the evaluation form makes a diagnosis.'],
       ["What if I already have a diagnosis of mild cognitive impairment or Alzheimer's?", 'Tell us during the eligibility call. Prior diagnoses and records help the specialist focus the visit. If you mainly want a fresh look at an existing diagnosis, our second opinion page explains that path.'],
       ["Does Local Doctor treat Alzheimer's?", 'Local Doctor focuses on evaluation, diagnosis, and treatment eligibility. If a treatment is appropriate and you choose to proceed, the team coordinates it with a local site. If other care fits better, the team helps with referrals.'],
-      ['How much will this cost?', 'Coverage depends on your plan. The team reviews your insurance during the eligibility call, before anything is booked. Costs for labs and imaging depend on the sites you use and your coverage.'],
+      ['How much will this cost?', 'Coverage depends on your plan. Costs for labs and imaging depend on the sites you use and your coverage.'],
       ['Can a family member join?', 'Yes. We prefer that a loved one joins the first visit with the patient when possible.'],
     ],
     closing: { title: "Questions about Alzheimer's? Start with a specialist.", copy: 'Request a virtual evaluation, or call our team to talk it through first.' },
@@ -458,7 +458,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         title: 'What happens after you reach out.',
         steps: [
           { title: 'A short request or a call', copy: 'You tell us how to reach you, and a team member follows up by phone.' },
-          { title: 'Eligibility call', copy: 'We talk through memory concerns, daily activities, history, medications, and insurance.' },
+          { title: 'Eligibility call', copy: 'We talk through memory concerns, daily activities, history, and medications.' },
           { title: 'Video visit', copy: 'About an hour with a neurology specialist, with a loved one if possible. You leave with a summary and a plan.' },
           { title: 'Next steps', copy: 'Local testing if ordered, then a follow-up visit to go over results and options together.' },
         ],
@@ -506,7 +506,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     // The FAQs shown are the Alzheimer's evaluation ones (alzFaq section), so this list is unused.
     faqTitle: 'Frequently asked questions',
     faqs: [],
-    closing: { title: 'Talk with a specialist serving Maryland.', copy: 'Pick an open visit time or call our team. We confirm eligibility and insurance with you before the visit.' },
+    closing: { title: 'Talk with a specialist serving Maryland.', copy: 'Pick an open visit time or call our team.' },
     related: ['memory-specialist-maryland', 'memory-doctor-near-me', 'alzheimers-evaluation', 'alzheimers-second-opinion'],
   },
 
@@ -550,7 +550,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     // The FAQs shown are the Alzheimer's evaluation ones (alzFaq section), so this list is unused.
     faqTitle: 'Frequently asked questions',
     faqs: [],
-    closing: { title: 'Talk with a specialist serving Virginia.', copy: 'Pick an open visit time or call our team. We confirm eligibility and insurance with you before the visit.' },
+    closing: { title: 'Talk with a specialist serving Virginia.', copy: 'Pick an open visit time or call our team.' },
     related: ['memory-specialist-virginia', 'memory-doctor-near-me', 'alzheimers-evaluation', 'alzheimers-second-opinion'],
   },
 
@@ -607,7 +607,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         title: 'How a second opinion review runs',
         steps: [
           { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call us.' },
-          { title: 'Eligibility call', copy: 'We review the diagnosis so far, the records you have, medications, and insurance.' },
+          { title: 'Eligibility call', copy: 'We review the diagnosis so far, the records you have, and medications.' },
           { title: 'Specialist review visit', copy: 'About an hour by video. The specialist goes through your history and records with you and a loved one.' },
           { title: 'Added testing, only if useful', copy: 'If the specialist recommends new labs or imaging, you complete them locally, then review results at a follow-up.' },
         ],
@@ -638,7 +638,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
       ['Do I need all my records before I start?', 'No. Book a visit and bring what you have to the eligibility call. The team follows up on anything missing.'],
       ['Do I have to stop seeing my current neurologist?', 'No. Our specialists do not replace your existing providers and will work with them as needed.'],
       ['Can a family member set this up?', 'Yes. A spouse, adult child, or other loved one can book the visit and join it with the patient.'],
-      ['Do I need a referral?', 'No referral is needed. Pick a visit time or call our team, and we review eligibility and insurance with you before the visit.'],
+      ['Do I need a referral?', 'No referral is needed. Pick a visit time or call our team.'],
     ],
     closing: { title: 'Book a second opinion review.', copy: 'Pick a visit time or call our team. Have your records nearby for the eligibility call.' },
     related: ['alzheimers-evaluation', 'alzheimers-doctor-maryland', 'dementia-evaluation'],
@@ -686,7 +686,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
       ['Does an evaluation mean I will be diagnosed with dementia?', 'No. An evaluation may point to a different cause, recommend more testing, or find that no further workup is needed.'],
       ['Which states do you serve?', 'Virtual visits are available only when the patient is located in Maryland or Virginia during the visit.'],
     ],
-    closing: { title: 'Want a clinician to look at your concerns?', copy: 'Book a virtual evaluation visit. Our team calls to review eligibility and insurance before the visit. No test, score, or diagnosis happens on this website.' },
+    closing: { title: 'Want a clinician to look at your concerns?', copy: 'Book a virtual evaluation visit. No test, score, or diagnosis happens on this website.' },
     related: ['memory-evaluation', 'dementia-evaluation', 'alzheimers-evaluation'],
   },
 
@@ -708,7 +708,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     practiceFacts: false,
     faqTitle: 'Memory doctor near you questions.',
     faqs: memoryFaqsNearMe,
-    closing: { title: 'See a memory doctor without leaving home.', copy: 'Pick an open visit time or call our team. We confirm eligibility and insurance with you before the visit.' },
+    closing: { title: 'See a memory doctor without leaving home.', copy: 'Pick an open visit time or call our team.' },
     related: ['memory-specialist-maryland', 'alzheimers-doctor-maryland', 'memory-evaluation'],
   },
 
@@ -823,7 +823,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         title: 'How the second opinion visit runs',
         steps: [
           { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call the number on this page.' },
-          { title: 'We call you first', copy: 'We go over the diagnosis so far, the records you have, medications, and insurance.' },
+          { title: 'We call you first', copy: 'We go over the diagnosis so far, the records you have, and medications.' },
           { title: 'Video visit with the neurologist', copy: 'About an hour. The neurologist goes through your history and records with you and a family member, if you like.' },
           { title: 'More testing only if useful', copy: 'If new labs or imaging would help, you complete them at local sites, then review results at a follow-up visit.' },
         ],
@@ -855,9 +855,9 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
       ['Do I need all my records first?', 'No. Book a visit and bring what you have. The team follows up on anything missing.'],
       ['Do I have to leave my current doctor?', 'No. We work alongside your existing doctors and can share what we find with them.'],
       ['Can a family member set this up?', 'Yes. A spouse, adult child, or other loved one can book the visit and join it with the patient.'],
-      ['Do I need a referral?', 'No referral is needed. Pick a visit time or call our team, and we review insurance with you before the visit.'],
+      ['Do I need a referral?', 'No referral is needed. Pick a visit time or call our team.'],
     ],
-    closing: { title: 'Book a second opinion visit.', copy: 'Pick a visit time or call our team. We review your records and insurance with you before the visit.' },
+    closing: { title: 'Book a second opinion visit.', copy: 'Pick a visit time or call our team. We review your records with you before the visit.' },
     related: ['alzheimers-second-opinion', 'dementia-neurologist', 'how-is-dementia-diagnosed'],
   },
 
@@ -909,11 +909,11 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
     faqs: [
       ['Does booking a visit mean I will be diagnosed with dementia?', 'No. An evaluation may point to a different cause, recommend more testing, or find that no further workup is needed.'],
       ['Can I get tested for dementia?', "Yes. Testing starts with a neurologist's evaluation. The neurologist decides which memory tests, labs, or imaging make sense. This website does not test or diagnose."],
-      ['Do I need a referral?', 'No referral is needed. Pick a visit time or call our team, and we review insurance with you before the visit.'],
+      ['Do I need a referral?', 'No referral is needed. Pick a visit time or call our team.'],
       ['Can a family member join?', 'Yes. A spouse, adult child, or other loved one can book the visit and join the video visit with the patient.'],
       ['What should I bring?', 'Insurance information, a current medication list, any recent test results or visit notes, and the questions you and your family want to ask.'],
     ],
-    closing: { title: 'Get answers from a neurologist.', copy: 'Pick an open visit time or call our team. We confirm insurance with you before the visit.' },
+    closing: { title: 'Get answers from a neurologist.', copy: 'Pick an open visit time or call our team.' },
     related: ['dementia-evaluation', 'dementia-neurologist', 'dementia-test-online'],
   },
 
@@ -949,7 +949,7 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
         title: 'How to see the neurologist',
         steps: [
           { title: 'Pick a time or call', copy: 'Choose an open visit time on our calendar, or call the number on this page.' },
-          { title: 'We call you first', copy: 'We go over concerns, history, medications, and insurance before the visit.' },
+          { title: 'We call you first', copy: 'We go over concerns, history, and medications before the visit.' },
           { title: 'Video visit from home', copy: 'About an hour with the neurologist. A family member or care partner is welcome to join.' },
           { title: 'Local testing only if ordered', copy: 'If the plan includes labs or imaging, you go to sites near you, then review results at a follow-up visit.' },
         ],
@@ -964,10 +964,10 @@ export const landingPages: Record<LandingSlug, LandingPageContent> = {
       ['What kind of doctor diagnoses dementia?', 'A primary care doctor may start the process. A neurologist often confirms the diagnosis, looks for other causes, and explains the options.'],
       ["Do you see Alzheimer's patients?", "Yes. The same visit covers concerns about Alzheimer's, other types of dementia, and memory loss."],
       ['Is the visit in person?', 'No. Local Doctor is a virtual practice. The visit is by video from home, and you need to be located in Maryland or Virginia during it. Only ordered tests happen in person, at local sites.'],
-      ['Do I need a referral?', 'No referral is needed. Pick a visit time or call our team, and we review insurance with you before the visit.'],
+      ['Do I need a referral?', 'No referral is needed. Pick a visit time or call our team.'],
       ['Can a family member join?', 'Yes. A spouse, adult child, or other loved one can book the visit and join the video visit with the patient.'],
     ],
-    closing: { title: 'See a neurologist without leaving home.', copy: 'Pick an open visit time or call our team. We confirm insurance with you before the visit.' },
+    closing: { title: 'See a neurologist without leaving home.', copy: 'Pick an open visit time or call our team.' },
     related: ['how-is-dementia-diagnosed', 'dementia-second-opinion', 'memory-doctor-near-me'],
   },
 

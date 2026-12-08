@@ -22,7 +22,7 @@ function clinicPhoneForSlug(slug: LandingSlug) {
   }
   return { tel: MARYLAND_TEL, display: MARYLAND_PHONE, telephone: '+1-240-376-5730' }
 }
-const HERO_REASSURANCE = 'Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United, and check your coverage with you before the visit.'
+const HERO_REASSURANCE = 'Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United.'
 const VA_HERO_REASSURANCE = HERO_REASSURANCE.replace('Board-certified neurologist.', 'Care from a clinician licensed in Virginia.')
 // Virginia pages: the neurologist named on the site is licensed in Maryland, so they name a Virginia-licensed clinician.
 const reassuranceFor = (slug: string) => (slug.endsWith('-virginia') ? VA_HERO_REASSURANCE : HERO_REASSURANCE)
@@ -764,7 +764,7 @@ for (const viewport of viewports) {
           landingPages[slug].faqTitle,
           'Not sure if this care is right for you?',
         ])
-        await expect(landing.locator('.me-signs-section .section-intro p')).toContainText('A full evaluation by our specialists will get you tailored guidance')
+        await expect(landing.locator('.me-signs-section .section-intro p')).toContainText('our specialists can help guide you')
         await expect(landing.locator('#steps .eyebrow')).toHaveCount(0)
         await expect(landing.locator('#steps .sp-steps li')).toHaveCount(4)
         await expect(landing.locator('.sp-split .eyebrow')).toHaveText('Who is a good fit')

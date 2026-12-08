@@ -10,7 +10,7 @@ export const alzheimersEvaluationSteps = {
   items: [
     {
       title: 'Book a visit',
-      copy: 'Pick a time that works for you. We call beforehand to review your medical history and verify your insurance and eligibility.',
+      copy: 'Pick a time that works for you. We call beforehand to review your medical history.',
     },
     {
       title: 'Specialist video visit',

@@ -17,17 +17,27 @@
 }
 
 .me-hero .hero-copy {
-  max-width: 660px;
+  max-width: 720px;
 }
 
 /* The subhead is black, not the usual dark grey of .hero-copy > p. */
 .me-hero .hero-copy > p {
+  max-width: 700px;
   color: #000;
 }
 
 .me-hero-points {
-  max-width: 620px;
+  max-width: 720px;
   margin-top: var(--space-24);
+}
+
+/* Hero bullets: blue scalloped check badge, black text. */
+.me-hero-points li {
+  color: #000;
+}
+
+.me-hero-points svg {
+  color: var(--color-primary);
 }
 
 .me-hero-actions {
@@ -48,11 +58,22 @@
   margin-top: var(--space-12);
 }
 
-/* The pills sit under the copy on the left, not centered across the page. */
+/* The pills are centered under the hero copy. */
 .me-hero .sp-assurance-list {
-  justify-content: flex-start;
+  justify-content: center;
   max-width: none;
   margin: 0;
+}
+
+/* White pills with green text and a green outline, matching the other landing pages. */
+.me-hero .sp-assurance-list li {
+  color: var(--status-success);
+  background: var(--surface-card);
+  border: 1px solid var(--status-success);
+}
+
+.me-hero .sp-assurance-list svg {
+  color: var(--status-success);
 }
 
 /*
@@ -231,27 +252,4 @@
 
 /* Form */
 
-.me-form {
-  max-width: 880px;
-  margin: 0 auto;
-  overflow: hidden;
-  background: var(--surface-card);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-subtle);
-}
-
-.me-form-widget {
-  width: 100%;
-  height: clamp(745px, 111.2vh, 1088px);
-}
-
-.me-form-widget iframe {
-  max-width: none;
-  border: 0;
-}
-
-@media (max-width: 680px) {
-  .me-form-widget {
-    height: clamp(745px, 114.2svh, 1031px);
-  }
-}
+/* The Typeform embed is placed bare, with no container styling. */

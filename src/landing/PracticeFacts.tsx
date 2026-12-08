@@ -76,7 +76,7 @@ export function PracticeFacts({
     },
     {
       title: 'Insurance',
-      copy: `We take ${planList}, and check your coverage with you before the visit. No referral needed.`,
+      copy: `We take ${planList}. No referral needed.`,
     },
     {
       title: 'Your privacy',
