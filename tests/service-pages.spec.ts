@@ -4,7 +4,7 @@ import { publicPhone } from '../src/compliancePages'
 import { landingSlugs } from '../src/landing/landingMeta'
 import { publicSitemapPaths } from '../src/siteMap'
 import { serviceBySlug } from '../src/services/servicesData'
-import { availabilityLine, bookingHash, eligibilityFormId, priceNote, servicePageSlugs, servicePages, type ServicePageSlug } from '../src/services/servicePages'
+import { availabilityLine, bookingHash, priceNote, servicePageSlugs, servicePages, type ServicePageSlug } from '../src/services/servicePages'
 import { howFaqItems } from '../src/faqContent'
 import { stubTypeformEmbed, typeformScriptSrc } from './typeformStub'
 
@@ -87,7 +87,7 @@ test.describe('on a desktop screen', () => {
           // The treatment pages say Get started on the hero and the band; the others keep Book now and Book a visit.
           { location: 'service_hero', label: drugSlugs.includes(slug) ? 'Get started' : 'Book now' },
           { location: 'service_band', label: drugSlugs.includes(slug) ? 'Get started' : 'Book a visit' },
-          { location: 'service_help', label: 'Get started' },
+          { location: 'service_help', label: 'Check your eligibility' },
         ]
         for (const { location, label } of buttons) {
           await page.goto(`/services/${slug}${query}`)
@@ -294,22 +294,6 @@ test.describe('on a desktop screen', () => {
     await expect(page).toHaveURL(/\/services\/leqembi$/)
   })
 
-  test('moving to another service page inside the app fills its Typeform too, without loading the script again', async ({ page }) => {
-    await page.goto('/services/memory-evaluation')
-    await page.locator('section.sp-help').scrollIntoViewIfNeeded()
-    await expect(page.locator('section.sp-help').getByTestId('typeform-stand-in')).toBeVisible()
-    expect(await page.evaluate(() => (window as { __tfLoads?: number }).__tfLoads)).toBe(1)
-
-    // The script is already on the page, so the new page has to ask it to look again.
-    await page.locator('.sp-more-card').first().click()
-    await expect(page).toHaveURL(/\/services\/(?!memory-evaluation$)[a-z-]+$/)
-    await page.locator('section.sp-help').scrollIntoViewIfNeeded()
-    await expect(page.locator('section.sp-help').getByTestId('typeform-stand-in')).toBeVisible()
-    expect(await page.evaluate(() => (window as { __tfLoads?: number }).__tfLoads)).toBeGreaterThanOrEqual(2)
-    await expect(page.locator(`script[src="${typeformScriptSrc}"]`)).toHaveCount(1)
-    await expect(page.locator('[data-tf-live]')).toHaveCount(1)
-  })
-
   test('the Memory evaluation landing page keeps its own spacing and form, untouched by the service page changes', async ({ page }) => {
     await page.goto('/memory-evaluation')
     await expect(page.locator('.service-page[data-service]')).toHaveCount(0)
@@ -508,13 +492,6 @@ test.describe('on a desktop screen', () => {
       await expect(page.locator(`${root(slug)} .honest-card`)).toHaveCount(0)
     })
 
-    test(`the ${slug} page embeds the new Typeform`, async ({ page }) => {
-      expect(eligibilityFormId).toBe('01M9BV34E45JPAPFYBRBJD717T')
-      await page.goto(`/services/${slug}`)
-      await page.locator('section.sp-help').scrollIntoViewIfNeeded()
-      await expect(page.locator(`${root(slug)} [data-tf-live="01M9BV34E45JPAPFYBRBJD717T"]`)).toHaveCount(1)
-    })
-
     test(`the ${slug} page links to the manufacturer's safety information in a new tab`, async ({ page }) => {
       await page.goto(`/services/${slug}`)
       const link = page.getByRole('link', { name: /Important Safety Information/ })
@@ -661,43 +638,26 @@ test.describe('on a phone', () => {
         expect(click).toHaveLength(1)
         expect(click[0].params).toMatchObject({ cta_label: 'Get started', cta_location: 'service_sticky', cta_destination: '/get-started', page_path: `/services/${slug}` })
       } else {
-        await expect(page.locator(`${root(slug)} [data-tf-live]`)).toBeInViewport()
+        await expect(page.locator(`${root(slug)} .sp-help`)).toBeInViewport()
       }
     })
 
-    test(`/services/${slug} has the Typeform directly in the "Not sure" section, with the tap-to-call and booking options kept`, async ({ page }) => {
+    test(`/services/${slug} has no Typeform in the "Not sure" section, just a primary "Check your eligibility" button and the phone number`, async ({ page }) => {
       await page.goto(`/services/${slug}`)
       // The call-back form is gone from the page, and so is the card that held it.
       await expect(page.locator(`${root(slug)} .callback-card, ${root(slug)} [data-callback-form], ${root(slug)} .sp-callback`)).toHaveCount(0)
       const section = page.locator(`${root(slug)} section.sp-help`)
       await expect(section).toHaveCount(1)
-      await expect(section).toHaveCSS('background-image', 'none')
-      // The form is far down the page, so it is not asked for with the page: no embed marker, no script yet.
+      await expect(section).toHaveCSS('box-shadow', 'none')
+      // No Typeform: no embed div and no embed script.
       await expect(page.locator('[data-tf-live]')).toHaveCount(0)
       await expect(page.locator(`script[src="${typeformScriptSrc}"]`)).toHaveCount(0)
-      await section.scrollIntoViewIfNeeded()
-      // One embed div, a direct child of the section: no wrapper element between them.
-      const embed = section.locator(`> [data-tf-live="${eligibilityFormId}"]`)
-      await expect(embed).toHaveCount(1)
-      await expect(page.locator(`${root(slug)} [data-tf-live]`)).toHaveCount(1)
-      // The div has no card styling of its own: no background, border, shadow, radius, or width limit.
-      await expect(embed).toHaveCSS('box-shadow', 'none')
-      await expect(embed).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-      await expect(embed).toHaveCSS('max-width', 'none')
-      await expect(embed).toHaveCSS('border-top-width', '0px')
-      await expect(embed).toHaveCSS('border-top-left-radius', '0px')
-      // Neither does the section: it is not a card (no shadow, rounded corners, or width limit).
-      await expect(section).toHaveCSS('box-shadow', 'none')
-      await expect(section).toHaveCSS('border-top-left-radius', '0px')
-      await expect(section).toHaveCSS('max-width', 'none')
-      // Typeform's script fills it in (here, the stand-in), and is on the page once.
-      await expect(embed.getByTestId('typeform-stand-in')).toBeVisible()
-      await expect(page.locator(`script[src="${typeformScriptSrc}"]`)).toHaveCount(1)
-      // This is an inline form, not a full-page one: the site header and footer stay while it shows.
-      await expect(page.locator('header.site-header')).toBeVisible()
-      await expect(page.locator('footer.footer')).not.toHaveCSS('display', 'none')
-      // The booking and phone options are still there, below the form.
-      await expect(section.locator('[data-cta-location="service_help"]')).toHaveCount(1)
+      // The "Prefer to book a visit directly?" line went with it.
+      await expect(section).not.toContainText('Prefer to')
+      const button = section.locator('[data-cta-location="service_help"]')
+      await expect(button).toHaveCount(1)
+      await expect(button).toHaveText('Check your eligibility')
+      await expect(button).toHaveClass(/primary/)
       await expect(section.locator('a[href^="tel:"]').last()).toHaveAttribute('href', 'tel:+12403765730')
     })
 

@@ -460,9 +460,8 @@
 }
 
 /*
-  Help ("Not sure this care is right for you?"): the section itself, with no card around it. The
-  Typeform is a direct child of the section and fills its width. Its own intro and the booking and
-  phone options sit above and below it.
+  Help ("Not sure this care is right for you?"): the section itself, with no card around it. An intro,
+  then the primary eligibility button and the phone number.
 */
 
 .sp-help-intro {
@@ -478,21 +477,9 @@
   font-size: var(--text-lead);
 }
 
-.sp-help > [data-tf-live] {
-  display: flex;
-  justify-content: center;
-  text-align: center;
-}
-
 .sp-help-alt {
   margin-top: var(--space-24);
   text-align: center;
-}
-
-.sp-help-alt .sp-or {
-  margin: 0 auto var(--space-16);
-  color: var(--text-secondary);
-  font-size: var(--text-control);
 }
 
 .sp-actions {

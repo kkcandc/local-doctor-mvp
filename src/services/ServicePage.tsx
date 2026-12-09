@@ -9,8 +9,7 @@ import { serviceBySlug } from './servicesData'
 import { FaqSection, FitSection, MoreCareSection, StepsSection, TrustPills, type Tone } from './sections'
 import { trustPillsFor } from './trustPills'
 import { contentForState } from './stateCopy'
-import { availabilityLine, bookingHash, bookLabel, eligibilityFormId, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
-import { TypeformEmbed } from './TypeformEmbed'
+import { availabilityLine, bookingHash, bookLabel, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
 import './servicePage.css'
 
 /*
@@ -22,9 +21,8 @@ import './servicePage.css'
   logs cta_click with its own location: service_hero, service_band, service_help,
   service_more_care, and sticky_mobile for the phone bar.
 
-  The "Not sure this care is right for you?" section holds a Typeform (Typeform's live embed), placed
-  directly in the section with no card or column around it. Its id is formSectionId, which the phone
-  bar's "Call back" button scrolls to.
+  The "Not sure this care is right for you?" section has a primary "Check your eligibility" button and
+  the clinic phone number. Its id is formSectionId, which the phone bar's "Call back" button scrolls to.
 */
 
 // The anchor the call-back bar scrolls to. It stays "callback", as it was when the call-back form
@@ -313,7 +311,6 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         }
       />
 
-      {/* The Typeform is a direct child of the section: no card, column, or wrapper around it. */}
       <section className={`section sp-help sp-${tones.help}`} id={formSectionId}>
         <div className="sp-help-intro">
           <h2>Not sure this care is right for you?</h2>
@@ -322,12 +319,10 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
             everything and make sure you have clear follow-up on your results.
           </p>
         </div>
-        <TypeformEmbed id={eligibilityFormId} />
         <div className="sp-help-alt">
-          <p className="sp-or">Prefer to book a visit directly?</p>
           <div className="sp-actions">
-            <a className="secondary" {...startLink('service_help', 'Get started')}>
-              Get started <ArrowRight size={20} aria-hidden="true" />
+            <a className="primary" {...startLink('service_help', 'Check your eligibility')}>
+              Check your eligibility <ArrowRight size={20} aria-hidden="true" />
             </a>
             <a className="secondary" href={phone.href}>
               Call {phone.display}
