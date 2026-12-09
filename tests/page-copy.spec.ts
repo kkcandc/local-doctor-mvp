@@ -166,15 +166,15 @@ test.describe('home page', () => {
 })
 
 // The How it works banner says "neurologist" in lower case. The Treatments banner keeps "Neurologist".
-for (const [path, title, other] of [
-  ['/how-it-works', 'Ready to meet with a neurologist?', 'See treatments'],
-  ['/treatments', 'Ready to meet with a Neurologist?', 'See how it works'],
+for (const [path, title, other, bannerCopy] of [
+  ['/how-it-works', 'Speak with a leading neurology specialist', 'See treatments', 'Book a video visit with a board-certified neurologist.'],
+  ['/treatments', 'Ready to meet with a Neurologist?', 'See how it works', 'Book a video visit with a board-certified neurologist. Insurance accepted, including Medicare.'],
 ] as const) {
   test(`${path} bottom banner asks to meet a neurologist and its button says Book now`, async ({ page }) => {
     await page.goto(path)
     const panel = page.locator('.conversion-panel')
     await expect(panel.locator('h2')).toHaveText(title)
-    await expect(panel.locator('p')).toHaveText('Book a video visit with a board-certified neurologist. Insurance accepted, including Medicare.')
+    await expect(panel.locator('p')).toHaveText(bannerCopy)
     await expect(panel.getByRole('button', { name: 'Get Started' })).toHaveCount(0)
     await expect(panel.getByRole('button', { name: other })).toBeVisible()
     await panel.getByRole('button', { name: 'Book now' }).click()
@@ -200,14 +200,14 @@ test.describe('how it works page', () => {
     await page.goto('/how-it-works')
     const steps = page.locator('.journey-step')
     await expect(steps.locator('h3')).toHaveText([
-      'Book your appointment with a neurologist',
-      'Meet neurologist',
+      'Book virtual appointment',
+      'Meet your specialist',
       'Get your tests done and review results in a follow up visit',
       'Treatment begins',
     ])
     const bullets = (index: number) => steps.nth(index).locator('.journey-points span')
     await expect(bullets(0)).toHaveText([
-      'Pick a time for a video visit online or by phone. Our neurologists specialize in cognitive impairment and disease-modifying treatments.',
+      "Book a virtual visit with one of our leading neurology specialists. We'll reach out to verify your insurance and eligibility prior to the visit.",
     ])
     await expect(bullets(1)).toHaveText([
       'You and a loved one attend the visit to share your concerns, questions, and provide all information needed for the evaluation by the neurologist including medical history, medications, recent testing, and more.',
@@ -226,13 +226,13 @@ test.describe('how it works page', () => {
     const text = await page.locator('main').innerText()
     expect(text).not.toContain('Neurologist')
     expect(text).not.toMatch(/our providers/i)
-    expect(text).toContain('Our neurologists specialize in cognitive impairment and disease-modifying treatments.')
+    expect(text).toContain('Book a virtual visit with one of our leading neurology specialists.')
     expect(text).not.toContain('Wednesday')
   })
 
   test('the services FAQ has the new answer', async ({ page }) => {
     await page.goto('/how-it-works')
-    const item = page.locator('.mini-faq-list article').filter({ has: page.getByRole('heading', { name: 'What services does Local Doctor provide?' }) })
+    const item = page.locator('.mini-faq-list details').filter({ has: page.getByRole('heading', { name: 'What services does Local Doctor provide?' }) })
     await expect(item.locator('p')).toHaveText(
       "Local Doctor is a virtual Alzheimer's clinic focused on accelerating access to life-changing therapies. Our initial focus is evaluation, diagnosis, treatment eligibility, treatment initiation, and required oversight of disease-modifying therapies. Whether you already have a neurologist or you're searching for one, Local Doctor is designed to help you find treatment faster. We complement your existing doctors and will work with them as needed.",
     )
@@ -286,7 +286,7 @@ test.describe('FAQ page', () => {
 
   test('the How it works FAQ shows the same services answer', async ({ page }) => {
     await page.goto('/how-it-works')
-    const item = page.locator('.mini-faq-list article').filter({ has: page.getByRole('heading', { name: 'What services does Local Doctor provide?' }) })
+    const item = page.locator('.mini-faq-list details').filter({ has: page.getByRole('heading', { name: 'What services does Local Doctor provide?' }) })
     await expect(item.locator('p')).toHaveText(SERVICES_ANSWER)
   })
 
@@ -379,8 +379,9 @@ test.describe('FAQ page', () => {
 
 test('the How it works FAQ spells out-of-pocket with hyphens', async ({ page }) => {
   await page.goto('/how-it-works')
-  const item = page.locator('.mini-faq-list article').filter({ has: page.getByRole('heading', { name: 'How much will this cost?' }) })
+  const item = page.locator('.mini-faq-list details').filter({ has: page.getByRole('heading', { name: 'How much will this cost?' }) })
   await expect(item.locator('p')).toHaveText(OUT_OF_POCKET)
+  await expect(page.locator('.mini-faq-list details[open]')).toHaveCount(0)
   expect(await page.locator('main').innerText()).not.toContain('out of pocket')
 })
 
