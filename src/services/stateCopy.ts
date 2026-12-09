@@ -18,6 +18,7 @@ const virginiaRules: Array<[RegExp, string]> = [
   [/\bA board-certified neurology specialist who is licensed in the state where you are located during the visit\./g, 'A clinician licensed in Virginia.'],
   [/\b([Aa]) board-certified neurologists?\b/g, '$1 clinician licensed in Virginia'],
   [/\bboard-certified neurologists?\b/gi, 'clinician licensed in Virginia'],
+  [/\bOur team of neurology specialists is each board-certified and works interchangeably\./g, 'Our team of clinicians is each licensed in Virginia and works interchangeably.'],
   [/\b([Aa]) neurology specialist\b/g, '$1 clinician'],
   [/\bneurology specialists?\b/g, 'clinicians'],
   [/\bNeurologists\b/g, 'Clinicians'],

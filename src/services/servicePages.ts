@@ -13,6 +13,7 @@
 */
 
 import { type ServicePageSlug } from './serviceSlugs'
+import { howFaqItems } from '../faqContent'
 import { cognitiveEvaluationFit, cognitiveEvaluationSteps } from './cognitiveEvaluationSections'
 import { alzheimersEvaluationFit, alzheimersEvaluationSteps } from './alzheimersEvaluationSections'
 
@@ -26,12 +27,18 @@ export type ServicePageContent = {
   title: string
   // Small line under the H1, such as the generic drug name.
   generic?: string
+  // Optional badge after the generic name (such as "FDA-approved"), set apart from it by a wider gap.
+  genericBadge?: string
   // Label above the H1: the kind of service.
   eyebrow: string
   imageAlt: string
   lede: string
   // Three short points beside the hero image.
   highlights: string[]
+  // Optional text of the hero button and of the line under it. Without them the shared
+  // bookLabel and availabilityLine below are used.
+  heroCta?: string
+  availabilityLine?: string
   // Optional text link under the hero button. Scrolls to the "what to expect" steps.
   heroSecondaryLabel?: string
   meta: {
@@ -41,8 +48,6 @@ export type ServicePageContent = {
     // whose topic a landing page (src/landing) already owns, so the two do not compete.
     noindex?: boolean
   }
-  // Treatments only: the honest "what to expect" card, shown right under the hero.
-  honest?: { title: string; copy: string }
   steps: { eyebrow: string; title: string; items: Array<{ title: string; copy: string }> }
   // A facts table: the drug facts on a treatment page, an "at a glance" table on a test page.
   details?: {
@@ -55,6 +60,20 @@ export type ServicePageContent = {
     safetyLink?: { label: string; href: string }
     // Treatments only: a link to the other drug's page.
     compare?: { label: string; slug: ServicePageSlug }
+  }
+  // Treatments only: "At a glance" on a white background, and the dark band after "who it is for"
+  // instead of before it.
+  treatmentLayout?: boolean
+  // Leqembi only: a section about the Iqlik subcutaneous autoinjector, shown before "who it is for".
+  iqlik?: {
+    eyebrow: string
+    title: string
+    copy: string
+    rows: Array<[label: string, value: string]>
+    support: string
+    disclaimer: string
+    // Manufacturer page for the product.
+    link?: { label: string; href: string }
   }
   band: { title: string; copy: string }
   fit: { eyebrow: string; title: string; copy: string; items: string[]; note: string }
@@ -72,7 +91,7 @@ export type ServicePageContent = {
   }
   // Names of other services (as listed in servicesData.ts) shown in the "More care" row.
   moreCare: string[]
-  faqs: Array<{ question: string; answer: RichText }>
+  faqs: Array<{ question: string; answer: RichText; more?: string[] }>
 }
 
 // Wording shared by every service page. Change it here and every page follows.
@@ -85,32 +104,44 @@ export const bookingHash = 'book'
 // The Typeform ("Short Eligibility Info Form") embedded on every page, in place of the call-back form in
 // the "Not sure this care is right for you?" section. It is Typeform's live embed (TypeformEmbed.tsx), the same
 // form the memory landing pages embed (src/landing/TypeformEmbed.tsx).
-export const eligibilityFormId = '01M64J1XGXT19BH7GGWPKJ243K'
+export const eligibilityFormId = '01M9BV34E45JPAPFYBRBJD717T'
 
 const aria = 'The ARIA-E risk was 13% vs 2% on placebo; The ARIA-H was 17% vs 9% on placebo'
 
-const treatmentSteps: ServicePageContent['steps'] = {
-  eyebrow: 'What to expect',
-  title: 'From first concern to treatment',
-  items: [
-    {
-      title: "Tell us what's going on",
-      copy: 'Book a time for your first visit. We call you beforehand to review your medical history.',
-    },
-    {
-      title: 'Meet your specialist',
-      copy: 'A virtual diagnostic visit with your caregiver present, followed by orders for labs, an amyloid test, genetic testing, and a brain MRI.',
-    },
-    {
-      title: 'Get your workup and results',
-      copy: 'One blood draw covers labs and the amyloid biomarker. Your MRI is read centrally by the same specialist reader every time.',
-    },
-    {
-      title: 'Start treatment and stay monitored',
-      copy: 'If you qualify, we refer you to an in-network infusion center near you and keep every infusion and MRI on schedule.',
-    },
-  ],
+function treatmentSteps(drug: string): ServicePageContent['steps'] {
+  return {
+    eyebrow: 'What to expect',
+    title: 'From first concern to treatment',
+    items: [
+      {
+        title: "Tell us what's going on",
+        copy: "Book a virtual visit with one of our leading neurology specialists. We'll reach out to verify your insurance and eligibility prior to the visit.",
+      },
+      {
+        title: 'Meet your specialist',
+        copy: 'You join the visit with any family member you please to share your concerns, questions, medical history, and family history with the specialist. They provide you with their clinical summary and the treatment plan, including orders for new tests such as an MRI or PET scan, bloodwork, and genetic testing.',
+      },
+      {
+        title: 'Get tests and review results',
+        copy: 'You schedule appointments with a local imaging center and a lab (Quest or LabCorp) to get your tests completed. You then meet with your specialist on a follow up visit for them to share your results with you and recommend treatments tailored to you.',
+      },
+      {
+        title: 'Start treatment',
+        copy: `If you're eligible for ${drug}, we coordinate everything for you and are with you every step of the way. We stay in constant touch with you to monitor how things move along and to coordinate the ongoing MRIs needed to monitor progress.`,
+      },
+    ],
+  }
 }
+
+// Hero copy shared by the Leqembi and Kisunla pages.
+const treatmentLede =
+  "An FDA-approved treatment that goes after the root of Alzheimer's disease, rather than only managing symptoms. There is finally a modern alternative for those who are eligible."
+
+const treatmentHighlights = [
+  'Eligibility is confirmed after meeting with a doctor',
+  'Recurring MRIs are used to monitor progress and side effects',
+  'Over 1,800 patients treated successfully in our infusion network',
+]
 
 const treatmentBand: ServicePageContent['band'] = {
   title: "All your care in one place. That's the Local Doctor difference.",
@@ -139,44 +170,24 @@ function treatmentFit(drug: string): ServicePageContent['fit'] {
   return {
     eyebrow: 'What we look for',
     title: `Is ${drug} right for you?`,
-    copy: `${drug} is for a specific group of patients looking to address amyloid buildup directly, not those looking for general memory care. It tends to be a good fit if:`,
+    copy: `${drug} is for people looking to go after the underlying cause of Alzheimer's, amyloid buildup in the brain, and slow its progression. It is a good fit if:`,
     items: [
+      "You've noticed cognitive decline, are above the age of 55, and a close relative has had dementia or Alzheimer's.",
+      "You're looking for treatment that goes after the disease itself, not only managing symptoms.",
       "You have a diagnosis already, or have experienced changes serious enough to suspect memory issues, mild cognitive impairment, dementia, or early Alzheimer's.",
-      "You're looking for treatment that goes after the disease itself and slows amyloid buildup, not only a plan for managing symptoms day to day.",
-      "You're comfortable completing a short form online and joining a video visit; most of the evaluation happens virtually.",
-      "You're often in your early 60s to mid-70s, though age alone doesn't decide eligibility; your diagnosis and goals do.",
-      "You haven't already started a disease-modifying treatment.",
-      'You are located in Maryland.',
+      "You're comfortable joining a virtual visit and getting bloodwork and MRIs.",
     ],
     note: "Still not sure? Book a visit and we'll go through the safety screening with you.",
   }
 }
 
-function honest(drug: string): NonNullable<ServicePageContent['honest']> {
-  return {
-    title: 'What to expect, honestly',
-    copy: `In clinical trials, ${drug} showed a real, moderate slowing of cognitive decline. It is not a cure and it does not reverse symptoms already present. The goal is to weigh the potential benefits and risks clearly with our neurology specialists and decide what works best for you.`,
-  }
-}
+// The same FAQs as the How it works page (src/faqContent.ts). A second paragraph goes in `more`.
+const treatmentFaqs: ServicePageContent['faqs'] = howFaqItems.map(([question, [answer, ...more]]) => ({ question, answer: [answer], more: more.length ? more : undefined }))
 
 const treatmentDisclaimer =
   'This information is from the primary trials performed with these medications and the pharmaceutical manufacturers directly. Most ARIA in the trials was asymptomatic and found on routine MRI. Prescribing information, monitoring schedules, and payer rules can change. This is general information, not a recommendation.'
 
 const sharedMoreCare = ["Alzheimer's evaluation", "Alzheimer's blood test", 'Brain MRI', "Alzheimer's genetic testing"]
-
-const eligibilityFaq = {
-  question: 'Who may not be a candidate?',
-  answer: [
-    'Your evaluation includes safety screening: a recent brain MRI and genetic (ApoE) testing help determine your risk of ARIA. Certain MRI findings, or use of certain blood thinners, can affect eligibility. Your specialist reviews this with you.',
-  ],
-} satisfies ServicePageContent['faqs'][number]
-
-const coverageFaq = {
-  question: 'Will insurance cover it?',
-  answer: [
-    'Most patients access care through commercial insurance or Medicare. Coverage depends on your plan and, for traditional Medicare, participation in a national treatment registry. We walk through your specific coverage before you commit.',
-  ],
-} satisfies ServicePageContent['faqs'][number]
 
 // Shared by the video visit and test pages.
 const visitBand: ServicePageContent['band'] = {
@@ -300,23 +311,22 @@ export const servicePages: Record<ServicePageSlug, ServicePageContent> = {
 
   leqembi: {
     title: 'Leqembi',
-    generic: 'lecanemab-irmb · FDA-approved',
+    generic: 'lecanemab-irmb',
+    genericBadge: 'FDA-approved',
     eyebrow: 'Treatment',
     imageAlt: 'An older woman and her adult daughter holding hands at home',
-    lede: "An FDA-approved treatment that goes after amyloid, a driver of early Alzheimer's, rather than only managing symptoms. Here's what it does, who it's for, and how we keep you safe.",
-    highlights: [
-      'IV infusion every two weeks, with an option to move to a weekly at-home injection after 18 months',
-      'Scheduled MRIs and a 24/7 triage line to watch for side effects',
-      "A specialist evaluation first, to confirm you're a candidate",
-    ],
-    heroSecondaryLabel: 'How to get started',
+    lede: treatmentLede,
+    highlights: treatmentHighlights,
+    heroCta: 'Get started',
+    heroSecondaryLabel: 'Learn more',
+    availabilityLine: 'Appointments tomorrow',
+    treatmentLayout: true,
     meta: {
       title: 'Leqembi (lecanemab) treatment evaluation | Local Doctor',
       description:
         'Learn how Leqembi works, who may qualify, and how safety is monitored. Book a video visit with a neurologist to find out if it is right for you.',
     },
-    honest: honest('Leqembi'),
-    steps: treatmentSteps,
+    steps: treatmentSteps('Leqembi'),
     details: {
       eyebrow: 'At a glance',
       title: 'Leqembi, in detail',
@@ -331,53 +341,49 @@ export const servicePages: Record<ServicePageSlug, ServicePageContent> = {
       safetyLink: { label: 'Important Safety Information', href: 'https://www.leqembihcp.com/about/safety' },
       compare: { label: 'Compare with Kisunla', slug: 'kisunla' },
     },
+    iqlik: {
+      eyebrow: 'Leqembi Iqlik',
+      title: 'Prefer to skip the infusion chair? There is a once-weekly injection.',
+      copy: 'Leqembi Iqlik is the same medicine as Leqembi (lecanemab-irmb), given as a weekly injection under the skin with a prefilled autoinjector instead of an IV infusion. Eligibility, MRI monitoring, and safety screening all work the same way.',
+      rows: [
+        ['Who it is for', "The same patients as Leqembi infusions: early Alzheimer's confirmed by an amyloid test, with eligibility confirmed by your specialist"],
+        ['Dosing', 'To start: 500 mg once weekly, given as two 250 mg injections of about 15 seconds each. After 18 months of IV or injection treatment: 360 mg once weekly'],
+        ['Where and who', 'At home. Your clinician trains you and watches at least 2 doses in a row first, then you or a care partner can give it'],
+        ['How you get it', 'Delivered by a specialty pharmacy. Keep it refrigerated; it can stay at room temperature in its carton for up to 14 days'],
+        ['MRI monitoring', 'The same MRI safety program as infusions, timed to the injection schedule, including an MRI before your 5th injection (instead of before your 3rd infusion)'],
+        ['Safety', 'Same ARIA warnings as infusions, and the same 24/7 triage line. In the manufacturer data, safety was similar to IV'],
+        ['Switching', 'Once on maintenance dosing, you and your specialist can switch between infusions and injections'],
+      ],
+      support:
+        'We help your specialist decide whether infusions or Iqlik fit your life, coordinate the specialty pharmacy and your injection training, and keep every MRI on schedule.',
+      disclaimer:
+        "This is general information based on the manufacturer's prescribing information, which can change. It is not a recommendation. Your specialist decides whether Iqlik is right for you, and coverage and pharmacy access vary by plan.",
+    },
     band: treatmentBand,
     fit: treatmentFit('Leqembi'),
     safety: { ...treatmentSafety, note: treatmentSafetyNote },
     moreCare: ['Kisunla (donanemab)', ...sharedMoreCare],
-    faqs: [
-      {
-        question: 'What is Leqembi?',
-        answer: [
-          "Leqembi (lecanemab-irmb) is an FDA-approved antibody treatment that clears amyloid plaques from the brain. It's approved for mild cognitive impairment or mild dementia due to Alzheimer's disease, confirmed by an amyloid test.",
-        ],
-      },
-      {
-        question: "Does it cure or reverse Alzheimer's?",
-        answer: [
-          "No. In trials it slowed cognitive decline by a moderate amount over 18 months. It doesn't reverse symptoms already present, and individual results vary.",
-        ],
-      },
-      eligibilityFaq,
-      {
-        question: 'How long would I stay on it?',
-        answer: [
-          'Leqembi can stop once amyloid reaches minimal levels on a PET scan, and until then you and your specialist review progress regularly. After 18 months, some patients can transition to a once-weekly at-home injection.',
-        ],
-      },
-      coverageFaq,
-    ],
+    faqs: treatmentFaqs,
   },
 
   kisunla: {
     title: 'Kisunla',
-    generic: 'donanemab-azbt · FDA-approved',
+    generic: 'donanemab-azbt',
+    genericBadge: 'FDA-approved',
     eyebrow: 'Treatment',
     imageAlt: 'An older woman and her adult daughter holding hands at home',
-    lede: "An FDA-approved treatment that goes after amyloid, a driver of early Alzheimer's, rather than only managing symptoms. Here's what it does, who it's for, and how we keep you safe.",
-    highlights: [
-      'IV infusion every four weeks',
-      'Scheduled MRIs and a 24/7 triage line to watch for side effects',
-      "A specialist evaluation first, to confirm you're a candidate",
-    ],
-    heroSecondaryLabel: 'How to get started',
+    lede: treatmentLede,
+    highlights: treatmentHighlights,
+    heroCta: 'Get started',
+    heroSecondaryLabel: 'Learn more',
+    availabilityLine: 'Appointments tomorrow',
+    treatmentLayout: true,
     meta: {
       title: 'Kisunla (donanemab) treatment evaluation | Local Doctor',
       description:
         'Learn how Kisunla works, who may qualify, and how safety is monitored. Book a video visit with a neurologist to find out if it is right for you.',
     },
-    honest: honest('Kisunla'),
-    steps: treatmentSteps,
+    steps: treatmentSteps('Kisunla'),
     details: {
       eyebrow: 'At a glance',
       title: 'Kisunla, in detail',
@@ -396,36 +402,7 @@ export const servicePages: Record<ServicePageSlug, ServicePageContent> = {
     fit: treatmentFit('Kisunla'),
     safety: { ...treatmentSafety, note: treatmentSafetyNote },
     moreCare: ['Leqembi (lecanemab)', ...sharedMoreCare],
-    faqs: [
-      {
-        question: 'What is Kisunla?',
-        answer: [
-          "Kisunla (donanemab-azbt) is an FDA-approved antibody treatment that targets amyloid plaques in the brain. It's approved for mild cognitive impairment or mild dementia due to Alzheimer's disease, confirmed by an amyloid test.",
-        ],
-      },
-      {
-        question: "Does it cure or reverse Alzheimer's?",
-        answer: [
-          "No. In trials it slowed cognitive decline by a moderate amount. It doesn't reverse symptoms already present, and individual results vary.",
-        ],
-      },
-      eligibilityFaq,
-      {
-        question: 'How long would I stay on it?',
-        answer: [
-          'Kisunla can stop once amyloid reaches minimal levels on a PET scan, and until then you and your specialist review progress regularly.',
-        ],
-      },
-      {
-        question: 'How is it different from Leqembi?',
-        answer: [
-          'Kisunla is given by IV infusion every four weeks. ',
-          { slug: 'leqembi', text: 'Leqembi' },
-          ' is given every two weeks and can transition to a once-weekly at-home injection after 18 months. These came from separate trials, not a head-to-head comparison, so your specialist helps you weigh the options for you.',
-        ],
-      },
-      coverageFaq,
-    ],
+    faqs: treatmentFaqs,
   },
 
   'concentration-difficulty': {

@@ -5,6 +5,7 @@ import { landingSlugs } from '../src/landing/landingMeta'
 import { publicSitemapPaths } from '../src/siteMap'
 import { serviceBySlug } from '../src/services/servicesData'
 import { availabilityLine, bookingHash, eligibilityFormId, priceNote, servicePageSlugs, servicePages, type ServicePageSlug } from '../src/services/servicePages'
+import { howFaqItems } from '../src/faqContent'
 import { stubTypeformEmbed, typeformScriptSrc } from './typeformStub'
 
 /*
@@ -66,7 +67,7 @@ test.describe('on a desktop screen', () => {
         await expect(hero).toHaveJSProperty('complete', true)
         expect(await hero.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
         await expect(page.locator(`${root(slug)} .sp-price`)).toContainText(`${cardPrice} ${priceNote}`.replace(/^f/, 'F'))
-        await expect(page.locator(`${root(slug)} .sp-availability`)).toHaveText(availabilityLine)
+        await expect(page.locator(`${root(slug)} .sp-availability`)).toHaveText(content.availabilityLine ?? availabilityLine)
         // The hero no longer has a region line.
         await expect(page.locator(`${root(slug)} .sp-region`)).toHaveCount(0)
         await expect(page.locator(`${root(slug)} .sp-hero`)).not.toContainText('Video visits for patients located in Maryland')
@@ -83,8 +84,9 @@ test.describe('on a desktop screen', () => {
 
       test('every booking button opens /get-started with the ad params and logs its own location', async ({ page }) => {
         const buttons = [
-          { location: 'service_hero', label: 'Book now' },
-          { location: 'service_band', label: 'Book a visit' },
+          // The treatment pages say Get started on the hero and the band; the others keep Book now and Book a visit.
+          { location: 'service_hero', label: drugSlugs.includes(slug) ? 'Get started' : 'Book now' },
+          { location: 'service_band', label: drugSlugs.includes(slug) ? 'Get started' : 'Book a visit' },
           { location: 'service_help', label: 'Get started' },
         ]
         for (const { location, label } of buttons) {
@@ -136,7 +138,8 @@ test.describe('on a desktop screen', () => {
         expect(heading.y).toBeGreaterThan(category.y + category.height)
         expect(image.y).toBeGreaterThan(back.y + back.height)
 
-        // Every section under the hero has half the shared section padding above and below (20% more for steps and fit).
+        // Every section under the hero has half the shared section padding above and below (20% more for steps and fit,
+        // and on the treatment pages 60% more for steps).
         const { full, sections } = await page.evaluate((selector) => {
           const probe = document.createElement('div')
           probe.style.cssText = 'position:absolute;visibility:hidden;padding-top:var(--section-pad)'
@@ -145,14 +148,17 @@ test.describe('on a desktop screen', () => {
           probe.remove()
           const sections = Array.from(document.querySelectorAll(selector)).map((node) => {
             const style = getComputedStyle(node)
-            return { top: parseFloat(style.paddingTop), bottom: parseFloat(style.paddingBottom), more: (node as HTMLElement).id === 'steps' || node.classList.contains('sp-fit') }
+            const id = (node as HTMLElement).id
+            return { top: parseFloat(style.paddingTop), bottom: parseFloat(style.paddingBottom), steps: id === 'steps', fit: node.classList.contains('sp-fit') }
           })
           return { full, sections }
         }, `${root(slug)} .section`)
         expect(sections.length).toBeGreaterThanOrEqual(6)
-        for (const { top, bottom, more } of sections) {
-          // "What to expect" and "Who it is for" have 20% more than the half the others have.
-          const expected = (full / 2) * (more ? 1.2 : 1)
+        for (const { top, bottom, steps, fit } of sections) {
+          // "What to expect" and "Who it is for" have 20% more than the half the others have; on the treatment pages
+          // "What to expect" has 0.8 of the shared padding.
+          const factor = steps ? (drugSlugs.includes(slug) ? 1.6 : 1.2) : fit ? 1.2 : 1
+          const expected = (full / 2) * factor
           expect(Math.abs(top - expected)).toBeLessThanOrEqual(1)
           expect(Math.abs(bottom - expected)).toBeLessThanOrEqual(1)
         }
@@ -165,9 +171,8 @@ test.describe('on a desktop screen', () => {
         await expect(page.locator(`${root(slug)} .sp-option, ${root(slug)} .sp-trust, ${root(slug)} .sp-care-team`)).toHaveCount(0)
         const locations = await page.locator(`${root(slug)} > section [data-cta-location]`).evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-cta-location')))
         expect(locations).toEqual(['service_hero', 'service_band', 'service_help'])
-        // A treatment page keeps its honest card right under the hero; the others have none.
-        const honest = page.getByRole('heading', { name: 'What to expect, honestly' })
-        await expect(honest).toHaveCount(drugSlugs.includes(slug) ? 1 : 0)
+        // No page has the "What to expect, honestly" card any more.
+        await expect(page.getByRole('heading', { name: 'What to expect, honestly' })).toHaveCount(0)
       })
 
       test('the help card also offers the clinic phone number', async ({ page }) => {
@@ -192,7 +197,7 @@ test.describe('on a desktop screen', () => {
         const banner = (await page.locator(`${root(slug)} .sp-assurance`).boundingBox())!
         expect(banner.y).toBeGreaterThanOrEqual(grid.y + grid.height)
         expect(banner.y + banner.height).toBeLessThanOrEqual(hero.y + hero.height)
-        // Directly after the hero comes the next section (steps or the honest card), not a banner.
+        // Directly after the hero comes the next section (the steps), not a banner.
         await expect(page.locator(`${root(slug)} > section`).first()).toHaveClass(/sp-hero/)
         await expect(page.locator(`${root(slug)} > section`).last()).not.toHaveClass(/sp-assurance/)
 
@@ -363,7 +368,8 @@ test.describe('on a desktop screen', () => {
       expect(table.length).toBeGreaterThan(0)
 
       await page.goto(`/services/${slug}`)
-      const facts = await page.locator('.sp-facts > div').evaluateAll((rows) =>
+      // (The Iqlik table on the Leqembi page is a second .sp-facts list, with its own rows.)
+      const facts = await page.locator('.sp-facts:not(.sp-iqlik-facts) > div').evaluateAll((rows) =>
         rows.map((row) => ({ label: row.querySelector('dt')?.textContent ?? '', value: row.querySelector('dd')?.textContent ?? '' })),
       )
       expect(facts.map((fact) => fact.label)).toEqual(table.map((row) => row.label))
@@ -375,6 +381,134 @@ test.describe('on a desktop screen', () => {
       await expect(page.locator(root(slug))).toContainText('24/7 triage line')
       await expect(page.locator(root(slug))).toContainText('call 911')
       for (const item of servicePages[slug].safety?.screen ?? []) await expect(page.locator('.sp-screen')).toContainText(item)
+    })
+
+    test(`the ${slug} hero has the new copy, the FDA-approved badge set apart, and Get started over Learn more`, async ({ page }) => {
+      await page.goto(`/services/${slug}`)
+      const hero = page.locator(`${root(slug)} .sp-hero`)
+      const generic = hero.locator('.sp-generic')
+      await expect(generic).toHaveText(`${servicePages[slug].generic}FDA-approved`)
+      await expect(generic.locator('.sp-generic-badge')).toHaveText('FDA-approved')
+      // The dot between the name and the badge has a wide gap (1em, about 18px) on each side, not a single space.
+      const gap = await generic.locator('.sp-generic-badge').evaluate((badge) => parseFloat(getComputedStyle(badge, '::before').marginLeft))
+      expect(gap).toBeGreaterThanOrEqual(16)
+      await expect(hero.locator('.sp-lede')).toHaveText(
+        "An FDA-approved treatment that goes after the root of Alzheimer's disease, rather than only managing symptoms. There is finally a modern alternative for those who are eligible.",
+      )
+      await expect(hero.locator('.sp-points li')).toHaveText([
+        'Eligibility is confirmed after meeting with a doctor',
+        'Recurring MRIs are used to monitor progress and side effects',
+        'Over 1,800 patients treated successfully in our infusion network',
+      ])
+      await expect(hero.locator('[data-cta-location="service_hero"]')).toHaveText('Get started')
+      await expect(hero.locator('.sp-hero-actions .text-link')).toHaveText('Learn more')
+      await expect(hero.locator('.sp-hero-actions .text-link')).toHaveAttribute('href', '#steps')
+      await expect(hero.locator('.sp-availability')).toHaveText('Appointments tomorrow')
+      // The line sits under the primary button.
+      const button = (await hero.locator('[data-cta-location="service_hero"]').boundingBox())!
+      const line = (await hero.locator('.sp-availability').boundingBox())!
+      expect(line.y).toBeGreaterThan(button.y + button.height)
+    })
+
+    test(`the ${slug} page shows the four new "What to expect" steps on ivory, with larger bold titles`, async ({ page }) => {
+      await page.goto(`/services/${slug}`)
+      const name = servicePages[slug].title
+      const steps = page.locator(`${root(slug)} #steps`)
+      await expect(steps).toHaveClass(/sp-ivory/)
+      await expect(steps.locator('.sp-steps h3')).toHaveText(["Tell us what's going on", 'Meet your specialist', 'Get tests and review results', 'Start treatment'])
+      await expect(steps.locator('.sp-steps p').nth(0)).toHaveText(
+        "Book a virtual visit with one of our leading neurology specialists. We'll reach out to verify your insurance and eligibility prior to the visit.",
+      )
+      await expect(steps.locator('.sp-steps p').nth(3)).toContainText(`If you're eligible for ${name}, we coordinate everything for you`)
+      // 2px above the shared size (1.125rem).
+      const sizes = await steps.locator('.sp-steps h3').evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)))
+      const base = await page.evaluate(() => {
+        const probe = document.createElement('span')
+        probe.style.cssText = 'position:absolute;visibility:hidden;font-size:var(--text-h4)'
+        document.body.append(probe)
+        const size = parseFloat(getComputedStyle(probe).fontSize)
+        probe.remove()
+        return size
+      })
+      for (const size of sizes) expect(size).toBeCloseTo(base + 2, 1)
+    })
+
+    test(`the ${slug} page runs steps, at a glance (white), ${slug === 'leqembi' ? 'Iqlik, ' : ''}who it is for, then the band`, async ({ page }) => {
+      await page.goto(`/services/${slug}`)
+      await expect(page.locator(`${root(slug)} .sp-more`)).toBeVisible()
+      const sections = await page.locator(`${root(slug)} > section`).evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          key: node.id || (node.classList.contains('sp-band') ? 'band' : node.classList.contains('sp-fit') ? 'fit' : node.classList.contains('sp-help') ? 'help' : node.classList.contains('sp-hero') ? 'hero' : (node.querySelector('h2')?.textContent ?? '')),
+          background: getComputedStyle(node).backgroundColor,
+        })),
+      )
+      const keys = sections.map((section) => section.key)
+      const glance = `${servicePages[slug].title}, in detail`
+      expect(keys.slice(0, 3)).toEqual(['hero', 'steps', glance])
+      const afterGlance = keys.slice(3)
+      expect(afterGlance.slice(0, slug === 'leqembi' ? 3 : 2)).toEqual(slug === 'leqembi' ? ['iqlik', 'fit', 'band'] : ['fit', 'band'])
+      // At a glance is white.
+      expect(sections[2].background).toBe('rgb(255, 255, 255)')
+      // No two neighbors share a background.
+      for (let index = 1; index < sections.length; index += 1) expect(sections[index].background, keys[index]).not.toBe(sections[index - 1].background)
+    })
+
+    test(`the ${slug} "What we look for" section has the new intro and four bullets, and nothing about age 60s, prior treatment, or Maryland`, async ({ page }) => {
+      await page.goto(`/services/${slug}`)
+      const name = servicePages[slug].title
+      const fit = page.locator(`${root(slug)} .sp-fit`)
+      await expect(fit).toContainText(`${name} is for people looking to go after the underlying cause of Alzheimer's, amyloid buildup in the brain, and slow its progression. It is a good fit if:`)
+      const items = fit.locator('.sp-fit-card li')
+      await expect(items).toHaveCount(4)
+      await expect(items.nth(0)).toHaveText("You've noticed cognitive decline, are above the age of 55, and a close relative has had dementia or Alzheimer's.")
+      await expect(items.nth(1)).toHaveText("You're looking for treatment that goes after the disease itself, not only managing symptoms.")
+      await expect(items.nth(3)).toHaveText("You're comfortable joining a virtual visit and getting bloodwork and MRIs.")
+      await expect(fit).not.toContainText(/early 60s|already started a disease-modifying|located in Maryland/)
+    })
+
+    test(`the ${slug} band says Get started and follows "What we look for"`, async ({ page }) => {
+      await page.goto(`/services/${slug}`)
+      await expect(page.locator(`${root(slug)} .sp-band [data-cta-location="service_band"]`)).toHaveText('Get started')
+      const order = await page.evaluate((selector) => {
+        const fit = document.querySelector(`${selector} .sp-fit`)!
+        const band = document.querySelector(`${selector} .sp-band`)!
+        return Boolean(fit.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING)
+      }, root(slug))
+      expect(order).toBe(true)
+    })
+
+    test(`the ${slug} page ${slug === 'leqembi' ? 'has' : 'does not have'} the Leqembi Iqlik section`, async ({ page }) => {
+      await page.goto(`/services/${slug}`)
+      const iqlik = page.locator(`${root(slug)} #iqlik`)
+      if (slug !== 'leqembi') {
+        await expect(iqlik).toHaveCount(0)
+        await expect(page.locator(root(slug))).not.toContainText(/iqlik/i)
+        return
+      }
+      const content = servicePages.leqembi.iqlik!
+      await expect(iqlik).toHaveCount(1)
+      await expect(iqlik.locator('.eyebrow')).toHaveText('Leqembi Iqlik')
+      await expect(iqlik.locator('h2')).toHaveText(content.title)
+      const rows = await iqlik.locator('.sp-facts > div').evaluateAll((nodes) =>
+        nodes.map((node) => ({ label: node.querySelector('dt')?.textContent ?? '', value: node.querySelector('dd')?.textContent ?? '' })),
+      )
+      expect(rows).toEqual(content.rows.map(([label, value]) => ({ label, value })))
+      await expect(iqlik).toContainText('under the skin')
+      // No booking button of its own (the page keeps hero, band, and help only).
+      await expect(iqlik.locator('[data-cta-location]')).toHaveCount(0)
+    })
+
+    test(`the ${slug} page no longer has the "What to expect, honestly" section`, async ({ page }) => {
+      await page.goto(`/services/${slug}`)
+      await expect(page.locator(root(slug))).not.toContainText('What to expect, honestly')
+      await expect(page.locator(`${root(slug)} .honest-card`)).toHaveCount(0)
+    })
+
+    test(`the ${slug} page embeds the new Typeform`, async ({ page }) => {
+      expect(eligibilityFormId).toBe('01M9BV34E45JPAPFYBRBJD717T')
+      await page.goto(`/services/${slug}`)
+      await page.locator('section.sp-help').scrollIntoViewIfNeeded()
+      await expect(page.locator(`${root(slug)} [data-tf-live="01M9BV34E45JPAPFYBRBJD717T"]`)).toHaveCount(1)
     })
 
     test(`the ${slug} page links to the manufacturer's safety information in a new tab`, async ({ page }) => {
@@ -492,8 +626,18 @@ test.describe('on a phone', () => {
       await expect(bar).toBeVisible()
       await expect(bar.locator('[data-sticky-call]')).toHaveAttribute('href', 'tel:+12403765730')
       const callBack = bar.locator('[data-sticky-book]')
-      await expect(callBack).toHaveText('Call back')
-      await expect(callBack).toHaveAttribute('href', '#callback')
+      const treatment = drugSlugs.includes(slug)
+      if (treatment) {
+        // The treatment pages' second button is Get started, which opens the calendar on /get-started.
+        await expect(callBack).toHaveText('Get started')
+        const href = (await callBack.getAttribute('href')) ?? ''
+        expect(new URL(href, 'https://trylocaldoctor.com').pathname).toBe('/get-started')
+        expect(new URL(href, 'https://trylocaldoctor.com').hash).toBe(bookingHash ? `#${bookingHash}` : '')
+        expect(href).toContain('gclid=TEST_GCLID')
+      } else {
+        await expect(callBack).toHaveText('Call back')
+        await expect(callBack).toHaveAttribute('href', '#callback')
+      }
 
       // Present at every scroll position until the form, then back after it.
       for (const y of [600, 1400, 2200]) {
@@ -507,7 +651,14 @@ test.describe('on a phone', () => {
 
       await page.evaluate(() => window.scrollTo(0, 0))
       await callBack.click()
-      await expect(page.locator(`${root(slug)} [data-tf-live]`)).toBeInViewport()
+      if (treatment) {
+        await expect(page).toHaveURL(/\/get-started\?.*gclid=TEST_GCLID/)
+        const click = ga(await events(page), 'cta_click')
+        expect(click).toHaveLength(1)
+        expect(click[0].params).toMatchObject({ cta_label: 'Get started', cta_location: 'service_sticky', cta_destination: '/get-started', page_path: `/services/${slug}` })
+      } else {
+        await expect(page.locator(`${root(slug)} [data-tf-live]`)).toBeInViewport()
+      }
     })
 
     test(`/services/${slug} has the Typeform directly in the "Not sure" section, with the tap-to-call and booking options kept`, async ({ page }) => {
@@ -578,6 +729,23 @@ test.describe('for a Virginia visitor', () => {
     })
   }
 
+  for (const slug of drugSlugs) {
+    test(`/services/${slug} has the How it works FAQs, with no board-certified claim for a Virginia visitor`, async ({ page }) => {
+      await page.goto(`/services/${slug}`)
+      await expect(page.locator(`${root(slug)} .faq-accordion button span`)).toHaveText(howFaqItems.map(([question]) => question))
+      await page.goto(`/services/${slug}${virginiaQuery}`)
+      const buttons = page.locator(`${root(slug)} .faq-accordion button`)
+      // One answer is open at a time, so check each in turn.
+      for (let index = 0; index < howFaqItems.length; index += 1) {
+        if (index > 0) await buttons.nth(index).click()
+        await expect(buttons.nth(index)).toHaveAttribute('aria-expanded', 'true')
+        await expect(page.locator(`${root(slug)} .faq-accordion`)).not.toContainText(/board-certified/i)
+        // The philosophy answer has two paragraphs; the others one.
+        await expect(page.locator(`${root(slug)} .faq-accordion article.open p`)).toHaveCount(index === 3 ? 2 : 1)
+      }
+    })
+  }
+
   test('the hero and highlights say a clinician licensed in Virginia, and the Maryland page still says board-certified', async ({ page }) => {
     await page.goto(`/services/dementia-evaluation${virginiaQuery}`)
     await expect(page.locator('.sp-lede')).toContainText('A clinician licensed in Virginia reviews symptoms')
@@ -596,26 +764,22 @@ test.describe('for a Virginia visitor', () => {
   })
 
   for (const slug of drugSlugs) {
+    // The "You are located in Maryland." fit bullet is gone, so the pages no longer name a state in their body copy.
     test(`/services/${slug} shows Virginia copy for LD VA Treatment and ?state=va, and Maryland copy for LD MD Treatment and ?state=md`, async ({ page }) => {
       await page.goto(`/services/${slug}?utm_campaign=24609115874`)
-      await expect(page.locator(root(slug))).toContainText('You are located in Virginia.')
-      await expect(page.locator(root(slug))).not.toContainText('You are located in Maryland.')
+      await expect(page.locator(root(slug))).not.toContainText('You are located in')
       await expect(page.locator(`${root(slug)} .sp-assurance li`).nth(1)).toHaveText('Clinicians licensed in Virginia')
       await expect(page.locator(`${root(slug)} .sp-help a[href^="tel:"]`).last()).toHaveAttribute('href', 'tel:+15716095338')
 
       await page.goto(`/services/${slug}?state=va`)
-      await expect(page.locator(root(slug))).toContainText('You are located in Virginia.')
-      await expect(page.locator(root(slug))).not.toContainText('You are located in Maryland.')
+      await expect(page.locator(`${root(slug)} .sp-assurance li`).nth(1)).toHaveText('Clinicians licensed in Virginia')
 
       await page.goto(`/services/${slug}?utm_campaign=24609115439`)
-      await expect(page.locator(root(slug))).toContainText('You are located in Maryland.')
-      await expect(page.locator(root(slug))).not.toContainText('You are located in Virginia.')
       await expect(page.locator(`${root(slug)} .sp-assurance li`).nth(1)).toHaveText('Board certified clinicians')
       await expect(page.locator(`${root(slug)} .sp-help a[href^="tel:"]`).last()).toHaveAttribute('href', 'tel:+12403765730')
 
       await page.goto(`/services/${slug}?state=md`)
-      await expect(page.locator(root(slug))).toContainText('You are located in Maryland.')
-      await expect(page.locator(root(slug))).not.toContainText('You are located in Virginia.')
+      await expect(page.locator(`${root(slug)} .sp-assurance li`).nth(1)).toHaveText('Board certified clinicians')
     })
   }
 })
