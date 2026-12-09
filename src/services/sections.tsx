@@ -11,7 +11,7 @@ import { bookLabel, type RichText, type ServicePageContent } from './servicePage
   links itself, because the two pages track their clicks with different cta_location values.
 */
 
-export type Tone = 'ivory' | 'sunken' | 'deep'
+export type Tone = 'ivory' | 'sunken' | 'deep' | 'white'
 
 // What pageLink() and startLink() in the host page return: spread onto an <a>.
 export type AnchorProps = AnchorHTMLAttributes<HTMLAnchorElement> & { 'data-cta-location'?: string }
@@ -130,7 +130,12 @@ export function FaqSection({
                   <span>{faq.question}</span>
                   <ChevronDown size={18} aria-hidden="true" />
                 </button>
-                {open && <p id={id}>{richText(faq.answer)}</p>}
+                {open && (
+                  <>
+                    <p id={id}>{richText(faq.answer)}</p>
+                    {faq.more?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                  </>
+                )}
               </article>
             )
           })}

@@ -9,8 +9,7 @@ import { serviceBySlug } from './servicesData'
 import { FaqSection, FitSection, MoreCareSection, StepsSection, TrustPills, type Tone } from './sections'
 import { trustPillsFor } from './trustPills'
 import { contentForState } from './stateCopy'
-import { availabilityLine, bookingHash, bookLabel, eligibilityFormId, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
-import { TypeformEmbed } from './TypeformEmbed'
+import { availabilityLine, bookingHash, bookLabel, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
 import './servicePage.css'
 
 /*
@@ -22,9 +21,8 @@ import './servicePage.css'
   logs cta_click with its own location: service_hero, service_band, service_help,
   service_more_care, and sticky_mobile for the phone bar.
 
-  The "Not sure this care is right for you?" section holds a Typeform (Typeform's live embed), placed
-  directly in the section with no card or column around it. Its id is formSectionId, which the phone
-  bar's "Call back" button scrolls to.
+  The "Not sure this care is right for you?" section has a primary "Check your eligibility" button and
+  the clinic phone number. Its id is formSectionId, which the phone bar's "Call back" button scrolls to.
 */
 
 // The anchor the call-back bar scrolls to. It stays "callback", as it was when the call-back form
@@ -46,11 +44,20 @@ function isPlainClick(event: MouseEvent) {
 
 // The hero is light blue. The sections after it alternate ivory and light blue, and the dark band
 // resets the pattern, so two neighbors never share a background whichever sections a page has.
-function assignTones(keys: string[]): Record<string, Tone> {
+// On the treatment pages (treatmentLayout) "At a glance" is white; the section after it alternates
+// from it as if it were ivory, so it is light blue.
+function assignTones(keys: string[], treatmentLayout: boolean): Record<string, Tone> {
   const tones: Record<string, Tone> = {}
-  let previous: Tone = 'sunken'
+  let previous = 'sunken' as Tone
   for (const key of keys) {
-    const tone: Tone = key === 'band' ? 'deep' : previous === 'ivory' ? 'sunken' : 'ivory'
+    const tone: Tone =
+      key === 'band'
+        ? 'deep'
+        : treatmentLayout && key === 'details'
+          ? 'white'
+          : previous === 'ivory' || previous === 'white'
+            ? 'sunken'
+            : 'ivory'
     tones[key] = tone
     previous = tone === 'deep' ? 'sunken' : tone
   }
@@ -70,17 +77,20 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
 
   // Every booking button goes straight to a section of /get-started (the calendar).
   const bookingHref = `${pathWithAdsParams(intakePath, search)}${bookingHash ? `#${bookingHash}` : ''}`
-  const tones = assignTones([
-    ...(content.honest ? ['honest'] : []),
-    'steps',
-    ...(content.details ? ['details'] : []),
-    'band',
-    'fit',
-    ...(content.safety ? ['safety'] : []),
-    'faq',
-    'help',
-    'more',
-  ])
+  const treatmentLayout = Boolean(content.treatmentLayout)
+  const tones = assignTones(
+    [
+      'steps',
+      ...(content.details ? ['details'] : []),
+      ...(content.iqlik ? ['iqlik'] : []),
+      ...(treatmentLayout ? ['fit', 'band'] : ['band', 'fit']),
+      ...(content.safety ? ['safety'] : []),
+      'faq',
+      'help',
+      'more',
+    ],
+    treatmentLayout,
+  )
 
   function startLink(location: string, label: string) {
     return {
@@ -117,10 +127,28 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
     )
   }
 
-  const { honest, details, safety } = content
+  const { details, iqlik, safety } = content
+  const heroCta = content.heroCta ?? bookLabel
+
+  // The dark "all your care in one place" band. Treatment pages show it after "who it is for",
+  // the others before it.
+  const bandLabel = treatmentLayout ? 'Get started' : 'Book a visit'
+  const band = (
+    <section className="section sp-deep sp-band">
+      <div className="sp-band-inner">
+        <h2>{content.band.title}</h2>
+        <div>
+          <p>{content.band.copy}</p>
+          <a className="accent" {...startLink('service_band', bandLabel)}>
+            {bandLabel}
+          </a>
+        </div>
+      </div>
+    </section>
+  )
 
   return (
-    <div className="service-page" data-service={slug}>
+    <div className="service-page" data-service={slug} data-layout={treatmentLayout ? 'treatment' : undefined}>
       <section className="sp-hero">
         {/* The back link and the category share the top row, flush under the header: the link over the
             image and the category over the heading on a wide screen, side by side on a phone. */}
@@ -134,7 +162,12 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
           </div>
           <div className="sp-hero-copy">
             <h1>{content.title}</h1>
-            {content.generic && <p className="sp-generic">{content.generic}</p>}
+            {content.generic && (
+              <p className="sp-generic">
+                <span>{content.generic}</span>
+                {content.genericBadge && <span className="sp-generic-badge">{content.genericBadge}</span>}
+              </p>
+            )}
             <p className="sp-lede">{content.lede}</p>
             <ul className="sp-points">
               {content.highlights.map((point) => (
@@ -145,8 +178,8 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
               ))}
             </ul>
             <div className="sp-hero-actions">
-              <a className="primary" {...startLink('service_hero', bookLabel)}>
-                {bookLabel} <ArrowRight size={20} aria-hidden="true" />
+              <a className="primary" {...startLink('service_hero', heroCta)}>
+                {heroCta} <ArrowRight size={20} aria-hidden="true" />
               </a>
               {content.heroSecondaryLabel && (
                 <a className="text-link" href="#steps">
@@ -158,26 +191,12 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
               <strong>{capitalize(service.price)}</strong> <span>{priceNote}</span>
             </p>
             <p className="sp-availability">
-              <CheckCircle2 size={18} aria-hidden="true" /> {availabilityLine}
+              <CheckCircle2 size={18} aria-hidden="true" /> {content.availabilityLine ?? availabilityLine}
             </p>
           </div>
         </div>
         <TrustPills pills={trustPills} />
       </section>
-
-      {honest && (
-        <section className={`section sp-${tones.honest}`}>
-          <div className="sp-column">
-            <div className="honest-card sp-honest">
-              <ShieldAlert size={24} aria-hidden="true" />
-              <div>
-                <h2>{honest.title}</h2>
-                <p>{honest.copy}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
 
       <StepsSection steps={content.steps} toneClass={`sp-${tones.steps}`} />
 
@@ -222,19 +241,33 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </section>
       )}
 
-      <section className="section sp-deep sp-band">
-        <div className="sp-band-inner">
-          <h2>{content.band.title}</h2>
-          <div>
-            <p>{content.band.copy}</p>
-            <a className="accent" {...startLink('service_band', 'Book a visit')}>
-              Book a visit
-            </a>
+      {iqlik && (
+        <section className={`section sp-iqlik sp-${tones.iqlik}`} id="iqlik">
+          <div className="sp-column">
+            <div className="section-intro">
+              <p className="eyebrow">{iqlik.eyebrow}</p>
+              <h2>{iqlik.title}</h2>
+              <p>{iqlik.copy}</p>
+            </div>
+            <dl className="sp-facts sp-iqlik-facts">
+              {iqlik.rows.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="sp-iqlik-support">{iqlik.support}</p>
+            <p className="disclaimer">{iqlik.disclaimer}</p>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {!treatmentLayout && band}
 
       <FitSection fit={content.fit} toneClass={`sp-${tones.fit}`} />
+
+      {treatmentLayout && band}
 
       {safety && (
         <section className={`section sp-${tones.safety}`}>
@@ -268,6 +301,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
       <FaqSection
         idPrefix={slug}
         faqs={content.faqs}
+        initialOpen={-1}
         toneClass={`sp-${tones.faq}`}
         richText={richText}
         footer={
@@ -277,7 +311,6 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         }
       />
 
-      {/* The Typeform is a direct child of the section: no card, column, or wrapper around it. */}
       <section className={`section sp-help sp-${tones.help}`} id={formSectionId}>
         <div className="sp-help-intro">
           <h2>Not sure this care is right for you?</h2>
@@ -286,12 +319,10 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
             everything and make sure you have clear follow-up on your results.
           </p>
         </div>
-        <TypeformEmbed id={eligibilityFormId} />
         <div className="sp-help-alt">
-          <p className="sp-or">Prefer to pick a time yourself, or to call?</p>
           <div className="sp-actions">
-            <a className="secondary" {...startLink('service_help', 'Get started')}>
-              Get started <ArrowRight size={20} aria-hidden="true" />
+            <a className="primary" {...startLink('service_help', 'Check your eligibility')}>
+              Check your eligibility <ArrowRight size={20} aria-hidden="true" />
             </a>
             <a className="secondary" href={phone.href}>
               Call {phone.display}
@@ -303,9 +334,15 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
       <MoreCareSection names={content.moreCare} toneClass={`sp-${tones.more}`} pageLink={pageLink} startLink={startLink} />
 
       <StickyCta
-        label="Request a call back"
-        href={`#${formSectionId}`}
-        bookText="Call back"
+        {...(treatmentLayout
+          ? {
+              label: 'Get started',
+              bookText: 'Get started',
+              href: bookingHref,
+              onClick: startLink('service_sticky', 'Get started').onClick,
+              ctaLocation: 'service_sticky',
+            }
+          : { label: 'Request a call back', bookText: 'Call back', href: `#${formSectionId}` })}
         phone={phone}
         // No anchor: on a phone the hero is over 1300px tall, so a bar that waited for it to scroll away
         // left the whole first half of the page without a way to act. The bar is there from the first

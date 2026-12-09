@@ -1,11 +1,12 @@
 /*
-  Individual service pages (/services/<slug>): one hero with a buy box, then an optional "what to
-  expect, honestly" card (treatments), steps, an optional facts table, a dark band, who it is for,
-  an optional safety section, FAQ, help, and more care. The hero ends with a row of green trust pills. Colors, type, and spacing come from
-  tokens.css. Buttons reuse .primary, .secondary, and .accent, links reuse .text-link, the FAQ
-  reuses .faq-accordion, and the honest card reuses .honest-card. Class names start with sp-.
+  Individual service pages (/services/<slug>): one hero with a buy box, then steps, an optional
+  facts table, an optional Iqlik section (Leqembi), a dark band and who it is for (the band comes
+  second on treatments), an optional safety section, FAQ, help, and more care. The hero ends with a
+  row of green trust pills. Colors, type, and spacing come from tokens.css. Buttons reuse .primary,
+  .secondary, and .accent, links reuse .text-link, and the FAQ reuses .faq-accordion. Class names
+  start with sp-.
 
-  Section backgrounds come from three tone classes (sp-ivory, sp-sunken, sp-deep) that
+  Section backgrounds come from four tone classes (sp-ivory, sp-white, sp-sunken, sp-deep) that
   ServicePage.tsx alternates, so a page with or without the optional sections still reads cleanly.
 */
 
@@ -28,8 +29,31 @@
   padding-block: calc(var(--section-pad) * 0.6);
 }
 
+/*
+  The treatment pages (Leqembi and Kisunla, data-layout="treatment") give "What to expect" a bit more
+  still (0.8). On a phone the shared padding is at its 48px floor, which leaves their sections tight:
+  every section gets a little more (0.6, and 0.7 for "who it is for").
+*/
+.service-page[data-layout='treatment'] #steps {
+  padding-block: calc(var(--section-pad) * 0.8);
+}
+
+@media (max-width: 680px) {
+  .service-page[data-layout='treatment'] .section {
+    padding-block: calc(var(--section-pad) * 0.6);
+  }
+
+  .service-page[data-layout='treatment'] .sp-fit {
+    padding-block: calc(var(--section-pad) * 0.7);
+  }
+}
+
 .sp-ivory {
   background: var(--surface-marketing);
+}
+
+.sp-white {
+  background: var(--white);
 }
 
 .sp-sunken {
@@ -149,6 +173,12 @@
   font-weight: var(--weight-semibold);
 }
 
+/* The dot between the generic name and its badge gets a wide gap on each side. */
+.sp-generic-badge::before {
+  margin-inline: 1em;
+  content: '\00b7';
+}
+
 .sp-lede {
   max-width: 540px;
   margin: var(--space-16) 0 0;
@@ -256,6 +286,11 @@
   font-size: var(--text-h4);
 }
 
+/* The bold step titles on the treatment pages are 2px larger than the shared size. */
+.service-page[data-layout='treatment'] .sp-steps h3 {
+  font-size: calc(var(--text-h4) + 2px);
+}
+
 .sp-steps p {
   max-width: 60ch;
   margin: var(--space-4) 0 0;
@@ -291,6 +326,15 @@
   flex-wrap: wrap;
   gap: var(--space-8) var(--space-32);
   margin-top: var(--space-16);
+}
+
+/* Leqembi Iqlik: reuses the facts table; the support line sits between it and the disclaimer. */
+
+.sp-iqlik-support {
+  max-width: 65ch;
+  margin: var(--space-24) 0 0;
+  color: var(--text-heading);
+  font-weight: var(--weight-semibold);
 }
 
 /* Dark band */
@@ -416,9 +460,8 @@
 }
 
 /*
-  Help ("Not sure this care is right for you?"): the section itself, with no card around it. The
-  Typeform is a direct child of the section and fills its width. Its own intro and the booking and
-  phone options sit above and below it.
+  Help ("Not sure this care is right for you?"): the section itself, with no card around it. An intro,
+  then the primary eligibility button and the phone number.
 */
 
 .sp-help-intro {
@@ -437,12 +480,6 @@
 .sp-help-alt {
   margin-top: var(--space-24);
   text-align: center;
-}
-
-.sp-help-alt .sp-or {
-  margin: 0 auto var(--space-16);
-  color: var(--text-secondary);
-  font-size: var(--text-control);
 }
 
 .sp-actions {
