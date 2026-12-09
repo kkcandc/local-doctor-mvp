@@ -343,11 +343,9 @@ export const servicePages: Record<ServicePageSlug, ServicePageContent> = {
       copy: 'Leqembi Iqlik is the same medicine as Leqembi (lecanemab-irmb), given as a weekly injection under the skin with a prefilled autoinjector instead of an IV infusion. Eligibility, MRI monitoring, and safety screening all work the same way.',
       rows: [
         ['Who it is for', "The same patients as Leqembi infusions: early Alzheimer's confirmed by an amyloid test, with eligibility confirmed by your specialist"],
-        ['Dosing', 'To start: 500 mg once weekly, given as two 250 mg injections of about 15 seconds each. After 18 months of IV or injection treatment: 360 mg once weekly'],
         ['Where and who', 'At home. Your clinician trains you and watches at least 2 doses in a row first, then you or a care partner can give it'],
-        ['How you get it', 'Delivered by a specialty pharmacy. Keep it refrigerated; it can stay at room temperature in its carton for up to 14 days'],
         ['MRI monitoring', 'The same MRI safety program as infusions, timed to the injection schedule, including an MRI before your 5th injection (instead of before your 3rd infusion)'],
-        ['Safety', 'Same ARIA warnings as infusions, and the same 24/7 triage line. In the manufacturer data, safety was similar to IV'],
+        ['Safety', `Same as infusion. ${aria}`],
         ['Switching', 'Once on maintenance dosing, you and your specialist can switch between infusions and injections'],
       ],
       support:
