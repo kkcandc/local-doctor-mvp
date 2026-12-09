@@ -478,6 +478,12 @@
   font-size: var(--text-lead);
 }
 
+.sp-help > [data-tf-live] {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+
 .sp-help-alt {
   margin-top: var(--space-24);
   text-align: center;

@@ -215,6 +215,10 @@ test.describe('on a desktop screen', () => {
         await page.goto(`/services/${slug}`)
         const questions = page.locator(`${root(slug)} .faq-accordion button`)
         await expect(questions).toHaveCount(content.faqs.length)
+        // Every answer starts collapsed.
+        await expect(page.locator(`${root(slug)} .faq-accordion article p`)).toHaveCount(0)
+        for (const question of await questions.all()) await expect(question).toHaveAttribute('aria-expanded', 'false')
+        await questions.first().click()
         await expect(questions.first()).toHaveAttribute('aria-expanded', 'true')
         await questions.nth(1).click()
         await expect(questions.nth(1)).toHaveAttribute('aria-expanded', 'true')
@@ -737,7 +741,7 @@ test.describe('for a Virginia visitor', () => {
       const buttons = page.locator(`${root(slug)} .faq-accordion button`)
       // One answer is open at a time, so check each in turn.
       for (let index = 0; index < howFaqItems.length; index += 1) {
-        if (index > 0) await buttons.nth(index).click()
+        await buttons.nth(index).click()
         await expect(buttons.nth(index)).toHaveAttribute('aria-expanded', 'true')
         await expect(page.locator(`${root(slug)} .faq-accordion`)).not.toContainText(/board-certified/i)
         // The philosophy answer has two paragraphs; the others one.

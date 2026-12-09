@@ -303,6 +303,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
       <FaqSection
         idPrefix={slug}
         faqs={content.faqs}
+        initialOpen={-1}
         toneClass={`sp-${tones.faq}`}
         richText={richText}
         footer={
@@ -323,7 +324,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
         </div>
         <TypeformEmbed id={eligibilityFormId} />
         <div className="sp-help-alt">
-          <p className="sp-or">Prefer to pick a time yourself, or to call?</p>
+          <p className="sp-or">Prefer to book a visit directly?</p>
           <div className="sp-actions">
             <a className="secondary" {...startLink('service_help', 'Get started')}>
               Get started <ArrowRight size={20} aria-hidden="true" />
