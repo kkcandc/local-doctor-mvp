@@ -128,14 +128,14 @@ const simpleProcess: Array<{ title: string; copy: string; cta?: string }> = [
 // A step shows either a light-blue pill (meta) or, for the booking step, a Book now button (cta).
 const journeySteps: Array<{ title: string; meta?: string; cta?: string; points: string[] }> = [
   {
-    title: 'Book your appointment with a neurologist',
+    title: 'Book virtual appointment',
     cta: 'Book now',
     points: [
-      'Pick a time for a video visit online or by phone. Our neurologists specialize in cognitive impairment and disease-modifying treatments.',
+      "Book a virtual visit with one of our leading neurology specialists. We'll reach out to verify your insurance and eligibility prior to the visit.",
     ],
   },
   {
-    title: 'Meet neurologist',
+    title: 'Meet your specialist',
     meta: 'Video visit - 1 hour',
     points: [
       'You and a loved one attend the visit to share your concerns, questions, and provide all information needed for the evaluation by the neurologist including medical history, medications, recent testing, and more.',
@@ -723,6 +723,7 @@ function HowPage({ onNavigate }: { onNavigate: Navigate }) {
         onPrimary={() => onNavigate('start', '', 'hero', 'Book now')}
         primaryLabel="Book now"
         wideCopy
+        hideAsideOnMobile
       />
       <section className="section white compact-section">
         <div className="journey-list">
@@ -764,14 +765,14 @@ function HowPage({ onNavigate }: { onNavigate: Navigate }) {
         <SectionIntro eyebrow="FAQ" title="Questions you might have." />
         <div className="mini-faq-list">
           {howFaqItems.map(([question, answer]) => (
-            <article key={question}>
-              <h3>{question}</h3>
+            <details key={question}>
+              <summary><h3>{question}</h3></summary>
               {answer.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            </article>
+            </details>
           ))}
         </div>
       </section>
-      <ConversionPanel onNavigate={onNavigate} eyebrow="" title="Ready to meet with a neurologist?" copy="Book a video visit with a board-certified neurologist. Insurance accepted, including Medicare." ctaLabel="Book now" secondaryLabel="See treatments" secondaryRoute="treatments" compact />
+      <ConversionPanel onNavigate={onNavigate} eyebrow="" title="Speak with a leading neurology specialist" copy="Book a video visit with a board-certified neurologist." ctaLabel="Book now" secondaryLabel="See treatments" secondaryRoute="treatments" compact tall />
     </>
   )
 }
@@ -1305,7 +1306,9 @@ function PageHero({
   wideCopy = false,
   secondary,
   titleStateWords = false,
+  hideAsideOnMobile = false,
 }: {
+  hideAsideOnMobile?: boolean
   eyebrow: string
   title: string
   copy: string
@@ -1322,7 +1325,7 @@ function PageHero({
   titleStateWords?: boolean
 }) {
   const isPhoneLink = href?.startsWith('tel:')
-  const heroClass = ['page-hero', image && 'has-image', wideCopy && 'wide-copy'].filter(Boolean).join(' ')
+  const heroClass = ['page-hero', image && 'has-image', wideCopy && 'wide-copy', hideAsideOnMobile && 'aside-hidden-mobile'].filter(Boolean).join(' ')
 
   return (
     <div className="page-hero-band">
@@ -1368,7 +1371,9 @@ function ConversionPanel({
   secondaryLabel,
   secondaryRoute,
   compact = false,
+  tall = false,
 }: {
+  tall?: boolean
   onNavigate: Navigate
   eyebrow?: string
   title?: string
@@ -1379,7 +1384,7 @@ function ConversionPanel({
   compact?: boolean
 }) {
   return (
-    <section className={compact ? 'conversion-panel compact' : 'conversion-panel'}>
+    <section className={['conversion-panel', compact && 'compact', tall && 'tall'].filter(Boolean).join(' ')}>
       <div>
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h2>{title}</h2>

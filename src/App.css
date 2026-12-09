@@ -1082,6 +1082,17 @@ a.blog-card:hover {
   grid-template-columns: minmax(0, 1fr);
   max-width: 820px;
   margin: 0 auto;
+  padding-bottom: var(--space-32);
+}
+
+@media (max-width: 767px) {
+  .page-hero.aside-hidden-mobile aside {
+    display: none;
+  }
+
+  .page-hero.aside-hidden-mobile p:not(.eyebrow) {
+    margin-block: var(--space-32) var(--space-40, 2.5rem);
+  }
 }
 
 .journey-step {
@@ -1194,15 +1205,49 @@ a.blog-card:hover {
   border-top: 1px solid var(--border-subtle);
 }
 
-.mini-faq-list article {
+.mini-faq-list article,
+.mini-faq-list details {
   padding: var(--space-24) 0;
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.mini-faq-list summary {
+  display: flex;
+  gap: var(--space-16);
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+}
+
+.mini-faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.mini-faq-list summary::after {
+  flex: none;
+  color: var(--color-primary);
+  font-size: 1.5rem;
+  line-height: 1;
+  content: '+';
+}
+
+.mini-faq-list details[open] summary::after {
+  content: '\2212';
+}
+
+.mini-faq-list details[open] summary {
+  margin-bottom: var(--space-8);
 }
 
 .mini-faq-list h3 {
   margin: 0 0 var(--space-8);
   color: var(--text-primary);
   font-size: 1.25rem;
+}
+
+.mini-faq-list summary h3 {
+  margin: 0;
 }
 
 .mini-faq-list p {
@@ -1457,6 +1502,10 @@ a.blog-card:hover {
 
 .conversion-panel.compact {
   padding-block: calc(var(--space-64) * 0.6);
+}
+
+.conversion-panel.compact.tall {
+  padding-block: var(--space-64);
 }
 
 .conversion-panel h2 {
