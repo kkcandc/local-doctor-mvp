@@ -595,12 +595,12 @@
   margin-top: clamp(24px, 3vw, 36px);
 }
 
-/* White pills with green text and border, in one centered row on desktop. */
+/* White pills with green text and border, left-aligned and wrapping. */
 .sp-assurance-list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-12);
-  justify-content: center;
+  justify-content: flex-start;
   max-width: var(--content-max);
   margin: 0 auto;
   padding: 0;
@@ -624,29 +624,6 @@
 .sp-assurance-list svg {
   flex: 0 0 auto;
   color: var(--status-success);
-}
-
-/* On a phone the pills are grouped two to a row (a lone last pill is centered). */
-@media (max-width: 680px) {
-  .sp-assurance-list {
-    gap: var(--space-8);
-    max-width: 640px;
-  }
-
-  .sp-assurance-list li {
-    flex: 0 1 calc(50% - var(--space-4));
-    justify-content: center;
-    min-width: 0;
-    padding: var(--space-8) var(--space-12);
-    text-align: left;
-    font-size: 0.875rem;
-    line-height: 1.2;
-  }
-
-  .sp-assurance-list svg {
-    width: 18px;
-    height: 18px;
-  }
 }
 
 @media (min-width: 760px) {

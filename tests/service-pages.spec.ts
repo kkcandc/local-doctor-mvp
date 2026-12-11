@@ -215,9 +215,6 @@ test.describe('on a desktop screen', () => {
           await expect(pill.locator('svg')).toHaveCount(1)
           await expect(pill.locator('svg')).toHaveCSS('color', 'rgb(22, 101, 52)')
         }
-        const first = (await pills.nth(0).boundingBox())!
-        const second = (await pills.nth(1).boundingBox())!
-        expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(2)
       })
 
       test('the FAQ opens one answer at a time', async ({ page }) => {
