@@ -273,6 +273,8 @@ export interface OfflineEntry {
   bookedPatients: number
   /** Free text, no patient info. Max 280 characters. */
   note?: string
+  /** Personal login that last saved this day, for example "eric". Absent for the shared password. */
+  enteredBy?: string
   updatedAt: string
 }
 

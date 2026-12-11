@@ -24,6 +24,7 @@ export function EntryForm({
   const [phoneLeads, setPhoneLeads] = useState('')
   const [bookedPatients, setBookedPatients] = useState('')
   const [note, setNote] = useState('')
+  const [entryUser, setEntryUser] = useState('')
   const [entryPassword, setEntryPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [ok, setOk] = useState<string | null>(null)
@@ -43,7 +44,8 @@ export function EntryForm({
 
   const headers = () => ({
     'content-type': 'application/json',
-    ...(needsEntryPassword ? { 'x-entry-password': entryPassword } : {}),
+    ...(entryUser.trim() ? { 'x-entry-user': entryUser.trim() } : {}),
+    ...(needsEntryPassword || entryUser.trim() ? { 'x-entry-password': entryPassword } : {}),
   })
 
   async function save(ev: React.FormEvent) {
@@ -167,12 +169,17 @@ export function EntryForm({
               {note.length}/{NOTE_MAX_LENGTH}
             </span>
           </div>
-          {needsEntryPassword && (
+          <div className="entry-grid">
             <div className="field">
-              <label htmlFor="entryPassword">Entry password</label>
-              <input id="entryPassword" type="password" className="input" autoComplete="off" value={entryPassword} required onChange={(e) => setEntryPassword(e.target.value)} />
+              <label htmlFor="entryUser">Username</label>
+              <input id="entryUser" type="text" className="input" autoComplete="username" autoCapitalize="none" spellCheck={false} value={entryUser} onChange={(e) => setEntryUser(e.target.value)} />
+              <span className="field-help">Leave blank if you use the shared entry password.</span>
             </div>
-          )}
+            <div className="field">
+              <label htmlFor="entryPassword">Password</label>
+              <input id="entryPassword" type="password" className="input" autoComplete="current-password" value={entryPassword} required={needsEntryPassword || Boolean(entryUser.trim())} onChange={(e) => setEntryPassword(e.target.value)} />
+            </div>
+          </div>
           <button className="btn btn-primary" type="submit" disabled={saving || !storageReady}>
             {saving ? 'Saving...' : existing ? 'Update day' : 'Save day'}
           </button>
@@ -193,6 +200,7 @@ export function EntryForm({
                     <th className="num" scope="col">Phone leads</th>
                     <th className="num" scope="col">Booked</th>
                     <th scope="col">Note</th>
+                    <th scope="col">By</th>
                     <th scope="col">
                       <span className="sr-only">Actions</span>
                     </th>
@@ -205,6 +213,7 @@ export function EntryForm({
                       <td className="num">{e.phoneLeads}</td>
                       <td className="num">{e.bookedPatients}</td>
                       <td>{e.note ?? ''}</td>
+                      <td>{e.enteredBy ?? ''}</td>
                       <td>
                         <button type="button" className="btn-danger-text" style={{ color: 'var(--harbor-600)' }} onClick={() => load(e)}>
                           Edit

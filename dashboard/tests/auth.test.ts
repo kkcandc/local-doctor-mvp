@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import {
   createSessionToken,
+  parseUsers,
+  readSession,
+  userPasswordMatches,
   passwordMatches,
   safeNextPath,
   SESSION_COOKIE,
@@ -115,5 +118,51 @@ describe('proxy (auth middleware)', () => {
     const page = await proxy(req('/', token))
     expect(page.headers.get('x-middleware-next')).toBe('1')
     expect((await proxy(req('/api/refresh', token))).status).toBe(503)
+  })
+})
+
+describe('personal logins (DASHBOARD_USERS)', () => {
+  const salt = 'abc123'
+  let users: string
+  beforeEach(async () => {
+    const { hashUserPassword } = await import('../lib/auth')
+    users = JSON.stringify({ Eric: { salt, sha256: await hashUserPassword(salt, 'eric pw') }, 'bad name!': { salt, sha256: 'x' } })
+  })
+  const uenv = () => ({ ...env, DASHBOARD_USERS: users })
+
+  it('parses users and ignores bad records', () => {
+    const parsed = parseUsers(users)
+    expect(Object.keys(parsed)).toEqual(['eric'])
+    expect(parseUsers('not json')).toEqual({})
+    expect(parseUsers(undefined)).toEqual({})
+  })
+
+  it('checks the username and password', async () => {
+    expect(await userPasswordMatches('eric', 'eric pw', uenv())).toBe('eric')
+    expect(await userPasswordMatches(' ERIC ', 'eric pw', uenv())).toBe('eric')
+    expect(await userPasswordMatches('eric', 'wrong', uenv())).toBe(null)
+    expect(await userPasswordMatches('eric', '', uenv())).toBe(null)
+    expect(await userPasswordMatches('nobody', 'eric pw', uenv())).toBe(null)
+    expect(await userPasswordMatches('eric', 'correct horse', uenv())).toBe(null)
+  })
+
+  it('issues a personal session that records the user', async () => {
+    const token = await createSessionToken(uenv(), Date.now(), 'eric')
+    expect(token.split('.')).toHaveLength(4)
+    expect(await readSession(token, uenv())).toEqual({ user: 'eric' })
+    expect(await verifySessionToken(token, uenv())).toBe(true)
+    const shared = await createSessionToken(uenv())
+    expect(await readSession(shared, uenv())).toEqual({ user: null })
+  })
+
+  it('rejects forged usernames and signs the user out when their password changes', async () => {
+    const token = await createSessionToken(uenv(), Date.now(), 'eric')
+    const [v, exp, , sig] = token.split('.')
+    expect(await readSession(`${v}.${exp}.kenny.${sig}`, uenv())).toBe(null)
+    const { hashUserPassword } = await import('../lib/auth')
+    const rotated = JSON.stringify({ eric: { salt, sha256: await hashUserPassword(salt, 'new pw') } })
+    expect(await readSession(token, { ...env, DASHBOARD_USERS: rotated })).toBe(null)
+    expect(await readSession(token, { ...env, DASHBOARD_USERS: '' })).toBe(null)
+    await expect(createSessionToken(uenv(), Date.now(), 'nobody')).rejects.toThrow()
   })
 })

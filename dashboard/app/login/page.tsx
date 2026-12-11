@@ -3,7 +3,7 @@ import { isAuthConfigured, safeNextPath } from '@/lib/auth'
 export const dynamic = 'force-dynamic'
 
 const ERRORS: Record<string, string> = {
-  invalid: 'That password is not right. Try again.',
+  invalid: 'That username or password is not right. Try again.',
   locked: 'Sign-in for Refresh now is unavailable because DASHBOARD_PASSWORD is not set on the server.',
 }
 
@@ -25,6 +25,21 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         )}
         <input type="hidden" name="next" value={next} />
         <div className="field">
+          <label htmlFor="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            className="input"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            autoFocus
+            disabled={locked}
+          />
+          <span className="field-help">Leave blank if you use the shared team password.</span>
+        </div>
+        <div className="field">
           <label htmlFor="password">Password</label>
           <input
             id="password"
@@ -33,7 +48,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             className="input"
             autoComplete="current-password"
             required
-            autoFocus
             disabled={locked}
           />
         </div>
