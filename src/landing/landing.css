@@ -706,8 +706,8 @@
     white-space: normal;
   }
 
-  .landing-trust-pills li {
-    width: 100%;
+  .landing-trust-pills {
+    align-items: flex-start;
   }
 
   .landing-hero-buttons .primary,

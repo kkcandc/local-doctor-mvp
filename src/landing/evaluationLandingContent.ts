@@ -30,6 +30,12 @@ export const topicNotSureCopy = {
   afterPhone: ' or fill out the form below and we can reach out to you to help you find out.',
 }
 
+// What the two topic pages call themselves where the memory evaluation service copy says "memory evaluation".
+export const topicEvaluationNames: Record<TopicEvaluationSlug, string> = {
+  'dementia-evaluation': 'dementia evaluation',
+  'alzheimers-evaluation': "Alzheimer's evaluation",
+}
+
 const diagnosedAnswer = (condition: string) =>
   `Neurology specialists combine a medical history review, thinking and physical exams, and lab or imaging tests to spot signs of ${condition} and rule out other causes of memory problems.`
 
