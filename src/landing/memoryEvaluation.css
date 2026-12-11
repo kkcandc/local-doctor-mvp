@@ -271,7 +271,7 @@
 
 @media (max-width: 767px) {
   .me-typeform {
-    height: max(760px, calc(100dvh - 120px));
+    height: max(532px, calc((100dvh - 120px) * 0.7));
   }
 }
 
