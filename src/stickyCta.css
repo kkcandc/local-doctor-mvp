@@ -76,6 +76,29 @@
   }
 }
 
+/* Book first: Book now is the compact primary, the number is the secondary and takes the rest.
+   A little less room is kept for the chatbot launcher so the number fits on one line. */
+@media (max-width: 680px) {
+  .sticky-cta-book-first {
+    padding-right: calc(60px + env(safe-area-inset-right));
+    padding-left: calc(var(--space-12) + env(safe-area-inset-left));
+  }
+
+  .sticky-cta-book-first.sticky-cta-duo {
+    gap: 6px;
+  }
+
+  .sticky-cta-book-first .sticky-book {
+    min-width: 0;
+    padding-inline: var(--space-12);
+  }
+
+  .sticky-cta-book-first .sticky-call {
+    flex: 1 1 auto;
+    padding-inline: 6px;
+  }
+}
+
 @media (max-width: 379px) {
   .sticky-cta-duo .sticky-call-word {
     display: none;

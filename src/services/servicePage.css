@@ -595,12 +595,13 @@
   margin-top: clamp(24px, 3vw, 36px);
 }
 
+/* Grouped two to a row: each pill takes half the row (a lone last pill is centered). White with green text and border. */
 .sp-assurance-list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-12);
+  gap: var(--space-8);
   justify-content: center;
-  max-width: var(--content-max);
+  max-width: 640px;
   margin: 0 auto;
   padding: 0;
   list-style: none;
@@ -608,20 +609,27 @@
 
 .sp-assurance-list li {
   display: inline-flex;
+  flex: 0 1 calc(50% - var(--space-4));
   gap: var(--space-8);
   align-items: center;
-  padding: var(--space-8) var(--space-16);
-  color: var(--text-on-dark);
-  background: var(--status-success);
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-8) var(--space-12);
+  color: var(--status-success);
+  text-align: left;
+  background: var(--white);
+  border: 1.5px solid var(--status-success);
   border-radius: 999px;
-  font-size: var(--text-control);
+  font-size: 0.875rem;
   font-weight: var(--weight-semibold);
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .sp-assurance-list svg {
   flex: 0 0 auto;
-  color: var(--text-on-dark);
+  width: 18px;
+  height: 18px;
+  color: var(--status-success);
 }
 
 @media (min-width: 760px) {
@@ -638,12 +646,31 @@
   }
 }
 
+@media (max-width: 680px) {
+  /* Icon and text side by side, text starting at the top beside the icon. */
+  .sp-screen {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+
+  .sp-screen li {
+    display: flex;
+    gap: var(--space-12);
+    align-items: flex-start;
+  }
+
+  .sp-screen svg {
+    flex: 0 0 auto;
+  }
+}
+
 @media (max-width: 640px) {
   .sp-facts > div {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sp-hero-actions .primary {
+  .sp-hero-actions .primary,
+  .sp-hero-actions .secondary {
     width: 100%;
   }
 }

@@ -73,7 +73,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
   const search = useLocationSearch()
   const phone = useClinicPhone()
   const content = contentForState(servicePages[slug], phone.state)
-  const trustPills = trustPillsFor(phone.state)
+  const trustPills = trustPillsFor(phone.state, slug)
 
   // Every booking button goes straight to a section of /get-started (the calendar).
   const bookingHref = `${pathWithAdsParams(intakePath, search)}${bookingHash ? `#${bookingHash}` : ''}`
@@ -182,17 +182,21 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
                 {heroCta} <ArrowRight size={20} aria-hidden="true" />
               </a>
               {content.heroSecondaryLabel && (
-                <a className="text-link" href="#steps">
+                <a className={treatmentLayout ? 'secondary' : 'text-link'} href="#steps">
                   {content.heroSecondaryLabel}
                 </a>
               )}
             </div>
-            <p className="sp-price">
-              <strong>{capitalize(service.price)}</strong> <span>{priceNote}</span>
-            </p>
-            <p className="sp-availability">
-              <CheckCircle2 size={18} aria-hidden="true" /> {content.availabilityLine ?? availabilityLine}
-            </p>
+            {!treatmentLayout && (
+              <>
+                <p className="sp-price">
+                  <strong>{capitalize(service.price)}</strong> <span>{priceNote}</span>
+                </p>
+                <p className="sp-availability">
+                  <CheckCircle2 size={18} aria-hidden="true" /> {content.availabilityLine ?? availabilityLine}
+                </p>
+              </>
+            )}
           </div>
         </div>
         <TrustPills pills={trustPills} />
@@ -334,15 +338,16 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
       <MoreCareSection names={content.moreCare} toneClass={`sp-${tones.more}`} pageLink={pageLink} startLink={startLink} />
 
       <StickyCta
-        {...(treatmentLayout
-          ? {
-              label: 'Get started',
-              bookText: 'Get started',
+        {...(slug === 'alzheimers-blood-test'
+          ? { label: 'Request a call back', bookText: 'Call back', href: `#${formSectionId}` }
+          : {
+              label: bookLabel,
+              bookText: bookLabel,
               href: bookingHref,
-              onClick: startLink('service_sticky', 'Get started').onClick,
+              onClick: startLink('service_sticky', bookLabel).onClick,
               ctaLocation: 'service_sticky',
-            }
-          : { label: 'Request a call back', bookText: 'Call back', href: `#${formSectionId}` })}
+              bookFirst: true,
+            })}
         phone={phone}
         // No anchor: on a phone the hero is over 1300px tall, so a bar that waited for it to scroll away
         // left the whole first half of the page without a way to act. The bar is there from the first
