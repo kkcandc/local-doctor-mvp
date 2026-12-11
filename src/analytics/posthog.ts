@@ -52,6 +52,16 @@ function init(client: PostHog) {
       capture_unhandled_rejections: true,
       capture_console_errors: false,
     },
+    // Session replay and heatmaps run on every route. Project settings in PostHog must also have
+    // "Record user sessions" turned on for replays to be recorded.
+    disable_session_recording: false,
+    session_recording: {
+      maskAllInputs: false,
+      maskInputOptions: { password: true },
+    },
+    capture_heatmaps: true,
+    autocapture: true,
+    person_profiles: 'identified_only',
   })
 }
 
