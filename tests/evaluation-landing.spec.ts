@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { evaluationFaqs, topicNotSureCopy, type TopicEvaluationSlug } from '../src/landing/evaluationLandingContent'
+import { evaluationFaqs, topicEvaluationNames, topicNotSureCopy, type TopicEvaluationSlug } from '../src/landing/evaluationLandingContent'
 import { servicePages } from '../src/services/servicePages'
 
 /*
@@ -52,9 +52,11 @@ for (const slug of slugs) {
       await page.goto(`/${slug}`)
       await expect(page.locator('.me-signs-section h2')).toHaveText('What are signs of memory & thinking issues?')
       await expect(page.locator('.me-sign:not(.me-sign-repeat)')).toHaveCount(5)
-      await expect(page.locator('#steps h2')).toHaveText(memory.steps.title)
+      // The two section headers name this page's evaluation instead of "memory evaluation".
+      const rename = (title: string) => title.replace(/memory evaluation/gi, topicEvaluationNames[slug])
+      await expect(page.locator('#steps h2')).toHaveText(rename(memory.steps.title))
       await expect(page.locator('#steps h3')).toHaveText(memory.steps.items.map((item) => item.title))
-      await expect(page.locator('.sp-split h2')).toHaveText(memory.fit.title)
+      await expect(page.locator('.sp-split h2')).toHaveText(rename(memory.fit.title))
       await expect(page.locator('.sp-fit-card li')).toHaveText(memory.fit.items)
     })
 

@@ -17,7 +17,7 @@ import {
 } from '../services/sections'
 import { evaluationPath, intakePath, landingDestinations, resolveDestination } from './destinations'
 import { landingPages } from './landingContent'
-import { evaluationFaqs, isTopicEvaluationSlug, topicNotSureCopy, type EvaluationLandingSlug } from './evaluationLandingContent'
+import { evaluationFaqs, isTopicEvaluationSlug, topicEvaluationNames, topicNotSureCopy, type EvaluationLandingSlug } from './evaluationLandingContent'
 import { GetStartedLink, type CtaTarget } from './LandingPage'
 import { SignsCarousel } from './SignsCarousel'
 import { TypeformBox } from './TypeformEmbed'
@@ -81,8 +81,15 @@ export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onO
   const search = useLocationSearch()
   // Steps and fit are the memory evaluation service page's on all three pages. The dementia and Alzheimer's pages
   // take the dementia evaluation page's More care row and their own FAQ.
-  const content = contentForState(servicePages['memory-evaluation'], phone.state)
+  const baseContent = contentForState(servicePages['memory-evaluation'], phone.state)
   const topic = isTopicEvaluationSlug(slug) ? slug : null
+  // The dementia and Alzheimer's pages say their own name where the memory evaluation copy says "memory evaluation".
+  const renameTopic = (text: string) => (topic ? text.replace(/memory evaluation/gi, topicEvaluationNames[topic]) : text)
+  const content = {
+    ...baseContent,
+    steps: { ...baseContent.steps, title: renameTopic(baseContent.steps.title) },
+    fit: { ...baseContent.fit, title: renameTopic(baseContent.fit.title) },
+  }
   const moreCare = topic ? contentForState(servicePages['dementia-evaluation'], phone.state).moreCare : content.moreCare
   const faqs = topic ? evaluationFaqs[topic] : content.faqs
   const destination = resolveDestination(landingDestinations[page.funnel])
@@ -238,6 +245,7 @@ export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onO
       <StickyCta
         phone={phone}
         label={page.ctaLabel}
+        bookText="Start"
         href={evaluationHref}
         anchorSelector=".memory-eval .me-hero-actions"
         stopSelectors={['.memory-eval .me-hero-actions', '.memory-eval .me-form-section', '.footer']}

@@ -2130,6 +2130,11 @@ a.blog-card {
     align-items: flex-start;
   }
 
+  /* Center the dot on the first line of text (line-height 1.5em) instead of the top edge. */
+  .trust-note span {
+    margin-top: calc((1.5em - 8px) / 2);
+  }
+
   .primary,
   .secondary,
   .accent {
@@ -2177,6 +2182,7 @@ a.blog-card {
   }
 
   .journey-step b {
+    align-self: center;
     width: 40px;
     height: 40px;
   }

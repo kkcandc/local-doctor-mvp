@@ -87,7 +87,8 @@ test.describe('mobile sticky Get Started', () => {
           // Paid landing pages: Call (the primary action) beside a short Book link.
           await expect(call).toHaveAttribute('href', item.tel)
           await expect(call).toHaveClass(/primary/)
-          await expect(sticky).toHaveText('Book')
+          // The evaluation pages say Start, since their button opens the evaluation form rather than a calendar.
+          await expect(sticky).toHaveText(isEvaluationLandingSlug(item.path.slice(1)) ? 'Start' : 'Book')
           const callBox = await call.boundingBox()
           expect(callBox!.height).toBeGreaterThanOrEqual(56)
         } else {
