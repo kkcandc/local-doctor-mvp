@@ -207,7 +207,7 @@ test.describe('on a desktop screen', () => {
             ? ['Low, transparent cost', 'No hidden fees', 'Care from your home']
             : ['Low, transparent cost', 'Board certified clinicians', 'No hidden fees', 'Care from your home'],
         )
-        // White pills with green text and a green border, two to a row.
+        // White pills with green text and a green border.
         for (const pill of await pills.all()) {
           await expect(pill).toHaveCSS('background-color', 'rgb(255, 255, 255)')
           await expect(pill).toHaveCSS('color', 'rgb(22, 101, 52)')
