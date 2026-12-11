@@ -26,6 +26,7 @@ export function StickyCta({
   phone,
   bookText,
   chatbotGutter = true,
+  bookFirst = false,
 }: {
   label: string
   href: string
@@ -42,6 +43,8 @@ export function StickyCta({
   bookText?: string
   // Pages without the chatbot launcher (the /lp test pages) can use the full width.
   chatbotGutter?: boolean
+  // With a phone: Book (primary, uses bookText) first, then the number as the secondary action.
+  bookFirst?: boolean
 }) {
   const [anchorOut, setAnchorOut] = useState(!anchorSelector)
   const [stopsInView, setStopsInView] = useState(0)
@@ -76,7 +79,30 @@ export function StickyCta({
 
   if (!anchorOut || stopsInView > 0) return null
 
-  const className = ['sticky-cta', phone && 'sticky-cta-duo', !chatbotGutter && 'sticky-cta-full'].filter(Boolean).join(' ')
+  const className = ['sticky-cta', phone && 'sticky-cta-duo', phone && bookFirst && 'sticky-cta-book-first', !chatbotGutter && 'sticky-cta-full']
+    .filter(Boolean)
+    .join(' ')
+
+  if (phone && bookFirst) {
+    return (
+      <div className={className} data-sticky-cta>
+        <a
+          className="primary sticky-book"
+          href={href}
+          data-sticky-book
+          data-cta-location={onClick ? ctaLocation : undefined}
+          data-cta-label={label}
+          aria-describedby={describedBy}
+          onClick={onClick}
+        >
+          {bookText ?? label}
+        </a>
+        <a className="secondary sticky-call" href={phone.href} data-sticky-call data-cta-location={`${ctaLocation}_call`}>
+          <Phone size={18} aria-hidden="true" /> {phone.display}
+        </a>
+      </div>
+    )
+  }
 
   if (phone) {
     return (

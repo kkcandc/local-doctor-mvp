@@ -595,11 +595,12 @@
   margin-top: clamp(24px, 3vw, 36px);
 }
 
+/* White pills with green text and border, left-aligned and wrapping. */
 .sp-assurance-list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-12);
-  justify-content: center;
+  justify-content: flex-start;
   max-width: var(--content-max);
   margin: 0 auto;
   padding: 0;
@@ -611,8 +612,9 @@
   gap: var(--space-8);
   align-items: center;
   padding: var(--space-8) var(--space-16);
-  color: var(--text-on-dark);
-  background: var(--status-success);
+  color: var(--status-success);
+  background: var(--white);
+  border: 1.5px solid var(--status-success);
   border-radius: 999px;
   font-size: var(--text-control);
   font-weight: var(--weight-semibold);
@@ -621,7 +623,7 @@
 
 .sp-assurance-list svg {
   flex: 0 0 auto;
-  color: var(--text-on-dark);
+  color: var(--status-success);
 }
 
 @media (min-width: 760px) {
@@ -638,12 +640,31 @@
   }
 }
 
+@media (max-width: 680px) {
+  /* Icon and text side by side, text starting at the top beside the icon. */
+  .sp-screen {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+
+  .sp-screen li {
+    display: flex;
+    gap: var(--space-12);
+    align-items: flex-start;
+  }
+
+  .sp-screen svg {
+    flex: 0 0 auto;
+  }
+}
+
 @media (max-width: 640px) {
   .sp-facts > div {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sp-hero-actions .primary {
+  .sp-hero-actions .primary,
+  .sp-hero-actions .secondary {
     width: 100%;
   }
 }

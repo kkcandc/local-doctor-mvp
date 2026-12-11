@@ -202,12 +202,18 @@ test.describe('on a desktop screen', () => {
         await expect(page.locator(`${root(slug)} > section`).last()).not.toHaveClass(/sp-assurance/)
 
         const pills = page.locator(`${root(slug)} .sp-assurance li`)
-        await expect(pills).toHaveText(['Low, transparent cost', 'Board certified clinicians', 'No hidden fees', 'Care from your home'])
+        await expect(pills).toHaveText(
+          slug === 'brain-mri'
+            ? ['Low, transparent cost', 'No hidden fees', 'Care from your home']
+            : ['Low, transparent cost', 'Board certified clinicians', 'No hidden fees', 'Care from your home'],
+        )
+        // White pills with green text and a green border.
         for (const pill of await pills.all()) {
-          await expect(pill).toHaveCSS('background-color', 'rgb(22, 101, 52)')
-          await expect(pill).toHaveCSS('color', 'rgb(255, 255, 255)')
+          await expect(pill).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+          await expect(pill).toHaveCSS('color', 'rgb(22, 101, 52)')
+          await expect(pill).toHaveCSS('border-top-color', 'rgb(22, 101, 52)')
           await expect(pill.locator('svg')).toHaveCount(1)
-          await expect(pill.locator('svg')).toHaveCSS('color', 'rgb(255, 255, 255)')
+          await expect(pill.locator('svg')).toHaveCSS('color', 'rgb(22, 101, 52)')
         }
       })
 
@@ -389,13 +395,10 @@ test.describe('on a desktop screen', () => {
         'Over 1,800 patients treated successfully in our infusion network',
       ])
       await expect(hero.locator('[data-cta-location="service_hero"]')).toHaveText('Get started')
-      await expect(hero.locator('.sp-hero-actions .text-link')).toHaveText('Learn more')
-      await expect(hero.locator('.sp-hero-actions .text-link')).toHaveAttribute('href', '#steps')
-      await expect(hero.locator('.sp-availability')).toHaveText('Appointments tomorrow')
-      // The line sits under the primary button.
-      const button = (await hero.locator('[data-cta-location="service_hero"]').boundingBox())!
-      const line = (await hero.locator('.sp-availability').boundingBox())!
-      expect(line.y).toBeGreaterThan(button.y + button.height)
+      await expect(hero.locator('.sp-hero-actions .secondary')).toHaveText('Learn more')
+      await expect(hero.locator('.sp-hero-actions .secondary')).toHaveAttribute('href', '#steps')
+      await expect(hero.locator('.sp-availability')).toHaveCount(0)
+      await expect(hero.locator('.sp-price')).toHaveCount(0)
     })
 
     test(`the ${slug} page shows the four new "What to expect" steps on ivory, with larger bold titles`, async ({ page }) => {
@@ -607,10 +610,10 @@ test.describe('on a phone', () => {
       await expect(bar).toBeVisible()
       await expect(bar.locator('[data-sticky-call]')).toHaveAttribute('href', 'tel:+12403765730')
       const callBack = bar.locator('[data-sticky-book]')
-      const treatment = drugSlugs.includes(slug)
+      const treatment = slug !== 'alzheimers-blood-test'
       if (treatment) {
-        // The treatment pages' second button is Get started, which opens the calendar on /get-started.
-        await expect(callBack).toHaveText('Get started')
+        // Every page but the blood test has Book now (primary) and the phone number (secondary); Book now opens the calendar.
+        await expect(callBack).toHaveText('Book now')
         const href = (await callBack.getAttribute('href')) ?? ''
         expect(new URL(href, 'https://trylocaldoctor.com').pathname).toBe('/get-started')
         expect(new URL(href, 'https://trylocaldoctor.com').hash).toBe(bookingHash ? `#${bookingHash}` : '')
@@ -636,7 +639,7 @@ test.describe('on a phone', () => {
         await expect(page).toHaveURL(/\/get-started\?.*gclid=TEST_GCLID/)
         const click = ga(await events(page), 'cta_click')
         expect(click).toHaveLength(1)
-        expect(click[0].params).toMatchObject({ cta_label: 'Get started', cta_location: 'service_sticky', cta_destination: '/get-started', page_path: `/services/${slug}` })
+        expect(click[0].params).toMatchObject({ cta_label: 'Book now', cta_location: 'service_sticky', cta_destination: '/get-started', page_path: `/services/${slug}` })
       } else {
         await expect(page.locator(`${root(slug)} .sp-help`)).toBeInViewport()
       }
@@ -680,7 +683,9 @@ test.describe('for a Virginia visitor', () => {
   for (const slug of servicePageSlugs) {
     test(`/services/${slug} never says board-certified and keeps the Virginia number`, async ({ page }) => {
       await page.goto(`/services/${slug}${virginiaQuery}`)
-      await expect(page.locator(`${root(slug)} .sp-assurance li`).nth(1)).toHaveText('Clinicians licensed in Virginia')
+      // The Brain MRI page has no clinicians pill.
+      if (slug === 'brain-mri') await expect(page.locator(`${root(slug)} .sp-assurance`)).not.toContainText(/board|licensed/i)
+      else await expect(page.locator(`${root(slug)} .sp-assurance li`).nth(1)).toHaveText('Clinicians licensed in Virginia')
       await expect(page.locator('[data-sticky-cta] [data-sticky-call]')).toHaveAttribute('href', 'tel:+15716095338')
       const text = (await page.locator(root(slug)).innerText()).toLowerCase()
       expect(text).not.toContain('board certified')
