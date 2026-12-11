@@ -262,7 +262,18 @@
 
 /* Form */
 
-/* The Typeform embed is placed bare, with no container styling. */
+/* The Typeform embed is placed bare, with no container styling. Only its height changes: taller on a phone, where
+   the questions wrap onto more lines. */
+
+.me-typeform {
+  height: 560px;
+}
+
+@media (max-width: 767px) {
+  .me-typeform {
+    height: max(760px, calc(100dvh - 120px));
+  }
+}
 
 /* Tighter sections: 40% less padding above and below, and 40% less room under the title. */
 

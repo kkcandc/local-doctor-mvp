@@ -26,7 +26,7 @@ function TypeformEmbed() {
     script.async = true
     document.body.appendChild(script)
   }, [])
-  return <div data-tf-live={typeformFormId} />
+  return <div className="me-typeform" data-tf-live={typeformFormId} />
 }
 
 // The form, with no container around it: a bare placeholder until the section is near the screen, then the embed.
