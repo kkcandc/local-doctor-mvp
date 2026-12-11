@@ -39,7 +39,6 @@ function Card({ member }: { member: TeamMember }) {
         )}
         <div className="team-card-role">
           <p className="team-role">{member.role}</p>
-          <p className="team-tag">{member.tag}</p>
         </div>
       </div>
       <h3>{member.name}</h3>
@@ -64,7 +63,7 @@ export function TeamRoulette({ toneClass, idPrefix = 'team' }: { toneClass: stri
     <section className={`section ${toneClass} team-section`} aria-labelledby={`${idPrefix}-title`} data-team-roulette="">
       <div className="section-intro">
         <p className="eyebrow">Our team</p>
-        <h2 id={`${idPrefix}-title`}>The best care by leading specialists in medicine</h2>
+        <h2 id={`${idPrefix}-title`}>The best care by leading neurologists</h2>
         <p>Meet the team of physicians and leaders behind Local Doctor, with experience across memory care, neurology, and palliative medicine.</p>
       </div>
       <div className="team-roulette" role="group" aria-roledescription="carousel" aria-label="Local Doctor team">
