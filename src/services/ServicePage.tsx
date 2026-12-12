@@ -13,6 +13,7 @@ import { FaqSection, FitSection, MoreCareSection, StepsSection, TrustPills, type
 import { trustPillsFor } from './trustPills'
 import { contentForState, virginiaText } from './stateCopy'
 import { availabilityLine, bookingHash, bookLabel, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
+import { TeamRoulette } from '../team/TeamRoulette'
 import './servicePage.css'
 
 /*
@@ -92,6 +93,7 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
       ...(content.iqlik ? ['iqlik'] : []),
       ...(treatmentLayout ? ['fit', 'band', 'coverage'] : ['band', 'fit']),
       ...(content.safety ? ['safety'] : []),
+      ...(treatmentLayout ? ['team'] : []),
       'faq',
       'help',
       ...(treatmentLayout ? ['practice'] : []),
@@ -338,6 +340,8 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
           </div>
         </section>
       )}
+
+      {treatmentLayout && <TeamRoulette toneClass={`sp-${tones.team}`} idPrefix={`${slug}-team`} />}
 
       <FaqSection
         idPrefix={slug}

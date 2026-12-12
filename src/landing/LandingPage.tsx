@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import { ArrowRight, BadgeCheck, CheckCircle2, ChevronDown, Info, Phone, ShieldAlert } from 'lucide-react'
 import { useClinicPhone } from '../useClinicPhone'
@@ -20,6 +20,7 @@ import { evaluationFaqs } from './evaluationLandingContent'
 import { stateFromSlug, type ClinicState } from '../clinicPhones'
 import { adCopyConfig, stateWords } from './adHeadlines'
 import { PracticeFacts } from './PracticeFacts'
+import { TeamRoulette } from '../team/TeamRoulette'
 import { evaluationPath, intakePath, landingDestinations, resolveDestination, type CtaDestination } from './destinations'
 import {
   landingPages,
@@ -265,6 +266,8 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
       // The Virginia wording shows only to Virginia visitors. Answers are on the page only after a tap, so this cannot mismatch the prerender.
       const faqs = page.faqs.map(([question, answer, vaAnswer]) => ({ question, answer: [clientState(slug) === 'VA' && vaAnswer ? vaAnswer : answer] }))
       return (
+        <Fragment key={key}>
+        <TeamRoulette key="team" toneClass="team-tone-sunken" idPrefix={`${slug}-team`} />
         <FaqSection
           key={key}
           idPrefix={slug}
@@ -276,6 +279,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
           title={page.faqTitle}
           className="me-faq"
         />
+        </Fragment>
       )
     }
 
@@ -324,6 +328,8 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
 
     if (section.kind === 'alzFaq') {
       return (
+        <Fragment key={key}>
+        <TeamRoulette key="team" toneClass="team-tone-sunken" idPrefix={`${slug}-team`} />
         <FaqSection
           key={key}
           idPrefix={slug}
@@ -345,6 +351,7 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
           title="Frequently asked questions"
           className="me-faq"
         />
+        </Fragment>
       )
     }
 
@@ -535,6 +542,8 @@ export function LandingPage({ slug, onStart, onTrackCta, onOpenPath, content, sh
       {page.sections.map(renderSection)}
 
       {showFacts && <PracticeFacts slug={slug} tone={faqTone} onOpenPath={onOpenPath} />}
+
+      {!hasFaqSection && <TeamRoulette toneClass="team-tone-sunken" idPrefix={`${slug}-team`} />}
 
       {!hasFaqSection && <LandingFaqSection title={page.faqTitle} faqs={page.faqs} showEyebrow={!redesigned} tone={showFacts ? (faqTone === 'white' ? 'ivory' : 'white') : faqTone} />}
 

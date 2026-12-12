@@ -53,6 +53,7 @@ import { virginiaText } from './services/stateCopy'
 import { trustPillsFor } from './services/trustPills'
 import { StickyCta } from './StickyCta'
 import { costFaqAnswer, howFaqItems, imagingFaqAnswer, imagingFaqQuestion, servicesFaqAnswer, servicesFaqQuestion } from './faqContent'
+import { TeamRoulette } from './team/TeamRoulette'
 import './App.css'
 
 type Navigate = (next: Route, slug?: string, ctaLocation?: string, ctaLabel?: string, hash?: string) => void
@@ -632,6 +633,8 @@ function HomePage({ onNavigate }: { onNavigate: Navigate }) {
         </div>
         <ProcessGrid onNavigate={onNavigate} />
       </section>
+
+      <TeamRoulette toneClass="team-tone-sunken" idPrefix="home-team" />
 
       <section className="section ivory compact-section">
         <TreatmentPreview onNavigate={onNavigate} />

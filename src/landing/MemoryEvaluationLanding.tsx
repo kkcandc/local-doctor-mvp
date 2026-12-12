@@ -22,6 +22,7 @@ import { GetStartedLink, type CtaTarget } from './LandingPage'
 import { SignsCarousel } from './SignsCarousel'
 import { TypeformBox } from './TypeformEmbed'
 import { adCopyConfig, stateWords } from './adHeadlines'
+import { TeamRoulette } from '../team/TeamRoulette'
 import '../services/servicePage.css'
 import './memoryEvaluation.css'
 
@@ -208,6 +209,8 @@ export function MemoryEvaluationLanding({ slug, onStart, onBook, onTrackCta, onO
           </a>
         </div>
       </section>
+
+      <TeamRoulette toneClass="sp-ivory" idPrefix={`${slug}-team`} />
 
       <FaqSection
         idPrefix={slug}
