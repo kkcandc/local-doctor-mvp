@@ -8,6 +8,7 @@ import {
   ChevronDown,
   CheckCircle2,
   Menu,
+  Phone,
   ShieldAlert,
   Sparkles,
   Stethoscope,
@@ -35,6 +36,8 @@ import { noteEligibilityStarted } from './analytics/posthog'
 import { CalendlyEmbed } from './CalendlyEmbed'
 import { LegitScriptSeal } from './LegitScriptSeal'
 import { LandingPage, type CtaTarget } from './landing/LandingPage'
+import { PracticeFacts } from './landing/PracticeFacts'
+import { useAdCopy } from './landing/useAdHeadline'
 import { isEvaluationLandingSlug } from './landing/evaluationLandingContent'
 import { StateWords } from './landing/StateWords'
 import { landingPages } from './landing/landingContent'
@@ -44,7 +47,10 @@ import { LpPage } from './lp/LpPage'
 import { isLpVariant, servedLpVariant } from './lp/lpVariants'
 import { BlogList, BlogPostPage, EvaluationPage, MemoryEvaluationLanding, PatientRightsPage, PrivacyPage, ServicePage, ServicesPage, TermsPage } from './routePages'
 import { initialLocation, pathFor, readLocation, routeEnabled, routePaths, type Route, type RouteLocation } from './routes'
+import { TrustPills } from './services/sections'
 import { isServicePageSlug } from './services/serviceSlugs'
+import { virginiaText } from './services/stateCopy'
+import { trustPillsFor } from './services/trustPills'
 import { StickyCta } from './StickyCta'
 import { costFaqAnswer, howFaqItems, imagingFaqAnswer, imagingFaqQuestion, servicesFaqAnswer, servicesFaqQuestion } from './faqContent'
 import './App.css'
@@ -407,7 +413,7 @@ function App({ pathname }: { pathname?: string }) {
           onOpenPath={openPath}
         />
       )}
-      {route === 'treatments' && <TreatmentsPage onNavigate={navigate} />}
+      {route === 'treatments' && <TreatmentsPage onNavigate={navigate} onOpenPath={openPath} />}
       {route === 'how' && <HowPage onNavigate={navigate} />}
       {route === 'about' && <AboutPage onNavigate={navigate} />}
       {route === 'start' && <StartPage />}
@@ -653,25 +659,140 @@ function HomePage({ onNavigate }: { onNavigate: Navigate }) {
   )
 }
 
-function TreatmentsPage({ onNavigate }: { onNavigate: Navigate }) {
+const treatmentProcess: Array<{ title: string; copy: string; cta?: string }> = [
+  {
+    title: 'Book a virtual visit',
+    copy: "Schedule a video visit with one of our leading neurology specialists. We'll reach out to verify your insurance and eligibility prior to the visit.",
+    cta: 'Book now',
+  },
+  {
+    title: 'Meet your specialist',
+    copy: 'Talk through symptoms, medical history, and medications by video. Your specialist orders any needed tests, such as a brain MRI, bloodwork, or PET scan.',
+  },
+  {
+    title: 'Confirm eligibility',
+    copy: 'Complete tests at a local lab (Quest or LabCorp) and imaging center, then review results together to confirm whether Leqembi or Kisunla is right for you.',
+  },
+  {
+    title: 'Coordinate local infusions',
+    copy: 'If you qualify and choose to move forward, we coordinate your local infusion center and ongoing safety MRIs every step of the way.',
+  },
+]
+
+function TreatmentsPage({ onNavigate, onOpenPath }: { onNavigate: Navigate; onOpenPath: (path: string) => void }) {
+  const phone = useClinicPhone()
+  const search = useLocationSearch()
+  const adCopy = useAdCopy({
+    h1: 'FDA-approved treatments: Leqembi and Kisunla infusions',
+    subhead:
+      "Leqembi (lecanemab) and Kisunla (donanemab) are FDA-approved infusion treatments shown to slow early Alzheimer's disease, not just manage symptoms. Start with a virtual evaluation to confirm eligibility, check your insurance coverage, and coordinate local infusions if you qualify.",
+  })
+  const bookingHref = `${pathWithAdsParams(routePaths.start, search)}#book`
+  const isVirginia = phone.state === 'VA'
+  const costVisitLine = isVirginia ? virginiaText(costFaqAnswer) : costFaqAnswer
+
   return (
     <>
       <section className="treatment-hero">
-        <div>
-          <p className="eyebrow">Treatments</p>
-          <h1>FDA-approved treatments for early Alzheimer's disease</h1>
-          <p>Leqembi and Kisunla are FDA-approved infusion treatments shown to slow the progression of Alzheimer&apos;s disease, not just treat its symptoms. In clinical trials they slowed decline for some patients but they are not a cure, they carry risks, and they are not right for everyone. We help you understand all of it.</p>
-          <button className="primary" type="button" onClick={() => onNavigate('start', '', 'hero', 'Get started')}>Get started <ArrowRight size={20} /></button>
+        <div className="treatment-hero-grid">
+          <div>
+            <p className="eyebrow">Alzheimer&apos;s infusion treatments</p>
+            <h1 data-ad-h1="">{adCopy.h1}</h1>
+            <p data-ad-subhead="">{adCopy.subhead}</p>
+            <div className="treatment-hero-actions">
+              <button className="primary" type="button" onClick={() => onNavigate('start', '', 'hero', 'Get started', 'book')}>
+                Get started <ArrowRight size={20} />
+              </button>
+              <a className="secondary" href={phone.href}>
+                <Phone size={18} aria-hidden="true" /> Call {phone.display}
+              </a>
+            </div>
+          </div>
+          <img src="/assets/services/treatments.webp" alt="An older woman and her adult daughter holding hands at home" width={1600} height={1200} fetchPriority="high" />
         </div>
-        <img src="/assets/services/treatments.webp" alt="An older woman and her adult daughter holding hands at home" width={1600} height={1200} fetchPriority="high" />
+        <TrustPills pills={trustPillsFor(phone.state)} />
       </section>
       <section className="section white drug-info-section">
         <SectionIntro eyebrow="Drug information" title="Leqembi and Kisunla, side by side." />
         <TreatmentComparison />
+        <div className="treatment-compare-actions">
+          <button className="primary" type="button" onClick={() => onNavigate('start', '', 'treatment_compare', 'Book now', 'book')}>
+            Book now <ArrowRight size={20} />
+          </button>
+          <a
+            className="text-link"
+            href={pathWithAdsParams('/services/leqembi', search)}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+              event.preventDefault()
+              onOpenPath('/services/leqembi')
+            }}
+          >
+            Explore Leqembi (lecanemab) <ArrowRight size={16} aria-hidden="true" />
+          </a>
+          <a
+            className="text-link"
+            href={pathWithAdsParams('/services/kisunla', search)}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+              event.preventDefault()
+              onOpenPath('/services/kisunla')
+            }}
+          >
+            Explore Kisunla (donanemab) <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
         <div className="disclaimer">
           This information is from the primary trials performed with these medications and the pharmaceutical manufacturers directly. Most ARIA in the trials was asymptomatic and found on routine MRI, with the caveat that these were separate trials, not a head-to-head comparison. Prescribing information, monitoring schedules, and payer rules can change. This comparison is general information, not a recommendation.
         </div>
-        <HonestCard />
+        <HonestCard isVirginia={isVirginia} />
+      </section>
+      <section className="section ivory compact-section" id="steps">
+        <SectionIntro
+          eyebrow="What to expect"
+          title="From evaluation to local infusion"
+          copy="An evaluation confirms whether an anti-amyloid infusion is clinically appropriate before anything starts."
+        />
+        <div className="process-grid">
+          {treatmentProcess.map(({ title, copy, cta }, index) => (
+            <article key={title}>
+              <div>
+                <b>{index + 1}</b>
+                {index < treatmentProcess.length - 1 && <span />}
+              </div>
+              <h3>{title}</h3>
+              <p>{isVirginia ? virginiaText(copy) : copy}</p>
+              {cta && (
+                <button className="primary process-cta" type="button" onClick={() => onNavigate('start', '', 'treatment_steps', cta, 'book')}>
+                  {cta}
+                </button>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="section white cost-band compact-section" id="coverage">
+        <div>
+          <p className="eyebrow">Insurance &amp; Cost</p>
+          <h2>Coverage and cost, before you commit.</h2>
+          <p>
+            Most patients access care through Medicare, Medicaid, or major health plans (Aetna, CareFirst, Cigna, Kaiser, United, and others).{' '}
+            {costVisitLine}
+          </p>
+          <p className="treatment-cost-more">
+            Whether we&apos;re in network with your insurance or not, we verify your insurance and eligibility prior to the visit and walk through
+            your specific coverage before you commit to anything. Coverage for infusion treatment, labs, and imaging depends on your specific plan,
+            clinical criteria, and the sites you use. You will never receive a surprise bill or hidden cost, and you can ask for a Good Faith Estimate.
+          </p>
+          <div className="treatment-cost-actions">
+            <button className="primary" type="button" onClick={() => onNavigate('start', '', 'treatment_cost', 'Check your coverage', 'book')}>
+              Check your coverage <ArrowRight size={20} />
+            </button>
+            <a className="secondary" href={phone.href}>
+              <Phone size={18} aria-hidden="true" /> Call {phone.display}
+            </a>
+          </div>
+        </div>
       </section>
       <section className="section ivory fit-section">
         <SectionIntro eyebrow="Safety" title="The safety screen is part of the evaluation, not an afterthought." copy="Risks and monitoring are reviewed before any treatment decision. Urgent symptoms belong with emergency care." />
@@ -685,7 +806,35 @@ function TreatmentsPage({ onNavigate }: { onNavigate: Navigate }) {
         </div>
       </section>
       <QualificationSection tone="white" />
-      <ConversionPanel onNavigate={onNavigate} eyebrow="" title="Ready to meet with a Neurologist?" copy="Book a video visit with a board-certified neurologist. Insurance accepted, including Medicare." ctaLabel="Book now" secondaryLabel="See how it works" secondaryRoute="how" compact />
+      <PracticeFacts idPrefix="treatments" tone="ivory" onOpenPath={onOpenPath} />
+      <ConversionPanel
+        onNavigate={onNavigate}
+        eyebrow=""
+        title={isVirginia ? 'Ready to meet with a specialist?' : 'Ready to meet with a Neurologist?'}
+        copy={
+          isVirginia
+            ? 'Book a video visit with a clinician licensed in Virginia. Insurance accepted, including Medicare.'
+            : 'Book a video visit with a board-certified neurologist. Insurance accepted, including Medicare.'
+        }
+        ctaLabel="Book now"
+        secondaryLabel="See how it works"
+        secondaryRoute="how"
+        compact
+      />
+      <StickyCta
+        label="Book now"
+        bookText="Book now"
+        href={bookingHref}
+        phone={phone}
+        ctaLocation="sticky_mobile"
+        bookFirst
+        stopSelectors={['.conversion-panel', '.footer']}
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+          event.preventDefault()
+          onNavigate('start', '', 'sticky_mobile', 'Book now', 'book')
+        }}
+      />
     </>
   )
 }
@@ -1218,15 +1367,15 @@ function TreatmentComparison() {
   )
 }
 
-function HonestCard() {
+function HonestCard({ isVirginia = false }: { isVirginia?: boolean }) {
+  const copy =
+    'In clinical trials, both treatments showed a real, moderate slowing of cognitive decline. Neither is a cure and neither reverses symptoms already present. The goal is to weigh the potential benefits and risks clearly with our neurology specialists and decide what works best for you.'
   return (
     <div className="honest-card">
       <ShieldAlert size={24} />
       <div>
         <h2>What to expect, honestly</h2>
-        <p>
-          In clinical trials, both treatments showed a real, moderate slowing of cognitive decline. Neither is a cure and neither reverses symptoms already present. The goal is to weigh the potential benefits and risks clearly with our neurology specialists and decide what works best for you.
-        </p>
+        <p>{isVirginia ? virginiaText(copy) : copy}</p>
       </div>
     </div>
   )
