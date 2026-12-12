@@ -29,7 +29,7 @@ export function TrustPills({ pills }: { pills: TrustPill[] }) {
         {pills.map(({ label, Icon }) => (
           <li key={label}>
             <Icon size={20} aria-hidden="true" />
-            <span>{label}</span>
+            <span data-ad-words="">{label}</span>
           </li>
         ))}
       </ul>

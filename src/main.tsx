@@ -25,8 +25,10 @@ installTracking()
 // an Evaluation URL) wait for the visitor's first tap, scroll, or key before loading PostHog (and
 // with it the session recorder and surveys) and the other route chunks. The Google tag and the
 // conversion listeners above load right away, so no ad click or conversion is missed.
-const initialRoute = initialLocation(window.location.pathname.replace(/^\/+|\/+$/g, '')).route
-const paidLanding = initialRoute === 'landing' || initialRoute === 'lp' || servedLpVariant() !== null
+const initialLoc = initialLocation(window.location.pathname.replace(/^\/+|\/+$/g, ''))
+const initialRoute = initialLoc.route
+const isTreatmentService = initialRoute === 'service' && (initialLoc.slug === 'leqembi' || initialLoc.slug === 'kisunla')
+const paidLanding = initialRoute === 'landing' || initialRoute === 'lp' || isTreatmentService || servedLpVariant() !== null
 const later = paidLanding ? (task: () => void) => afterFirstInteraction(() => afterLoad(task)) : afterLoad
 
 later(installPostHog)

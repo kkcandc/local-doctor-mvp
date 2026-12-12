@@ -859,12 +859,15 @@ a.blog-card:hover {
 }
 
 .treatment-hero {
+  padding: calc(var(--section-pad) * 0.6) var(--page-inline);
+  background: var(--surface-marketing);
+}
+
+.treatment-hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, min(520px, 44%));
   gap: clamp(20px, 3vw, 40px);
   align-items: center;
-  padding: calc(var(--section-pad) * 0.6) var(--page-inline);
-  background: var(--surface-marketing);
 }
 
 .treatment-hero h1 {
@@ -876,6 +879,27 @@ a.blog-card:hover {
   margin: var(--space-24) 0 var(--space-32);
   color: var(--text-secondary);
   font-size: var(--text-lead);
+}
+
+.treatment-hero-actions,
+.treatment-compare-actions,
+.treatment-cost-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-24);
+  align-items: center;
+}
+
+.treatment-compare-actions {
+  margin-top: var(--space-24);
+}
+
+.treatment-cost-more {
+  margin-top: var(--space-16);
+}
+
+.treatment-cost-actions {
+  margin-top: var(--space-24);
 }
 
 .treatment-hero img {
@@ -2020,7 +2044,7 @@ a.blog-card {
     background: var(--overlay-hero-compact);
   }
 
-  .treatment-hero,
+  .treatment-hero-grid,
   .booking-layout,
   .question-band,
   .page-hero,

@@ -1,6 +1,9 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink, ShieldAlert } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink, Phone, ShieldAlert } from 'lucide-react'
 import { pathWithAdsParams } from '../analytics/googleAdsConfig'
+import { costFaqAnswer } from '../faqContent'
+import { PracticeFacts } from '../landing/PracticeFacts'
+import { useAdCopy } from '../landing/useAdHeadline'
 import { useClinicPhone } from '../useClinicPhone'
 import { useLocationSearch } from '../hydration'
 import { intakePath } from '../landing/destinations'
@@ -8,7 +11,7 @@ import { StickyCta } from '../StickyCta'
 import { serviceBySlug } from './servicesData'
 import { FaqSection, FitSection, MoreCareSection, StepsSection, TrustPills, type Tone } from './sections'
 import { trustPillsFor } from './trustPills'
-import { contentForState } from './stateCopy'
+import { contentForState, virginiaText } from './stateCopy'
 import { availabilityLine, bookingHash, bookLabel, priceNote, servicePages, type RichText, type ServicePageSlug } from './servicePages'
 import './servicePage.css'
 
@@ -78,15 +81,20 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
   // Every booking button goes straight to a section of /get-started (the calendar).
   const bookingHref = `${pathWithAdsParams(intakePath, search)}${bookingHash ? `#${bookingHash}` : ''}`
   const treatmentLayout = Boolean(content.treatmentLayout)
+  const adCopy = useAdCopy({ h1: content.title, subhead: content.lede })
+  const heroTitle = treatmentLayout ? adCopy.h1 : content.title
+  const heroLede = treatmentLayout ? adCopy.subhead : content.lede
+  const costVisitLine = phone.state === 'VA' ? virginiaText(costFaqAnswer) : costFaqAnswer
   const tones = assignTones(
     [
       'steps',
       ...(content.details ? ['details'] : []),
       ...(content.iqlik ? ['iqlik'] : []),
-      ...(treatmentLayout ? ['fit', 'band'] : ['band', 'fit']),
+      ...(treatmentLayout ? ['fit', 'band', 'coverage'] : ['band', 'fit']),
       ...(content.safety ? ['safety'] : []),
       'faq',
       'help',
+      ...(treatmentLayout ? ['practice'] : []),
       'more',
     ],
     treatmentLayout,
@@ -161,14 +169,14 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
             <img src={service.image} alt={content.imageAlt} width={1000} height={800} fetchPriority="high" decoding="async" />
           </div>
           <div className="sp-hero-copy">
-            <h1>{content.title}</h1>
+            <h1 data-ad-h1={treatmentLayout ? '' : undefined}>{heroTitle}</h1>
             {content.generic && (
               <p className="sp-generic">
                 <span>{content.generic}</span>
                 {content.genericBadge && <span className="sp-generic-badge">{content.genericBadge}</span>}
               </p>
             )}
-            <p className="sp-lede">{content.lede}</p>
+            <p className="sp-lede" data-ad-subhead={treatmentLayout ? '' : undefined}>{heroLede}</p>
             <ul className="sp-points">
               {content.highlights.map((point) => (
                 <li key={point}>
@@ -273,6 +281,35 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
 
       {treatmentLayout && band}
 
+      {treatmentLayout && (
+        <section className={`section sp-coverage sp-${tones.coverage}`} id="coverage">
+          <div className="sp-column">
+            <div className="section-intro">
+              <p className="eyebrow">Insurance &amp; Cost</p>
+              <h2>Coverage and cost, before you commit.</h2>
+              <p>
+                Most patients access care through Medicare, Medicaid, or major health plans (Aetna, CareFirst, Cigna, Kaiser, United, and others).{' '}
+                {costVisitLine}
+              </p>
+              <p>
+                Whether we&apos;re in network with your insurance or not, we verify your insurance and eligibility prior to the visit and walk
+                through your specific coverage before you commit to anything. Coverage for infusion treatment, labs, and imaging depends on your
+                specific plan, clinical criteria, and the sites you use. You will never receive a surprise bill or hidden cost, and you can ask for
+                a Good Faith Estimate.
+              </p>
+            </div>
+            <div className="sp-coverage-actions">
+              <a className="primary" {...startLink('service_coverage', 'Check your coverage')}>
+                Check your coverage <ArrowRight size={20} aria-hidden="true" />
+              </a>
+              <a className="secondary" href={phone.href}>
+                <Phone size={18} aria-hidden="true" /> Call {phone.display}
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+
       {safety && (
         <section className={`section sp-${tones.safety}`}>
           <div className="sp-column">
@@ -334,6 +371,8 @@ export function ServicePage({ slug, onStart, onOpenPath }: ServicePageProps) {
           </div>
         </div>
       </section>
+
+      {treatmentLayout && <PracticeFacts idPrefix={slug} toneClass={`sp-${tones.practice}`} onOpenPath={onOpenPath} />}
 
       <MoreCareSection names={content.moreCare} toneClass={`sp-${tones.more}`} pageLink={pageLink} startLink={startLink} />
 

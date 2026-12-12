@@ -110,7 +110,8 @@ export const relatedLabels: Record<LandingSlug, { title: string; copy: string }>
 
 // No visit-speed claim.
 // Plans: the same list the /lp/b and /lp/c test pages show. No new plan claims.
-export const acceptedPlans = ['Medicare', 'Medicaid', 'Aetna', 'CareFirst', 'Cigna', 'Kaiser', 'United'] as const
+import { acceptedPlans } from '../acceptedPlans'
+export { acceptedPlans }
 
 const heroReassurance =
   'Board-certified neurologist. We take Medicare, Medicaid, Aetna, CareFirst, Cigna, Kaiser and United.'

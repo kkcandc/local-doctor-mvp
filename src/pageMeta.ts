@@ -41,6 +41,11 @@ export const routeMeta: Partial<Record<string, PageShellMeta>> = {
     description:
       'Browse evaluations, tests, and treatments for memory and brain health, coordinated by one specialist team at Local Doctor.',
   },
+  treatments: {
+    title: "Alzheimer's Infusion Treatments: Leqembi & Kisunla | Local Doctor",
+    description:
+      "Compare FDA-approved Alzheimer's infusion treatments Leqembi (lecanemab) and Kisunla (donanemab). Book a virtual specialist visit to check eligibility and Medicare or insurance coverage.",
+  },
   privacy: {
     title: 'Privacy Policy | Local Doctor',
     description: 'Privacy Policy for Local Infusion Inc. services offered through trylocaldoctor.com.',

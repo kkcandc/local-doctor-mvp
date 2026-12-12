@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { adCopyConfig, adCopyScript, headlineKeys, inlineClinicState, inlineStateConfig, resolveAdCopy, stateWords } from '../src/landing/adHeadlines'
+import { adCopyConfig, adCopyScript, headlineKeys, inlineClinicState, inlineStateConfig, resolveAdCopy, stateWords, treatmentHeadlineKeys } from '../src/landing/adHeadlines'
 import { MARYLAND_CAMPAIGN_IDS, VIRGINIA_CAMPAIGN_IDS, resolveClinicState } from '../src/clinicPhones'
 import { landingPages } from '../src/landing/landingContent'
 import { landingSlugs } from '../src/landing/landingMeta'
@@ -113,6 +113,27 @@ test('Virginia ad copy names a clinician licensed in Virginia, not a neurologist
   }
   expect(stateWords(adCopyConfig, 'VA', 'Board-certified neurologist. Insurance accepted.')).toBe('Clinician licensed in Virginia. Insurance accepted.')
   expect(stateWords(adCopyConfig, 'MD', 'Board-certified neurologist.')).toBe('Board-certified neurologist.')
+})
+
+test('treatment ad headline keys resolve cleanly on treatment pages and keep Virginia wording', () => {
+  for (const path of ['/treatments', '/services/leqembi', '/services/kisunla']) {
+    for (const key of treatmentHeadlineKeys) {
+      for (const state of ['MD', 'VA'] as const) {
+        const copy = resolveAdCopy(adCopyConfig, `?h=${key}`, state, path)
+        expect(copy, `${path} ${key} ${state}`).not.toBeNull()
+        const text = `${copy!.h1} ${copy!.subhead}`
+        expect(text).not.toMatch(/\{\w+\}/)
+        expect(text).toContain(state === 'MD' ? 'Maryland' : 'Virginia')
+        expect(text).not.toMatch(LONG_DASH)
+        expect(text).not.toMatch(SPEED)
+        if (state === 'VA') expect(text).not.toMatch(/neurolog/i)
+      }
+    }
+  }
+  expect(resolveAdCopy(adCopyConfig, '?h=lecanemab', 'MD', '/services/leqembi')?.h1).toBe('Leqembi (lecanemab) infusion treatment in Maryland')
+  expect(resolveAdCopy(adCopyConfig, '?h=donanemab-cost', 'VA', '/services/kisunla')?.h1).toBe('Kisunla cost and insurance coverage in Virginia')
+  // Treatment keys never leak onto general evaluation/doctor landing pages.
+  expect(resolveAdCopy(adCopyConfig, '?h=leqembi', 'MD', '/dementia-evaluation')).toBeNull()
 })
 
 // Site-wide copy rules: no next-day visit or same-day promises (the "Appointments tomorrow" hero line is allowed), and the named neurologist is licensed in Maryland only.

@@ -66,8 +66,10 @@ test.describe('on a desktop screen', () => {
         expect(await hero.getAttribute('src')).toBe(cardImage)
         await expect(hero).toHaveJSProperty('complete', true)
         expect(await hero.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
-        await expect(page.locator(`${root(slug)} .sp-price`)).toContainText(`${cardPrice} ${priceNote}`.replace(/^f/, 'F'))
-        await expect(page.locator(`${root(slug)} .sp-availability`)).toHaveText(content.availabilityLine ?? availabilityLine)
+        if (!drugSlugs.includes(slug)) {
+          await expect(page.locator(`${root(slug)} .sp-price`)).toContainText(`${cardPrice} ${priceNote}`.replace(/^f/, 'F'))
+          await expect(page.locator(`${root(slug)} .sp-availability`)).toHaveText(content.availabilityLine ?? availabilityLine)
+        }
         // The hero no longer has a region line.
         await expect(page.locator(`${root(slug)} .sp-region`)).toHaveCount(0)
         await expect(page.locator(`${root(slug)} .sp-hero`)).not.toContainText('Video visits for patients located in Maryland')
@@ -170,7 +172,11 @@ test.describe('on a desktop screen', () => {
         expect(text).not.toMatch(/visit options|test options|getting started|your care team|choose how you start/i)
         await expect(page.locator(`${root(slug)} .sp-option, ${root(slug)} .sp-trust, ${root(slug)} .sp-care-team`)).toHaveCount(0)
         const locations = await page.locator(`${root(slug)} > section [data-cta-location]`).evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-cta-location')))
-        expect(locations).toEqual(['service_hero', 'service_band', 'service_help'])
+        expect(locations).toEqual(
+          drugSlugs.includes(slug)
+            ? ['service_hero', 'service_band', 'service_coverage', 'service_help']
+            : ['service_hero', 'service_band', 'service_help'],
+        )
         // No page has the "What to expect, honestly" card any more.
         await expect(page.getByRole('heading', { name: 'What to expect, honestly' })).toHaveCount(0)
       })
@@ -599,9 +605,18 @@ test.describe('on a phone', () => {
       expect(Math.abs(back.y + back.height / 2 - (category.y + category.height / 2))).toBeLessThanOrEqual(2)
       expect(back.x + back.width).toBeLessThanOrEqual(category.x)
       expect(category.x + category.width).toBeLessThanOrEqual(375)
-      // The photo comes right after that row, full width.
-      expect(image.y).toBeGreaterThanOrEqual(back.y + back.height)
-      expect(image.y - (back.y + back.height)).toBeLessThanOrEqual(24)
+      if (drugSlugs.includes(slug)) {
+        // Treatment pages put the headline and primary CTA above the photo on mobile so the CTA stays above the fold.
+        const heading = (await page.locator(`${root(slug)} h1`).boundingBox())!
+        const cta = (await page.locator(`${root(slug)} [data-cta-location="service_hero"]`).boundingBox())!
+        expect(heading.y).toBeGreaterThanOrEqual(back.y + back.height)
+        expect(cta.y + cta.height).toBeLessThanOrEqual(800)
+        expect(image.y).toBeGreaterThan(cta.y + cta.height)
+      } else {
+        // The photo comes right after that row, full width.
+        expect(image.y).toBeGreaterThanOrEqual(back.y + back.height)
+        expect(image.y - (back.y + back.height)).toBeLessThanOrEqual(24)
+      }
     })
 
     test(`/services/${slug} has the call-back bar from the first screen and hides it while the form is on screen`, async ({ page }) => {

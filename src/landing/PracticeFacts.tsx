@@ -2,7 +2,7 @@ import type { MouseEvent, ReactNode } from 'react'
 import { providerName, publicEmail } from '../compliancePages'
 import { isPageEnabled } from '../featureFlags'
 import { useClinicPhone } from '../useClinicPhone'
-import { acceptedPlans } from './landingContent'
+import { acceptedPlans } from '../acceptedPlans'
 import { isMemoryRedesignSlug, type LandingSlug } from './landingMeta'
 
 /*
@@ -30,14 +30,23 @@ function isPlainClick(event: MouseEvent) {
 
 export function PracticeFacts({
   slug,
+  idPrefix,
   tone,
+  toneClass,
+  showEyebrow,
   onOpenPath,
 }: {
-  slug: LandingSlug
-  tone: 'white' | 'ivory'
+  slug?: LandingSlug
+  idPrefix?: string
+  tone?: 'white' | 'ivory'
+  toneClass?: string
+  showEyebrow?: boolean
   onOpenPath: (path: string) => void
 }) {
   const phone = useClinicPhone(slug)
+  const prefix = idPrefix ?? slug ?? 'practice'
+  const eyebrowVisible = showEyebrow ?? (slug ? !isMemoryRedesignSlug(slug) : true)
+  const surfaceClass = toneClass ?? (tone ?? 'white')
   const contactLink = (children: ReactNode) =>
     isPageEnabled('contact') ? (
       <a
@@ -100,10 +109,10 @@ export function PracticeFacts({
   // The blood test page makes no coverage claims (tests/landing-pages.spec.ts), so it leaves out the insurance card.
   const shown = slug === 'alzheimers-blood-test' ? items.filter((item) => item.title !== 'Insurance') : items
   return (
-    <section className={`section ${tone} compact-section landing-section landing-practice`} aria-labelledby={`${slug}-practice`}>
+    <section className={`section ${surfaceClass} compact-section landing-section landing-practice`} aria-labelledby={`${prefix}-practice`}>
       <div className="section-intro">
-        {!isMemoryRedesignSlug(slug) && <p className="eyebrow">About Local Doctor</p>}
-        <h2 id={`${slug}-practice`}>Who you will see, and who we are.</h2>
+        {eyebrowVisible && <p className="eyebrow">About Local Doctor</p>}
+        <h2 id={`${prefix}-practice`}>Who you will see, and who we are.</h2>
       </div>
       <div className="landing-cards cols-3">
         {shown.map((item) => (

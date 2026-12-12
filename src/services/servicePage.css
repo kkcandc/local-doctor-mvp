@@ -626,6 +626,42 @@
   color: var(--status-success);
 }
 
+/* Coverage and cost section on treatment pages */
+.sp-coverage .section-intro p + p {
+  margin-top: var(--space-16);
+}
+
+.sp-coverage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  align-items: center;
+  margin-top: var(--space-24);
+}
+
+@media (max-width: 759px) {
+  /* On mobile, treatment pages put the headline, value points, and CTA above the photo so the CTA stays above the fold. */
+  .service-page[data-layout='treatment'] .sp-hero-grid {
+    grid-template-areas:
+      'back eyebrow'
+      'copy copy'
+      'media media';
+  }
+
+  .service-page[data-layout='treatment'] .sp-lede {
+    margin-top: var(--space-12);
+  }
+
+  .service-page[data-layout='treatment'] .sp-points {
+    gap: var(--space-8);
+    margin-top: var(--space-16);
+  }
+
+  .service-page[data-layout='treatment'] .sp-hero-actions {
+    margin-top: var(--space-16);
+  }
+}
+
 @media (min-width: 760px) {
   .sp-hero-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

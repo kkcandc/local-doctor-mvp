@@ -52,6 +52,19 @@ export const headlineKeys = [
 ] as const
 export type HeadlineKey = (typeof headlineKeys)[number]
 
+// Ad-group headline keys for the treatment pages (/treatments, /services/leqembi, /services/kisunla).
+// Kept separate from headlineKeys because the general evaluation/doctor landing pages never name drugs.
+export const treatmentHeadlineKeys = [
+  'infusion',
+  'infusion-cost',
+  'leqembi',
+  'leqembi-cost',
+  'kisunla',
+  'kisunla-cost',
+  'donanemab',
+] as const
+export type TreatmentHeadlineKey = (typeof treatmentHeadlineKeys)[number]
+
 export type AdCopy = { h1: string; subhead: string }
 
 type TopicName = 'dementia' | 'alzheimers' | 'memory'
@@ -77,6 +90,8 @@ export type AdCopyConfig = {
   topics: Record<TopicName, TopicWords>
   states: Record<ClinicState, string>
   copy: Record<string, AdCopy>
+  treatmentAliases: Record<string, string>
+  treatmentCopy: Record<string, AdCopy>
   // Wording swaps per state, applied in order after the template is filled.
   stateWords: Record<string, ReadonlyArray<readonly [string, string]>>
 }
@@ -179,6 +194,51 @@ export const adCopyConfig: AdCopyConfig = {
     know: { h1: '{worried} Talk with a neurologist in {state}', subhead: subheads.know },
     'second-opinion': { h1: 'A second opinion on {diagnosis} in {state}', subhead: subheads.secondOpinion },
   },
+  treatmentAliases: {
+    lecanemab: 'leqembi',
+    'lecanemab-cost': 'leqembi-cost',
+    'donanemab-cost': 'kisunla-cost',
+    infusions: 'infusion',
+    'alzheimers-infusion': 'infusion',
+    cost: 'infusion-cost',
+  },
+  treatmentCopy: {
+    infusion: {
+      h1: "Alzheimer's infusion treatments in {state}",
+      subhead:
+        "Leqembi and Kisunla are FDA-approved infusions for early Alzheimer's. Start with a virtual visit with a board-certified neurologist to check eligibility and insurance coverage.",
+    },
+    'infusion-cost': {
+      h1: "Alzheimer's infusion cost and coverage in {state}",
+      subhead:
+        'Most patients access care through Medicare, Medicaid, or major health plans. Book a virtual visit and we will verify your insurance and eligibility before you commit.',
+    },
+    leqembi: {
+      h1: 'Leqembi (lecanemab) infusion treatment in {state}',
+      subhead:
+        'Start with a virtual visit with a board-certified neurologist to confirm if Leqembi is right for you, verify your insurance coverage, and coordinate local infusions.',
+    },
+    'leqembi-cost': {
+      h1: 'Leqembi cost and insurance coverage in {state}',
+      subhead:
+        'Most patients access care through Medicare, Medicaid, or major health plans. We verify your insurance and walk through your specific coverage before you commit.',
+    },
+    kisunla: {
+      h1: 'Kisunla (donanemab) infusion treatment in {state}',
+      subhead:
+        'Start with a virtual visit with a board-certified neurologist to confirm if Kisunla is right for you, verify your insurance coverage, and coordinate local infusions.',
+    },
+    'kisunla-cost': {
+      h1: 'Kisunla cost and insurance coverage in {state}',
+      subhead:
+        'Most patients access care through Medicare, Medicaid, or major health plans. We verify your insurance and walk through your specific coverage before you commit.',
+    },
+    donanemab: {
+      h1: 'Donanemab (Kisunla) infusion treatment in {state}',
+      subhead:
+        'Start with a virtual visit with a board-certified neurologist to confirm if Kisunla (donanemab) is right for you, verify your insurance coverage, and coordinate local infusions.',
+    },
+  },
   /*
     The neurologist named on the site holds a Maryland license, not a Virginia one, so Virginia copy
     says "a clinician licensed in Virginia" and "specialist" instead of claiming a neurologist.
@@ -188,6 +248,7 @@ export const adCopyConfig: AdCopyConfig = {
       ['Top rated neurology doctors in the country', 'Top rated neurology specialists in the country'],
       ['a neurologist for memory loss', 'a memory specialist'],
       ['Board-certified clinicians', 'Clinicians licensed in Virginia'],
+      ['Board certified clinicians', 'Clinicians licensed in Virginia'],
       ['Board-certified neurologist', 'Clinician licensed in Virginia'],
       ['A board-certified neurologist', 'A clinician licensed in Virginia'],
       ['a board-certified neurologist', 'a clinician licensed in Virginia'],
@@ -205,6 +266,26 @@ export function resolveAdCopy(config: AdCopyConfig, search: string, state: strin
     return null
   }
   const has = (object: object, name: string) => Object.prototype.hasOwnProperty.call(object, name)
+  const path = String(pathname || '').toLowerCase()
+  const stateName = (config.states as Record<string, string>)[state] || config.states.MD
+  const isTreatmentPath =
+    path === '/treatments' ||
+    path === '/treatments/' ||
+    path === '/services/leqembi' ||
+    path === '/services/leqembi/' ||
+    path === '/services/kisunla' ||
+    path === '/services/kisunla/'
+  if (isTreatmentPath && config.treatmentCopy) {
+    const tKey = has(config.treatmentAliases, raw) ? config.treatmentAliases[raw] : raw
+    if (has(config.treatmentCopy, tKey)) {
+      const tEntry = config.treatmentCopy[tKey]
+      const fillState = (template: string) => template.replace(/\{state\}/g, stateName)
+      return {
+        h1: stateWords(config, state, fillState(tEntry.h1)),
+        subhead: stateWords(config, state, fillState(tEntry.subhead)),
+      }
+    }
+  }
   // A key can name its topic after a dash, for example h=diagnosis-alzheimers on a dementia page.
   let suffixTopic = ''
   const dash = raw.lastIndexOf('-')
@@ -218,11 +299,9 @@ export function resolveAdCopy(config: AdCopyConfig, search: string, state: strin
   }
   const key = has(config.aliases, raw) ? config.aliases[raw] : raw
   if (!has(config.copy, key)) return null
-  const path = String(pathname || '').toLowerCase()
   const fromPath = path.indexOf('alzheimer') !== -1 ? 'alzheimers' : path.indexOf('memory') !== -1 ? 'memory' : 'dementia'
   const topicName = suffixTopic ? config.topicKeys[suffixTopic] : has(config.topicKeys, key) ? config.topicKeys[key] : fromPath
   const topic = config.topics[topicName as TopicName] as unknown as Record<string, string>
-  const stateName = (config.states as Record<string, string>)[state] || config.states.MD
   const fill = (template: string) =>
     template.replace(/\{(\w+)\}/g, (match: string, word: string) => (word === 'state' ? stateName : has(topic, word) ? topic[word] : match))
   const entry = config.copy[key]
@@ -247,20 +326,24 @@ export const inlineStateConfig: InlineStateConfig = {
 
 /*
   Self-contained copy of resolveClinicState (clinicPhones.ts) for the inline script: the page's own
-  state, then utm_campaign, then the remembered state, then Maryland. tests/ad-headlines.spec.ts
-  checks that both give the same answer.
+  state, then utm_campaign, then ?state=, then the remembered state, then Maryland.
+  tests/ad-headlines.spec.ts checks that both give the same answer.
 */
 export function inlineClinicState(config: InlineStateConfig, pageState: string | null, search: string, stored: string | null): ClinicState {
   if (pageState === 'MD' || pageState === 'VA') return pageState
-  let campaign: string
+  let params: URLSearchParams
   try {
-    campaign = new URLSearchParams(search).get('utm_campaign') || ''
+    params = new URLSearchParams(search)
   } catch {
-    campaign = ''
+    return stored === 'MD' || stored === 'VA' ? stored : 'MD'
   }
+  const campaign = params.get('utm_campaign') || ''
   const ids = campaign.match(/\d+/g) || []
   for (let i = 0; i < ids.length; i += 1) if (config.va.indexOf(ids[i]) !== -1) return 'VA'
   for (let i = 0; i < ids.length; i += 1) if (config.md.indexOf(ids[i]) !== -1) return 'MD'
+  const stateParam = (params.get('state') || '').trim().toUpperCase()
+  if (stateParam === 'VA') return 'VA'
+  if (stateParam === 'MD') return 'MD'
   return stored === 'MD' || stored === 'VA' ? stored : 'MD'
 }
 
