@@ -200,7 +200,7 @@ Both are inlined at **build** time, so set them on Vercel for Production and Pre
 
 What it does:
 
-- Captures pageviews (including in-app navigation), autocapture, unhandled errors, and session replay, as configured by the wizard defaults and the PostHog project settings. It runs the same on every route, including `/get-started` and `/evaluation`.
+- Captures pageviews (including in-app navigation), full autocapture, unhandled errors, heatmaps, and session replay on every route, including `/get-started` and `/evaluation`. Inputs and form text are unmasked (`maskAllInputs: false`, password inputs stay masked), iframes are not blocked, URLs keep query strings (`gclid`, `utm_*`), and `person_profiles` is set to `'identified_only'`. Session recording also requires "Record user sessions" to be switched on in the PostHog project settings.
 - `capture_pageview` is pinned to `'history_change'`: a pageview on first load and on every path change. Query-only and hash-only changes do not send one.
 - The Calendly scheduler on `/get-started`, the evaluation form on `/evaluation`, and the site-wide chatbot are separate cross-origin iframes, so PostHog cannot read what visitors type into them.
 - Uses memory-only persistence: no cookies or localStorage, so every page load is a new anonymous visitor. There is no `identify()` call.
